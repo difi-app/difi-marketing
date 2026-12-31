@@ -1,0 +1,40 @@
+{
+  "name": "difi-marketing",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Di-Fi (İki Kişilik Mod) film ve dizi öneri uygulaması için 2D çizgi diyalog & AI destekli 9:16 video pazarlama otomasyon sistemi",
+  "type": "module",
+  "scripts": {
+    "tmdb:trending": "tsx scripts/fetch-tmdb-trending.ts",
+    "script:generate": "tsx scripts/generate-script.ts",
+    "hook:generate": "tsx scripts/generate-veo-hook.ts",
+    "tts:generate": "tsx scripts/generate-tts.ts",
+    "video:render": "tsx scripts/render-video.ts",
+    "video:finalize": "tsx scripts/finalize-daily-video.ts",
+    "buffer:publish": "tsx scripts/publish-buffer.ts",
+    "reddit:radar": "tsx scripts/reddit-radar.ts",
+    "gmail:watch": "tsx scripts/gmail-watcher.ts",
+    "pipeline:run": "tsx scripts/run-pipeline.ts",
+    "pipeline:cartoon": "tsx scripts/run-pipeline.ts --mode=cartoon",
+    "pipeline:veo": "tsx scripts/run-pipeline.ts --mode=veo",
+    "remotion:studio": "remotion studio src/remotion/index.ts",
+    "remotion:render": "remotion render src/remotion/index.ts DiFiCartoonReel output/latest/final-9x16.mp4",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^1.0.0",
+    "@remotion/cli": "^4.0.286",
+    "@remotion/media-utils": "^4.0.286",
+    "dotenv": "^16.4.7",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "remotion": "^4.0.286"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.0",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

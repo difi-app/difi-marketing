@@ -1,0 +1,43 @@
+name: Di-Fi 03 — Günlük Reddit Fırsat Radarı (Salt-Okunur)
+
+on:
+  schedule:
+    # Her gün 13:00 Türkiye saati (10:00 UTC)
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  reddit-radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Scan Reddit RSS & Generate Helpful EN/TR Replies
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
+        run: npm run reddit:radar
+
+      - name: Commit Updated Studio State
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json
+          git diff --cached --quiet || git commit -m "chore(studio): günlük Reddit fırsat radarı güncellendi"
+          git push

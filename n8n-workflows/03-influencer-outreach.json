@@ -1,0 +1,223 @@
+{
+  "name": "Di-Fi 03 — Mikro Influencer Outreach (Apify veya Google Sheets + Gmail/SMTP, Max 20/Gün)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 11 * * 1-5"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-03",
+      "name": "Hafta İçi Her Gün 11:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [180, 320]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $env.APIFY_API_TOKEN || '' }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "node-if-apify-03",
+      "name": "Apify Anahtarı Var mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [420, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/apify~instagram-hashtag-scraper/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "={{ 'Bearer ' + $env.APIFY_API_TOKEN }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"hashtags\": [\"filmönerisi\", \"diziönerisi\", \"neizlesem\", \"filmönerileri\"], \"resultsLimit\": 60}",
+        "options": {}
+      },
+      "id": "node-apify-ig-03",
+      "name": "Apify: Film/Dizi İçerik Üreticilerini Tara",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 180]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEETS_INFLUENCERS_ID || $env.GOOGLE_SHEETS_ANALYTICS_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Influencers",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-sheets-fallback-03",
+      "name": "Alternatif: Google Sheets Influencers Sekmesini Oku",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [680, 460],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Di-Fi Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map((i) => i.json);\nconst emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/;\nconst seen = new Set();\nconst qualified = [];\n\nfor (const item of items) {\n  // Support both Apify scraped items and Google Sheets rows (handle, email, followers, latestVideoContext, status)\n  if (String(item.status || '').toLowerCase() === 'sent') continue;\n\n  const followers = Number(item.ownerFollowersCount || item.followersCount || item.followers || 10000);\n  const bio = String(item.ownerBiography || item.biography || item.bio || '');\n  const handle = String(item.ownerUsername || item.username || item.handle || '').replace(/^@/, '');\n  const latestCaption = String(item.caption || item.text || item.latestVideoContext || '').slice(0, 220);\n  const directEmail = String(item.email || '').trim();\n  const emailMatch = directEmail.match(emailRegex) || bio.match(emailRegex);\n\n  if (!handle || !emailMatch) continue;\n  if (followers < 5000 || followers > 30000) continue;\n\n  const email = emailMatch[0].toLowerCase();\n  if (seen.has(email)) continue;\n  seen.add(email);\n\n  qualified.push({\n    handle,\n    email,\n    followers,\n    platform: item.platform || 'instagram',\n    latestVideoContext: latestCaption || 'film ve dizi önerileri'\n  });\n\n  if (qualified.length >= 20) break; // Günlük max 20 gönderim limiti\n}\n\nreturn qualified.map((creator) => ({ json: creator }));"
+      },
+      "id": "node-filter-03",
+      "name": "Filtrele (5K-30K + E-posta + Max 20/Gün)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 320]
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "node-split-03",
+      "name": "Tek Tek İşle",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [1200, 320]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://generativelanguage.googleapis.com/v1beta/models/' + ($env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash') + ':generateContent?key=' + $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Di-Fi (çiftler ve arkadaşlar için İki Kişilik Mod özellikli film/dizi öneri mobil uygulaması) kurucusu ağzıyla, aşağıdaki içerik üreticisine kısa (en fazla 90 kelime), samimi, doğal Türkçe bir iş birliği e-postası yaz. Klişe kurumsal dil ve spam reklam sözleri YASAK.\\n\\nÜretici: @' + $json.handle + '\\nTakipçi: ' + $json.followers + '\\nSon İçerik Bağlamı: ' + $json.latestVideoContext + '\\n\\nSadece geçerli JSON döndür: {\"subject\": \"...\", \"bodyText\": \"...\"}' }] }], generationConfig: { responseMimeType: 'application/json' } }) }}",
+        "options": {}
+      },
+      "id": "node-gemini-email-03",
+      "name": "Gemini: Kişiselleştirilmiş Türkçe Mail Yaz",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1460, 320]
+    },
+    {
+      "parameters": {
+        "jsCode": "const creator = $('Tek Tek İşle').item.json;\nconst rawText = $input.first().json.candidates?.[0]?.content?.parts?.[0]?.text || '{}';\nconst mail = JSON.parse(rawText);\nreturn [{ json: { ...creator, subject: mail.subject || 'Di-Fi x @' + creator.handle + ' — kısa bir fikir', bodyText: mail.bodyText || '' } }];"
+      },
+      "id": "node-parse-mail-03",
+      "name": "Mail İçeriğini Hazırla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1700, 320]
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.SMTP_FROM_EMAIL || 'Di-Fi <seninmailin@gmail.com>' }}",
+        "toEmail": "={{ $json.email }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.bodyText }}",
+        "options": {}
+      },
+      "id": "node-smtp-03",
+      "name": "Gmail / SMTP ile Gönder",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1940, 320],
+      "credentials": {
+        "smtp": {
+          "id": "SMTP_CREDENTIAL_ID",
+          "name": "Di-Fi Gmail SMTP"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 15,
+        "unit": "seconds"
+      },
+      "id": "node-wait-03",
+      "name": "15 sn Bekle (Deliverability)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [2180, 320]
+    }
+  ],
+  "connections": {
+    "Hafta İçi Her Gün 11:00": {
+      "main": [[{ "node": "Apify Anahtarı Var mı?", "type": "main", "index": 0 }]]
+    },
+    "Apify Anahtarı Var mı?": {
+      "main": [
+        [{ "node": "Apify: Film/Dizi İçerik Üreticilerini Tara", "type": "main", "index": 0 }],
+        [{ "node": "Alternatif: Google Sheets Influencers Sekmesini Oku", "type": "main", "index": 0 }]
+      ]
+    },
+    "Apify: Film/Dizi İçerik Üreticilerini Tara": {
+      "main": [[{ "node": "Filtrele (5K-30K + E-posta + Max 20/Gün)", "type": "main", "index": 0 }]]
+    },
+    "Alternatif: Google Sheets Influencers Sekmesini Oku": {
+      "main": [[{ "node": "Filtrele (5K-30K + E-posta + Max 20/Gün)", "type": "main", "index": 0 }]]
+    },
+    "Filtrele (5K-30K + E-posta + Max 20/Gün)": {
+      "main": [[{ "node": "Tek Tek İşle", "type": "main", "index": 0 }]]
+    },
+    "Tek Tek İşle": {
+      "main": [
+        [],
+        [{ "node": "Gemini: Kişiselleştirilmiş Türkçe Mail Yaz", "type": "main", "index": 0 }]
+      ]
+    },
+    "Gemini: Kişiselleştirilmiş Türkçe Mail Yaz": {
+      "main": [[{ "node": "Mail İçeriğini Hazırla", "type": "main", "index": 0 }]]
+    },
+    "Mail İçeriğini Hazırla": {
+      "main": [[{ "node": "Gmail / SMTP ile Gönder", "type": "main", "index": 0 }]]
+    },
+    "Gmail / SMTP ile Gönder": {
+      "main": [[{ "node": "15 sn Bekle (Deliverability)", "type": "main", "index": 0 }]]
+    },
+    "15 sn Bekle (Deliverability)": {
+      "main": [[{ "node": "Tek Tek İşle", "type": "main", "index": 0 }]]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

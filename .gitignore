@@ -1,0 +1,10 @@
+node_modules/
+.env
+cache/
+output/
+outreach/
+public/runtime/
+difi-projedosyaları/
+*.log
+.DS_Store
+Thumbs.db

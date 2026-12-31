@@ -1,0 +1,75 @@
+name: Di-Fi 01 — Günlük 2D Animasyon Video Üretimi
+
+on:
+  schedule:
+    # Her gün 11:00 Türkiye saati (08:00 UTC)
+    - cron: "0 8 * * *"
+  workflow_dispatch:
+    inputs:
+      feature:
+        description: "Özellik (auto | duo | finder | roast | pharmacy)"
+        required: false
+        default: "auto"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install FFmpeg & Chromium dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 || sudo apt-get install -y ffmpeg
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Run 2D Cartoon Pipeline
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          GEMINI_TEXT_MODEL: ${{ vars.GEMINI_TEXT_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_TTS_MODEL: ${{ vars.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts' }}
+          GEMINI_TTS_VOICE_CHAR1: ${{ vars.GEMINI_TTS_VOICE_CHAR1 || 'Puck' }}
+          GEMINI_TTS_VOICE_CHAR2: ${{ vars.GEMINI_TTS_VOICE_CHAR2 || 'Kore' }}
+        run: |
+          FEATURE="${{ github.event.inputs.feature || 'auto' }}"
+          if [ "$FEATURE" = "auto" ] || [ -z "$FEATURE" ]; then
+            npm run pipeline:run -- --mode=cartoon
+          else
+            npm run pipeline:run -- --mode=cartoon --feature="$FEATURE"
+          fi
+
+      - name: Stage for Web Studio & Send Preview to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
+        run: npm run video:finalize
+
+      - name: Commit Studio State & Video
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json studio/media/latest-video.mp4
+          git diff --cached --quiet || git commit -m "chore(studio): yeni günlük 9:16 video hazır"
+          git push
+
+      - name: Upload Video Backup Artifact (30 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: difi-video-${{ github.run_number }}
+          path: output/latest/final-9x16.mp4
+          retention-days: 30

@@ -1,0 +1,345 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { GoogleGenAI, Type } from "@google/genai";
+import {
+  getOptionalEnv,
+  requireGeminiApiKey,
+  warnOptionalSkipped,
+} from "./lib/env.js";
+import { withGeminiRetry } from "./lib/gemini-retry.js";
+import {
+  readStudioState,
+  writeStudioState,
+  type GmailReplyItem,
+} from "./lib/studio-state.js";
+import { sendTelegramMessage } from "./lib/telegram.js";
+
+interface GmailOAuthConfig {
+  clientId: string;
+  clientSecret: string;
+  refreshToken: string;
+}
+
+const IGNORED_SENDER_PATTERNS = [
+  "noreply",
+  "no-reply",
+  "mailer-daemon",
+  "notifications@",
+  "newsletter",
+  "buffermail.com",
+  "youraccount.buffer.com",
+  "accounts.google.com",
+  "producthunt.com",
+  "zernio.com",
+  "ontoprank.com",
+  "tiktok.com",
+  "apple.com",
+  "googleplay",
+];
+
+function resolveGmailOAuth(): GmailOAuthConfig | null {
+  const envClientId = getOptionalEnv("GMAIL_CLIENT_ID");
+  const envClientSecret = getOptionalEnv("GMAIL_CLIENT_SECRET");
+  const envRefreshToken = getOptionalEnv("GMAIL_REFRESH_TOKEN");
+
+  if (envClientId && envClientSecret && envRefreshToken) {
+    return {
+      clientId: envClientId,
+      clientSecret: envClientSecret,
+      refreshToken: envRefreshToken,
+    };
+  }
+
+  // Fallback to local ~/.gmail-mcp files when running locally
+  const dir = path.join(os.homedir(), ".gmail-mcp");
+  const keysPath = path.join(dir, "gcp-oauth.keys.json");
+  const credsPath = path.join(dir, "credentials.json");
+  if (fs.existsSync(keysPath) && fs.existsSync(credsPath)) {
+    try {
+      const keysJson = JSON.parse(fs.readFileSync(keysPath, "utf-8")) as {
+        installed?: { client_id: string; client_secret: string };
+        web?: { client_id: string; client_secret: string };
+      };
+      const credsJson = JSON.parse(fs.readFileSync(credsPath, "utf-8")) as {
+        refresh_token?: string;
+      };
+      const client = keysJson.installed || keysJson.web;
+      if (client?.client_id && client?.client_secret && credsJson.refresh_token) {
+        return {
+          clientId: client.client_id,
+          clientSecret: client.client_secret,
+          refreshToken: credsJson.refresh_token,
+        };
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+async function getAccessToken(oauth: GmailOAuthConfig): Promise<string> {
+  const res = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      client_id: oauth.clientId,
+      client_secret: oauth.clientSecret,
+      refresh_token: oauth.refreshToken,
+      grant_type: "refresh_token",
+    }),
+  });
+  const data = (await res.json()) as { access_token?: string; error?: string };
+  if (!res.ok || !data.access_token) {
+    throw new Error(`Gmail OAuth access token hatası: ${data.error || res.status}`);
+  }
+  return data.access_token;
+}
+
+function decodeBase64Url(input: string): string {
+  const normalized = input.replace(/-/g, "+").replace(/_/g, "/");
+  return Buffer.from(normalized, "base64").toString("utf-8");
+}
+
+function extractPlainText(payload: any): string {
+  if (!payload) return "";
+  if (payload.mimeType === "text/plain" && payload.body?.data) {
+    return decodeBase64Url(payload.body.data);
+  }
+  if (Array.isArray(payload.parts)) {
+    for (const part of payload.parts) {
+      const found = extractPlainText(part);
+      if (found) return found;
+    }
+  }
+  if (payload.body?.data) {
+    return decodeBase64Url(payload.body.data).replace(/<[^>]+>/g, " ");
+  }
+  return "";
+}
+
+async function createGmailDraft(
+  accessToken: string,
+  to: string,
+  subject: string,
+  threadId: string,
+  body: string
+): Promise<boolean> {
+  const replySubject = subject.toLowerCase().startsWith("re:") ? subject : `Re: ${subject}`;
+  const rawMime = [
+    `To: ${to}`,
+    `Subject: =?UTF-8?B?${Buffer.from(replySubject, "utf-8").toString("base64")}?=`,
+    "Content-Type: text/plain; charset=UTF-8",
+    "",
+    body,
+  ].join("\r\n");
+
+  const encoded = Buffer.from(rawMime, "utf-8")
+    .toString("base64")
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+  const res = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/drafts", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      message: {
+        raw: encoded,
+        threadId,
+      },
+    }),
+  });
+  return res.ok;
+}
+
+async function main() {
+  const oauth = resolveGmailOAuth();
+  if (!oauth) {
+    warnOptionalSkipped(
+      "GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET / GMAIL_REFRESH_TOKEN",
+      "Akıllı Gmail Dönüş Asistanı"
+    );
+    return;
+  }
+
+  const geminiKey = requireGeminiApiKey();
+  const model = getOptionalEnv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")!;
+  const studioUrl = getOptionalEnv("STUDIO_PUBLIC_URL");
+
+  const accessToken = await getAccessToken(oauth);
+  const query = encodeURIComponent(
+    "in:inbox newer_than:3d -category:promotions -category:social -from:me"
+  );
+  const listRes = await fetch(
+    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${query}&maxResults=12`,
+    { headers: { Authorization: `Bearer ${accessToken}` } }
+  );
+  const listData = (await listRes.json()) as {
+    messages?: Array<{ id: string; threadId: string }>;
+  };
+
+  const state = readStudioState();
+  const seenIds = new Set(state.processedGmailIds);
+  const ai = new GoogleGenAI({ apiKey: geminiKey });
+
+  let newAlertsCount = 0;
+
+  for (const msgRef of listData.messages ?? []) {
+    if (seenIds.has(msgRef.id)) continue;
+
+    const msgRes = await fetch(
+      `https://gmail.googleapis.com/gmail/v1/users/me/messages/${msgRef.id}?format=full`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+    if (!msgRes.ok) continue;
+
+    const msg = (await msgRes.json()) as {
+      id: string;
+      threadId: string;
+      payload?: { headers?: Array<{ name: string; value: string }>; [key: string]: unknown };
+    };
+
+    const headers = msg.payload?.headers ?? [];
+    const getHeader = (name: string) =>
+      headers.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value || "";
+
+    const from = getHeader("From");
+    const subject = getHeader("Subject") || "(Konusuz)";
+    const date = getHeader("Date") || new Date().toISOString();
+
+    // Mark automated system emails as seen without alerting
+    const fromLower = from.toLowerCase();
+    if (IGNORED_SENDER_PATTERNS.some((p) => fromLower.includes(p))) {
+      seenIds.add(msg.id);
+      continue;
+    }
+
+    const bodyText = extractPlainText(msg.payload).slice(0, 1800);
+    if (!bodyText.trim()) {
+      seenIds.add(msg.id);
+      continue;
+    }
+
+    console.log(`[gmail-watcher] Yeni insan maili analiz ediliyor: ${from} — ${subject}`);
+
+    const prompt = `
+Sen Di-Fi (bağımsız film/dizi keşif mobil uygulaması, geliştirici: Şerif Demir) için e-posta asistanısın.
+Aşağıdaki gelen e-postayı analiz et:
+- Gönderen: ${from}
+- Konu: ${subject}
+- İçerik:
+${bodyText}
+
+KURALLAR:
+1. Eğer bu bir otomatik sistem bildirimi/fatura/reklam bülteni ise "isRelevantHumanReply": false döndür.
+2. Gerçek bir kişiden (içerik üreticisi, ajans, kullanıcı, geliştirici vb.) gelen bir dönüş ise "isRelevantHumanReply": true döndür:
+   - Yabancı dildeyse (isForeign: true): "summaryOrTranslationTr" alanına gelen mesajın TAM ve doğal Türkçe çevirisini yaz; "suggestedReply" alanına gönderenin dilinde (örn. İngilizce) sıcak, nazik, solo geliştirici tonunda kısa bir cevap taslağı yaz; "suggestedReplyNoteTr" alanına cevabın 1 cümlelik Türkçe özetini yaz.
+   - Türkçeyse (isForeign: false): "summaryOrTranslationTr" alanına "Şu kişiden şöyle bir dönüş geldi" şeklinde 2-3 cümlelik net özet yaz; "suggestedReply" alanına nazik, doğal Türkçe cevap taslağı yaz; "suggestedReplyNoteTr" alanına kısa not yaz.
+3. Cevaplarda asla sahte sözler verme; ömür boyu ücretsiz Premium gerekiyorsa kayıt olacağı e-postayı istemeyi unutma.
+`;
+
+    const aiRes = await withGeminiRetry(
+      "gmail-watcher",
+      (activeModel) =>
+        ai.models.generateContent({
+          model: activeModel,
+          contents: prompt,
+          config: {
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: Type.OBJECT,
+              properties: {
+                isRelevantHumanReply: { type: Type.BOOLEAN },
+                isForeign: { type: Type.BOOLEAN },
+                language: { type: Type.STRING },
+                summaryOrTranslationTr: { type: Type.STRING },
+                suggestedReply: { type: Type.STRING },
+                suggestedReplyNoteTr: { type: Type.STRING },
+              },
+              required: [
+                "isRelevantHumanReply",
+                "isForeign",
+                "language",
+                "summaryOrTranslationTr",
+                "suggestedReply",
+                "suggestedReplyNoteTr",
+              ],
+            },
+          },
+        }),
+      Array.from(new Set([model, "gemini-2.5-flash-lite", "gemini-2.0-flash"]))
+    );
+
+    const parsed = JSON.parse(aiRes.text || "{}") as {
+      isRelevantHumanReply?: boolean;
+      isForeign?: boolean;
+      language?: string;
+      summaryOrTranslationTr?: string;
+      suggestedReply?: string;
+      suggestedReplyNoteTr?: string;
+    };
+
+    seenIds.add(msg.id);
+    if (!parsed.isRelevantHumanReply) continue;
+
+    // Auto-create Gmail draft for 1-click sending
+    const draftCreated = await createGmailDraft(
+      accessToken,
+      from,
+      subject,
+      msg.threadId,
+      parsed.suggestedReply || ""
+    );
+
+    const item: GmailReplyItem = {
+      messageId: msg.id,
+      threadId: msg.threadId,
+      from,
+      subject,
+      receivedAt: date,
+      isForeign: Boolean(parsed.isForeign),
+      language: parsed.language || (parsed.isForeign ? "en" : "tr"),
+      summaryOrTranslationTr: parsed.summaryOrTranslationTr || "",
+      suggestedReply: parsed.suggestedReply || "",
+      suggestedReplyNoteTr: parsed.suggestedReplyNoteTr || "",
+      draftCreated,
+    };
+
+    state.gmailReplies.unshift(item);
+    state.gmailReplies = state.gmailReplies.slice(0, 20);
+    newAlertsCount += 1;
+
+    const headerLabel = item.isForeign
+      ? `🌍 <b>Yabancı Mail Dönüşü (${item.language.toUpperCase()})</b>`
+      : `📩 <b>Yeni Türkçe Mail Dönüşü</b>`;
+    const bodyLabel = item.isForeign ? "🇹🇷 <b>Türkçe Çeviri:</b>" : "📝 <b>Özet:</b>";
+
+    await sendTelegramMessage(
+      `${headerLabel}\n` +
+        `👤 <b>Kimden:</b> ${from}\n` +
+        `📌 <b>Konu:</b> ${subject}\n\n` +
+        `${bodyLabel}\n${item.summaryOrTranslationTr}\n\n` +
+        `💬 <b>Önerilen Nazik Cevap${draftCreated ? " (Gmail Taslaklara eklendi!)" : ""}:</b>\n` +
+        `<code>${item.suggestedReply}</code>\n\n` +
+        `ℹ️ <i>${item.suggestedReplyNoteTr}</i>`,
+      {
+        parseMode: "HTML",
+        buttons: studioUrl ? [{ text: "📱 Web Panelinde Gör", url: studioUrl }] : undefined,
+      }
+    );
+  }
+
+  state.processedGmailIds = Array.from(seenIds).slice(-200);
+  writeStudioState(state);
+  console.log(`[gmail-watcher] Tarama tamamlandı. Yeni bildirim: ${newAlertsCount}`);
+}
+
+main().catch((err) => {
+  console.error("[gmail-watcher] Hata:", err);
+  process.exit(1);
+});

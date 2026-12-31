@@ -1,0 +1,61 @@
+name: Di-Fi 02 — Onaylanan Videoyu 3 Platformda Planla (Buffer)
+
+on:
+  workflow_dispatch:
+    inputs:
+      caption:
+        description: "Düzenlenmiş paylaşım metni (opsiyonel)"
+        required: false
+        default: ""
+      due_at:
+        description: "Planlama zamanı ISO UTC (opsiyonel, boşsa TR prime-time)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  publish-buffer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Schedule on TikTok, Instagram Reels & YouTube via Buffer
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_TIKTOK_CHANNEL_ID }}
+          BUFFER_INSTAGRAM_CHANNEL_ID: ${{ secrets.BUFFER_INSTAGRAM_CHANNEL_ID }}
+          BUFFER_YOUTUBE_CHANNEL_ID: ${{ secrets.BUFFER_YOUTUBE_CHANNEL_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          CUSTOM_CAPTION: ${{ github.event.inputs.caption }}
+          CUSTOM_DUE_AT: ${{ github.event.inputs.due_at }}
+        run: |
+          ARGS=""
+          if [ -n "$CUSTOM_CAPTION" ]; then
+            ARGS="$ARGS --caption=$CUSTOM_CAPTION"
+          fi
+          if [ -n "$CUSTOM_DUE_AT" ]; then
+            ARGS="$ARGS --due-at=$CUSTOM_DUE_AT"
+          fi
+          npx tsx scripts/publish-buffer.ts $ARGS
+
+      - name: Commit Updated Studio State
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json
+          git diff --cached --quiet || git commit -m "chore(studio): video 3 platformda planlandı"
+          git push

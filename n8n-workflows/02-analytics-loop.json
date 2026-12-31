@@ -1,0 +1,189 @@
+{
+  "name": "Di-Fi 02 — Haftalık Video Analizi & Kanca Kuralları Öğrenme Döngüsü (Postiz'siz)",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 20 * * 0"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule-02",
+      "name": "Her Pazar 20:00 Çalıştır",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $env.GOOGLE_SHEETS_ANALYTICS_ID || '' }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "node-if-sheets-02",
+      "name": "Google Sheets Tanımlı mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $env.GOOGLE_SHEETS_ANALYTICS_ID }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "WeeklyStats",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "id": "node-sheets-read-02",
+      "name": "Google Sheets WeeklyStats Oku",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [700, 220],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "GOOGLE_SHEETS_CREDENTIAL_ID",
+          "name": "Di-Fi Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allRows = $input.all().map((i) => i.json);\nreturn [{ json: { statsJson: JSON.stringify(allRows.slice(-25), null, 2), count: allRows.length } }];"
+      },
+      "id": "node-aggregate-02",
+      "name": "Son Verileri Topla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 220]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'https://generativelanguage.googleapis.com/v1beta/models/' + ($env.GEMINI_TEXT_MODEL || 'gemini-2.5-flash') + ':generateContent?key=' + $env.GEMINI_API_KEY }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ contents: [{ parts: [{ text: 'Sen Di-Fi (İki Kişilik Mod film/dizi öneri uygulaması) büyüme stratejistisin. Aşağıdaki 9:16 video performans verilerini analiz et.\\n\\nVERİ:\\n' + $json.statsJson + '\\n\\nÇIKTI FORMATI (Türkçe Markdown):\\n- **Kazanan Kanca Tipleri:** (en çok izlenen/paylaşılan 2-3 desen)\\n- **Düşük Performanslı Kanca Tipleri:** (kaçınılması gereken 1-2 desen)\\n- **Gelecek Hafta Kanca Kuralları:** (3 somut, hemen uygulanabilir kanca önerisi)' }] }] }) }}",
+        "options": {}
+      },
+      "id": "node-gemini-analyze-02",
+      "name": "Gemini ile Kazanan/Kaybeden Kancaları Analiz Et",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1220, 220]
+    },
+    {
+      "parameters": {
+        "jsCode": "const fs = require('fs');\nconst path = require('path');\nconst analysisText = $input.first().json.candidates?.[0]?.content?.parts?.[0]?.text || 'Analiz üretilemedi.';\nconst projectDir = $env.DIFI_PROJECT_DIR || 'c:\\\\Users\\\\User\\\\Desktop\\\\Projects\\\\difi-marketing';\nconst skillPath = path.join(projectDir, '.agents', 'skills', 'difi-brand', 'SKILL.md');\n\nif (fs.existsSync(skillPath)) {\n  const content = fs.readFileSync(skillPath, 'utf-8');\n  const marker = '## 6. Dinamik Kanca Öğrenme Alanı (Haftalık Analiz Güncellemesi)';\n  const idx = content.indexOf(marker);\n  const updatedBlock = `${marker}\\n\\n> Son güncelleme: ${new Date().toISOString().slice(0, 10)}\\n\\n${analysisText}\\n`;\n  const nextContent = idx !== -1 ? content.slice(0, idx) + updatedBlock : content + '\\n' + updatedBlock;\n  fs.writeFileSync(skillPath, nextContent, 'utf-8');\n}\n\nreturn [{ json: { analysisText, updatedSkillPath: skillPath } }];"
+      },
+      "id": "node-update-skill-02",
+      "name": "difi-brand SKILL.md Kanca Kurallarını Güncelle",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1480, 220]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $env.TELEGRAM_CHAT_ID || '' }}",
+              "operation": "isNotEmpty"
+            }
+          ]
+        }
+      },
+      "id": "node-if-tg-02",
+      "name": "Telegram Tanımlı mı?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1740, 220]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ '📊 Di-Fi Haftalık Kanca Analizi Tamamlandı ve difi-brand SKILL.md güncellendi:\\n\\n' + $json.analysisText }}"
+      },
+      "id": "node-tg-report-02",
+      "name": "Telegram Haftalık Rapor Gönder",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [2000, 160],
+      "credentials": {
+        "telegramApi": {
+          "id": "TELEGRAM_CREDENTIAL_ID",
+          "name": "Di-Fi Telegram Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { status: 'skipped', reason: 'GOOGLE_SHEETS_ANALYTICS_ID tanımlı değil — haftalık analiz adımı uyarı verilerek atlandı.' } }];"
+      },
+      "id": "node-skip-02",
+      "name": "Sheets Yok — Güvenle Atla",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [700, 420]
+    }
+  ],
+  "connections": {
+    "Her Pazar 20:00 Çalıştır": {
+      "main": [[{ "node": "Google Sheets Tanımlı mı?", "type": "main", "index": 0 }]]
+    },
+    "Google Sheets Tanımlı mı?": {
+      "main": [
+        [{ "node": "Google Sheets WeeklyStats Oku", "type": "main", "index": 0 }],
+        [{ "node": "Sheets Yok — Güvenle Atla", "type": "main", "index": 0 }]
+      ]
+    },
+    "Google Sheets WeeklyStats Oku": {
+      "main": [[{ "node": "Son Verileri Topla", "type": "main", "index": 0 }]]
+    },
+    "Son Verileri Topla": {
+      "main": [[{ "node": "Gemini ile Kazanan/Kaybeden Kancaları Analiz Et", "type": "main", "index": 0 }]]
+    },
+    "Gemini ile Kazanan/Kaybeden Kancaları Analiz Et": {
+      "main": [[{ "node": "difi-brand SKILL.md Kanca Kurallarını Güncelle", "type": "main", "index": 0 }]]
+    },
+    "difi-brand SKILL.md Kanca Kurallarını Güncelle": {
+      "main": [[{ "node": "Telegram Tanımlı mı?", "type": "main", "index": 0 }]]
+    },
+    "Telegram Tanımlı mı?": {
+      "main": [
+        [{ "node": "Telegram Haftalık Rapor Gönder", "type": "main", "index": 0 }],
+        []
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

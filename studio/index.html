@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Di-Fi Growth Studio</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #111827;
+      --surface2: #182235;
+      --border: rgba(255,255,255,0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --sky: #38bdf8;
+      --green: #10b981;
+      --rose: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+      background: radial-gradient(circle at top, #131d36 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 18px 16px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #fb7185);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; color: #070b14; font-size: 15px;
+    }
+    .brand h1 { font-size: 18px; font-weight: 800; }
+    .brand p { font-size: 12px; color: var(--muted); }
+    .icon-btn {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 18px; padding: 16px; margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .badge-amber { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+    .badge-sky { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+    .badge-green { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-rose { background: rgba(251,113,133,0.16); color: #fda4af; border: 1px solid rgba(251,113,133,0.4); }
+
+    .video-box {
+      width: 100%; max-width: 310px; margin: 14px auto;
+      border-radius: 20px; overflow: hidden; border: 2px solid var(--border);
+      background: #000; aspect-ratio: 9 / 16;
+    }
+    .video-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+    textarea, input, select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 12px; padding: 11px 13px; font-size: 14px; font-family: inherit;
+    }
+    textarea { resize: vertical; min-height: 82px; }
+    .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .btn {
+      flex: 1; min-width: 140px; border: none; border-radius: 12px;
+      padding: 13px 14px; font-size: 14px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1002; }
+    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+    .btn-sm { padding: 8px 12px; font-size: 12px; min-width: auto; flex: none; }
+    .copy-box {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.5;
+      white-space: pre-wrap; margin: 10px 0; color: #e2e8f0;
+    }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    nav.bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(11, 16, 29, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+      padding: 8px 6px 12px; z-index: 50;
+    }
+    nav.bottom-nav button {
+      background: none; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 700; display: flex; flex-direction: column;
+      align-items: center; gap: 4px; cursor: pointer; padding: 4px 10px;
+    }
+    nav.bottom-nav button.active { color: var(--amber); }
+    nav.bottom-nav button span.ico { font-size: 19px; }
+
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 460px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+    }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #022c22; padding: 10px 18px; border-radius: 999px;
+      font-weight: 800; font-size: 13px; display: none; z-index: 100;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">DF</div>
+        <div>
+          <h1>Di-Fi Growth Studio</h1>
+          <p id="lastUpdatedText">Bulut Kontrol Paneli</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="icon-btn" onclick="loadState(true)">↻ Yenile</button>
+        <button class="icon-btn" onclick="openSettings()">⚙️ Bağlantı</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: VIDEO APPROVAL & GENERATOR -->
+    <section id="tab-video" class="tab-panel active">
+      <div id="pendingVideoContainer"></div>
+
+      <div class="card">
+        <h3 style="font-size:15px; margin-bottom:6px;">⚡ Manuel Yeni Video Üret</h3>
+        <p class="muted" style="margin-bottom:10px;">
+          GitHub bulutunda (PC kapalıyken bile) hemen yeni bir 9:16 2D animasyon videosu başlatır ve bitince Telegram'a yollar.
+        </p>
+        <label for="featureSelect">Hangi Di-Fi Özelliği?</label>
+        <select id="featureSelect">
+          <option value="auto">Otomatik Döngü (Sıradaki Özellik)</option>
+          <option value="duo">İki Kişilik Mod (%94 Zevk Uyumu)</option>
+          <option value="finder">Akıllı Bulucu (Neydi O Film? / Kareden Bul)</option>
+          <option value="roast">Beni Yargıla & İzleme Kimliğim</option>
+          <option value="pharmacy">Sinema Eczanesi & Ortam Kalkanı</option>
+        </select>
+        <div class="btn-row">
+          <button class="btn btn-amber" onclick="triggerVideoGeneration()">🎬 Yeni Video Üret</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REDDIT OPPORTUNITY RADAR -->
+    <section id="tab-reddit" class="tab-panel">
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h3 style="font-size:15px;">🧭 Günlük Reddit Fırsat Radarı</h3>
+          <p class="muted">Salt-okunur RSS taraması • Sıfır ban riski</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="triggerWorkflow('reddit-radar.yml')">🔄 Şimdi Tara</button>
+      </div>
+      <div id="redditContainer"></div>
+    </section>
+
+    <!-- TAB 3: GMAIL REPLIES -->
+    <section id="tab-gmail" class="tab-panel">
+      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <h3 style="font-size:15px;">📩 Akıllı Mail Dönüşleri</h3>
+          <p class="muted">Yabancı mailler çevrilir, hepsi için nazik cevap hazırlanır</p>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="triggerWorkflow('gmail-watcher.yml')">🔄 Kontrol Et</button>
+      </div>
+      <div id="gmailContainer"></div>
+    </section>
+
+    <!-- TAB 4: PUBLISHED HISTORY -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <h3 style="font-size:15px;">📜 Planlanan & Yayınlanan Videolar</h3>
+        <p class="muted">Buffer üzerinden TikTok, Instagram ve YouTube planlama geçmişi</p>
+      </div>
+      <div id="historyContainer"></div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="active" onclick="switchTab('video', this)"><span class="ico">🎬</span>Video</button>
+    <button onclick="switchTab('reddit', this)"><span class="ico">🧭</span>Reddit</button>
+    <button onclick="switchTab('gmail', this)"><span class="ico">📩</span>Mailler</button>
+    <button onclick="switchTab('history', this)"><span class="ico">📜</span>Geçmiş</button>
+  </nav>
+
+  <!-- GITHUB CONNECTION MODAL -->
+  <div id="settingsModal" class="modal-bg">
+    <div class="modal">
+      <h2 style="font-size:17px; margin-bottom:6px;">🔐 GitHub Bulut Bağlantısı</h2>
+      <p class="muted" style="margin-bottom:12px;">
+        Bu bilgiler sadece bu cihazın tarayıcısında (localStorage) saklanır; butonlarla GitHub Actions tetiklemeni sağlar.
+      </p>
+      <label>GitHub Kullanıcı Adı</label>
+      <input id="ghOwner" placeholder="ör: difiapp" />
+      <label>Repo Adı</label>
+      <input id="ghRepo" placeholder="ör: difi-marketing" />
+      <label>GitHub Personal Access Token (Actions: Read/Write)</label>
+      <input id="ghToken" type="password" placeholder="ghp_... veya github_pat_..." />
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="closeSettings()">Kapat</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentState = null;
+
+    function toast(msg, isError = false) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.background = isError ? "#fb7185" : "#10b981";
+      el.style.color = isError ? "#2a060e" : "#022c22";
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 3200);
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function getGhConfig() {
+      return {
+        owner: localStorage.getItem("difi_gh_owner") || "",
+        repo: localStorage.getItem("difi_gh_repo") || "difi-marketing",
+        token: localStorage.getItem("difi_gh_token") || ""
+      };
+    }
+
+    function openSettings() {
+      const cfg = getGhConfig();
+      document.getElementById("ghOwner").value = cfg.owner;
+      document.getElementById("ghRepo").value = cfg.repo;
+      document.getElementById("ghToken").value = cfg.token;
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettings() {
+      document.getElementById("settingsModal").classList.remove("open");
+    }
+    function saveSettings() {
+      localStorage.setItem("difi_gh_owner", document.getElementById("ghOwner").value.trim());
+      localStorage.setItem("difi_gh_repo", document.getElementById("ghRepo").value.trim());
+      localStorage.setItem("difi_gh_token", document.getElementById("ghToken").value.trim());
+      closeSettings();
+      toast("GitHub bağlantısı kaydedildi!");
+    }
+
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast("Kopyalandı!");
+      } catch {
+        toast("Kopyalama başarısız — metni seçip kopyala", true);
+      }
+    }
+
+    async function triggerWorkflow(workflowFile, inputs = {}) {
+      const cfg = getGhConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        openSettings();
+        toast("Önce GitHub bağlantısını gir", true);
+        return;
+      }
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${cfg.owner}/${cfg.repo}/actions/workflows/${workflowFile}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${cfg.token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ref: "main", inputs })
+          }
+        );
+        if (res.status === 204 || res.ok) {
+          toast("Bulut işlemi başlatıldı! Bitince Telegram'a düşecek 🚀");
+        } else {
+          const err = await res.text();
+          toast("GitHub API Hatası (" + res.status + "): " + err.slice(0, 80), true);
+        }
+      } catch (e) {
+        toast("Bağlantı hatası: " + e.message, true);
+      }
+    }
+
+    function triggerVideoGeneration() {
+      const feature = document.getElementById("featureSelect").value;
+      triggerWorkflow("daily-video.yml", { feature });
+    }
+
+    function approveAndPublish() {
+      const caption = document.getElementById("captionEdit")?.value?.trim() || "";
+      const dueAt = currentState?.pendingVideo?.recommendedScheduleUtc || "";
+      triggerWorkflow("publish-video.yml", { caption, due_at: dueAt });
+    }
+
+    function escapeHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderState(data) {
+      currentState = data;
+      const dt = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString("tr-TR") : "—";
+      document.getElementById("lastUpdatedText").textContent = "Son güncelleme: " + dt;
+
+      // 1. Pending Video
+      const pv = data.pendingVideo;
+      const pvEl = document.getElementById("pendingVideoContainer");
+      if (!pv) {
+        pvEl.innerHTML = `<div class="card"><p class="muted">Şu an onay bekleyen video yok. Alttan <b>Yeni Video Üret</b> butonuna basabilirsin.</p></div>`;
+      } else {
+        const isPublished = pv.status === "published";
+        const videoSrc = "./media/latest-video.mp4?v=" + encodeURIComponent(pv.id || Date.now());
+        pvEl.innerHTML = `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span class="badge badge-amber">${escapeHtml(pv.featureNameTr)}</span>
+              <span class="badge ${isPublished ? "badge-green" : "badge-sky"}">${isPublished ? "✓ Planlandı" : "Onay Bekliyor"}</span>
+            </div>
+            <h2 style="font-size:17px; margin-top:10px;">${escapeHtml(pv.hookTitle)}</h2>
+            <p class="muted" style="margin-top:4px;">👥 ${escapeHtml(pv.characters)} · 📅 ${escapeHtml(pv.recommendedScheduleTr)}</p>
+            <p class="muted" style="font-size:12px;">${escapeHtml(pv.recommendedReasonTr)}</p>
+
+            <div class="video-box">
+              <video controls playsinline preload="metadata" src="${videoSrc}"></video>
+            </div>
+
+            <label for="captionEdit">Paylaşım Metni (İstersen Düzenle)</label>
+            <textarea id="captionEdit">${escapeHtml(pv.socialCaptionTr)}</textarea>
+            <p class="muted" style="margin-top:8px; color:#7dd3fc;">${escapeHtml((pv.hashtags || []).join(" "))}</p>
+
+            <div class="btn-row">
+              <button class="btn btn-primary" onclick="approveAndPublish()">✅ Onayla ve 3 Platformda Planla</button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. Reddit Radar
+      const rList = data.redditOpportunities || [];
+      const rEl = document.getElementById("redditContainer");
+      rEl.innerHTML = rList.length === 0
+        ? `<div class="card"><p class="muted">Henüz Reddit taraması yapılmadı. Yukarıdan <b>Şimdi Tara</b> butonuna basabilirsin.</p></div>`
+        : rList.map((o, idx) => `
+          <div class="card">
+            <span class="badge badge-sky">r/${escapeHtml(o.subreddit)}</span>
+            <h3 style="font-size:15px; margin:8px 0 4px;">${escapeHtml(o.title)}</h3>
+            <p class="muted" style="margin-bottom:8px;">💡 ${escapeHtml(o.whyRelevantTr)}</p>
+            <div class="copy-box">${escapeHtml(o.suggestedReplyEn)}</div>
+            <p class="muted" style="margin-bottom:10px;">🇹🇷 ${escapeHtml(o.suggestedReplyTr)}</p>
+            <div class="btn-row">
+              <button class="btn btn-amber btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>📋 İngilizce Cevabı Kopyala</button>
+              <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="${escapeHtml(o.url)}" target="_blank">🔗 Reddit'te Aç</a>
+            </div>
+          </div>
+        `).join("");
+
+      // 3. Gmail Replies
+      const gList = data.gmailReplies || [];
+      const gEl = document.getElementById("gmailContainer");
+      gEl.innerHTML = gList.length === 0
+        ? `<div class="card"><p class="muted">Yeni insan dönüşü bulunamadı. Sistem her 3 saatte bir otomatik kontrol eder.</p></div>`
+        : gList.map(g => `
+          <div class="card">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="badge ${g.isForeign ? "badge-rose" : "badge-green"}">${g.isForeign ? "🌍 Yabancı (" + escapeHtml(g.language) + ")" : "🇹🇷 Türkçe"}</span>
+              ${g.draftCreated ? `<span class="badge badge-sky">Gmail Taslak Hazır ✓</span>` : ""}
+            </div>
+            <h3 style="font-size:15px;">${escapeHtml(g.subject)}</h3>
+            <p class="muted" style="margin:4px 0 10px;">👤 ${escapeHtml(g.from)}</p>
+            <p style="font-size:13px; line-height:1.5; margin-bottom:8px;"><b>${g.isForeign ? "Türkçe Çeviri:" : "Özet:"}</b> ${escapeHtml(g.summaryOrTranslationTr)}</p>
+            <label>Önerilen Nazik Cevap</label>
+            <div class="copy-box">${escapeHtml(g.suggestedReply)}</div>
+            <p class="muted" style="margin-bottom:10px;">ℹ️ ${escapeHtml(g.suggestedReplyNoteTr)}</p>
+            <button class="btn btn-amber btn-sm" onclick='copyText(${JSON.stringify(g.suggestedReply)})'>📋 Cevabı Kopyala</button>
+          </div>
+        `).join("");
+
+      // 4. Published History
+      const hList = data.publishedHistory || [];
+      const hEl = document.getElementById("historyContainer");
+      hEl.innerHTML = hList.length === 0
+        ? `<div class="card"><p class="muted">Henüz planlanan video kaydı yok.</p></div>`
+        : hList.map(h => `
+          <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="badge badge-amber">${escapeHtml(h.featureNameTr)}</span>
+              <span class="muted" style="font-size:12px;">📅 ${escapeHtml(h.scheduledForTr)}</span>
+            </div>
+            <h3 style="font-size:15px; margin:8px 0;">${escapeHtml(h.hookTitle)}</h3>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${(h.channels || []).map(c => `<span class="badge ${c.status.includes("scheduled") ? "badge-green" : "badge-rose"}">${escapeHtml(c.service)}: ${escapeHtml(c.status)}</span>`).join("")}
+            </div>
+          </div>
+        `).join("");
+    }
+
+    async function loadState(showNotice = false) {
+      try {
+        const res = await fetch("./data/state.json?t=" + Date.now());
+        const data = await res.json();
+        renderState(data);
+        if (showNotice) toast("Güncellendi!");
+      } catch {
+        toast("Veri okunamadı", true);
+      }
+    }
+
+    loadState(false);
+  </script>
+</body>
+</html>
