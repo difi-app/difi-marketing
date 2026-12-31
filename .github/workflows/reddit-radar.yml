@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   reddit-radar:
@@ -41,3 +43,11 @@ jobs:
           git add studio/data/state.json
           git diff --cached --quiet || git commit -m "chore(studio): günlük Reddit fırsat radarı güncellendi"
           git push
+
+  deploy-studio:
+    needs: reddit-radar
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

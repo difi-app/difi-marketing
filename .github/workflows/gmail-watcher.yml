@@ -8,6 +8,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 jobs:
   gmail-watcher:
@@ -44,3 +46,11 @@ jobs:
           git add studio/data/state.json
           git diff --cached --quiet || git commit -m "chore(studio): gelen mail dönüşleri güncellendi"
           git push
+
+  deploy-studio:
+    needs: gmail-watcher
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
