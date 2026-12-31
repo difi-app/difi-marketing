@@ -444,6 +444,7 @@ KURALLAR:
         `ℹ️ <i>${escHtml(item.suggestedReplyNoteTr)}</i>`,
       {
         parseMode: "HTML",
+        topic: "mail",
         buttons: buttons.length > 0 ? buttons : undefined,
       }
     );

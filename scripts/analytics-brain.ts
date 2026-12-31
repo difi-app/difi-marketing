@@ -375,6 +375,7 @@ KURALLAR:
       `• Tempo: ${esc(brain.nextVideoDirectives.pacingRuleTr)}`,
     {
       parseMode: "HTML",
+      topic: "brain",
       buttons: studioUrl ? [{ text: "📱 AI Beyin Raporunu Aç", url: studioUrl }] : undefined,
     }
   );

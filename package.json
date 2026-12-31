@@ -19,6 +19,7 @@
     "microdm:discover": "tsx scripts/micro-dm-discover.ts",
     "comments:watch": "tsx scripts/social-comments.ts",
     "comments:reply": "tsx scripts/reply-comment.ts",
+    "telegram:setup-topics": "tsx scripts/setup-telegram-topics.ts",
     "pipeline:run": "tsx scripts/run-pipeline.ts",
     "pipeline:cartoon": "tsx scripts/run-pipeline.ts --mode=cartoon",
     "pipeline:list": "tsx scripts/run-list-pipeline.ts",

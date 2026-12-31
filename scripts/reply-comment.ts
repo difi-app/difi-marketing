@@ -82,7 +82,7 @@ async function main() {
 
   await sendTelegramMessage(
     `✅ <b>Sosyal Medya Yorumu Yanıtlandı!</b>\n\n💬 "${replyText}"`,
-    { parseMode: "HTML" }
+    { parseMode: "HTML", topic: "comments" }
   );
 
   console.log(`[reply-comment] Yorum başarıyla yanıtlandı: ${engagementId}`);

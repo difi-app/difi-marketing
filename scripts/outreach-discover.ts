@@ -724,6 +724,7 @@ async function main() {
         `${lines.join("\n\n")}`,
       {
         parseMode: "HTML",
+        topic: "mail",
         buttons: [
           { text: "📬 Gmail Taslakları Aç", url: "https://mail.google.com/mail/u/0/#drafts" },
           ...(studioUrl ? [{ text: "📱 Panelde Gör", url: studioUrl }] : []),

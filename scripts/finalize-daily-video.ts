@@ -96,6 +96,7 @@ async function main() {
     `${hashtags.join(" ")}`;
 
   await sendTelegramVideo(stagedVideoPath, caption, {
+    topic: "video",
     buttons: studioBaseUrl
       ? [{ text: "📱 Panelde Aç & Onayla", url: studioBaseUrl }]
       : undefined,

@@ -1,15 +1,74 @@
 import fs from "node:fs";
 import path from "node:path";
-import { getOptionalEnv, warnOptionalSkipped } from "./env.js";
+import { getOptionalEnv, ROOT_DIR, warnOptionalSkipped } from "./env.js";
+
+export type TelegramTopicKey =
+  | "video"
+  | "brain"
+  | "reddit"
+  | "microdm"
+  | "mail"
+  | "comments";
 
 export interface TelegramButton {
   text: string;
   url: string;
 }
 
+export interface TelegramTopicsMap {
+  video?: number;
+  brain?: number;
+  reddit?: number;
+  microdm?: number;
+  mail?: number;
+  comments?: number;
+}
+
+export const TELEGRAM_TOPICS_FILE = path.join(
+  ROOT_DIR,
+  "studio",
+  "data",
+  "telegram-topics.json"
+);
+
+function resolveTopicThreadId(chatId: string, topic?: TelegramTopicKey): number | undefined {
+  if (!topic) return undefined;
+  // Forum topics only apply to Telegram supergroups (-100...)
+  if (!chatId.startsWith("-100")) return undefined;
+
+  const fromEnvJson = getOptionalEnv("TELEGRAM_TOPICS_JSON");
+  if (fromEnvJson) {
+    try {
+      const parsed = JSON.parse(fromEnvJson) as TelegramTopicsMap;
+      const val = parsed[topic];
+      if (typeof val === "number" && val > 0) return val;
+    } catch {
+      // fall through
+    }
+  }
+
+  if (fs.existsSync(TELEGRAM_TOPICS_FILE)) {
+    try {
+      const parsed = JSON.parse(
+        fs.readFileSync(TELEGRAM_TOPICS_FILE, "utf-8").replace(/^\uFEFF/, "")
+      ) as TelegramTopicsMap;
+      const val = parsed[topic];
+      if (typeof val === "number" && val > 0) return val;
+    } catch {
+      // ignore
+    }
+  }
+
+  return undefined;
+}
+
 export async function sendTelegramMessage(
   text: string,
-  options?: { parseMode?: "HTML" | "Markdown"; buttons?: TelegramButton[] }
+  options?: {
+    parseMode?: "HTML" | "Markdown";
+    buttons?: TelegramButton[];
+    topic?: TelegramTopicKey;
+  }
 ): Promise<boolean> {
   const token = getOptionalEnv("TELEGRAM_BOT_TOKEN");
   const chatId = getOptionalEnv("TELEGRAM_CHAT_ID");
@@ -18,11 +77,16 @@ export async function sendTelegramMessage(
     return false;
   }
 
+  const threadId = resolveTopicThreadId(chatId, options?.topic);
+
   const payload: Record<string, unknown> = {
     chat_id: chatId,
     text: text.slice(0, 4000),
     disable_web_page_preview: true,
   };
+  if (threadId) {
+    payload.message_thread_id = threadId;
+  }
   if (options?.parseMode) {
     payload.parse_mode = options.parseMode;
   }
@@ -49,7 +113,7 @@ export async function sendTelegramMessage(
 export async function sendTelegramVideo(
   videoPath: string,
   caption: string,
-  options?: { buttons?: TelegramButton[] }
+  options?: { buttons?: TelegramButton[]; topic?: TelegramTopicKey }
 ): Promise<boolean> {
   const token = getOptionalEnv("TELEGRAM_BOT_TOKEN");
   const chatId = getOptionalEnv("TELEGRAM_CHAT_ID");
@@ -62,8 +126,13 @@ export async function sendTelegramVideo(
     return false;
   }
 
+  const threadId = resolveTopicThreadId(chatId, options?.topic);
+
   const form = new FormData();
   form.append("chat_id", chatId);
+  if (threadId) {
+    form.append("message_thread_id", String(threadId));
+  }
   form.append("caption", caption.slice(0, 1020));
   if (options?.buttons?.length) {
     form.append(

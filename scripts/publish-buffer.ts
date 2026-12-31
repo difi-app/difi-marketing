@@ -411,7 +411,7 @@ async function main() {
       `📅 <b>Hedef Saat (TR):</b> ${dueAtLabelTr}\n` +
       `🎬 <b>Başlık:</b> ${videoTitle}\n\n` +
       `${lines.join("\n")}`,
-    { parseMode: "HTML" }
+    { parseMode: "HTML", topic: "video" }
   );
 }
 

@@ -224,6 +224,7 @@ KURALLAR:
         `\n✨ <b>Önerilen Cevap:</b>\n<code>${escHtml(item.suggestedReply)}</code>`,
       {
         parseMode: "HTML",
+        topic: "comments",
         buttons: [
           ...(item.publicUrl ? [{ text: "🔗 Yoruma Git", url: item.publicUrl }] : []),
           ...(studioUrl ? [{ text: "📱 Panelden Tek Tıkla Yanıtla", url: studioUrl }] : []),

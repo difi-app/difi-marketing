@@ -306,14 +306,17 @@ ${JSON.stringify(filmPosts.slice(0, 22), null, 2)}
     if (fullText.length <= 3800) {
       await sendTelegramMessage(fullText, {
         parseMode: "HTML",
+        topic: "reddit",
         buttons: studioUrl ? [{ text: "📱 Panelde Aç & Kopyala", url: studioUrl }] : undefined,
       });
     } else {
       await sendTelegramMessage(header + blocks.slice(0, 3).join("\n\n━━━━━━━━━━\n\n"), {
         parseMode: "HTML",
+        topic: "reddit",
       });
       await sendTelegramMessage(blocks.slice(3).join("\n\n━━━━━━━━━━\n\n"), {
         parseMode: "HTML",
+        topic: "reddit",
         buttons: studioUrl ? [{ text: "📱 Panelde Aç & Kopyala", url: studioUrl }] : undefined,
       });
     }

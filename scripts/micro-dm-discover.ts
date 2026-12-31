@@ -474,6 +474,7 @@ async function main() {
         `${blocks.join("\n\n━━━━━━━━━━\n\n")}`,
       {
         parseMode: "HTML",
+        topic: "microdm",
         buttons: studioUrl ? [{ text: "📱 Mikro DM Sekmesini Aç", url: studioUrl }] : undefined,
       }
     );
