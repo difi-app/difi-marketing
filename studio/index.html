@@ -2,218 +2,1011 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
-  <title>Di-Fi Growth Studio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Di-Fi — Stüdyo</title>
+  <link rel="icon" type="image/png" href="./assets/favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #111827;
-      --surface2: #182235;
-      --border: rgba(255,255,255,0.1);
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --amber: #f59e0b;
-      --sky: #38bdf8;
-      --green: #10b981;
-      --rose: #fb7185;
+      --bg: #0B0B0D;
+      --surface: #121215;
+      --surface-2: #18181C;
+      --surface-3: #202026;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text: #F2F1ED;
+      --text-secondary: #8E8E98;
+      --text-tertiary: #5C5C66;
+      --gold: #C9A66B;
+      --gold-dim: rgba(201, 166, 107, 0.14);
+      --gold-border: rgba(201, 166, 107, 0.32);
+      --ok: #34D399;
+      --err: #F87171;
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sidebar-w: 236px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
-      background: radial-gradient(circle at top, #131d36 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 92px;
-    }
-    .wrap { max-width: 720px; margin: 0 auto; padding: 18px 16px; }
-    header {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #f59e0b, #fb7185);
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 900; color: #070b14; font-size: 15px;
-    }
-    .brand h1 { font-size: 18px; font-weight: 800; }
-    .brand p { font-size: 12px; color: var(--muted); }
-    .icon-btn {
-      background: var(--surface); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 18px; padding: 16px; margin-bottom: 14px;
-    }
-    .badge {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-    }
-    .badge-amber { background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
-    .badge-sky { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
-    .badge-green { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.4); }
-    .badge-rose { background: rgba(251,113,133,0.16); color: #fda4af; border: 1px solid rgba(251,113,133,0.4); }
 
-    .video-box {
-      width: 100%; max-width: 310px; margin: 14px auto;
-      border-radius: 20px; overflow: hidden; border: 2px solid var(--border);
-      background: #000; aspect-ratio: 9 / 16;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--sans);
+      background-color: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      font-size: 14px;
+      line-height: 1.5;
     }
-    .video-box video { width: 100%; height: 100%; object-fit: cover; display: block; }
-    label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
-    textarea, input, select {
-      width: 100%; background: var(--surface2); border: 1px solid var(--border);
-      color: var(--text); border-radius: 12px; padding: 11px 13px; font-size: 14px; font-family: inherit;
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
     }
-    textarea { resize: vertical; min-height: 82px; }
-    .btn-row { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+
+    /* SHELL LAYOUT */
+    .shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* SIDEBAR (Desktop) */
+    aside.sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      border-right: 1px solid var(--border);
+      background: #0E0E11;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px 16px;
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 30;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-lockup img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: block;
+      border: 1px solid var(--gold-border);
+    }
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+      color: var(--text);
+    }
+    .brand-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      margin-top: 2px;
+    }
+
+    .side-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .nav-item {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 9px 10px;
+      font-size: 13.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+      text-align: left;
+      width: 100%;
+    }
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.035);
+      color: var(--text);
+    }
+    .nav-item.active {
+      background: var(--surface-2);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .nav-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.85;
+    }
+    .nav-item.active svg {
+      color: var(--gold);
+      opacity: 1;
+    }
+    .nav-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+    .nav-item.active .nav-count {
+      color: var(--text-secondary);
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .conn-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: border-color 0.14s ease, color 0.14s ease;
+    }
+    .conn-pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+    .conn-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .conn-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+    .dot-ok { background: var(--ok); }
+    .dot-warn { background: var(--gold); }
+    .dot-err { background: var(--err); }
+    .dot-muted { background: var(--text-tertiary); }
+
+    /* MAIN CONTENT */
+    main.workspace {
+      flex: 1;
+      margin-left: var(--sidebar-w);
+      min-width: 0;
+      padding: 28px 36px 48px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .page-title {
+      font-family: var(--serif);
+      font-size: 28px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .page-meta {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 5px;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* MOBILE HEADER (Hidden on desktop) */
+    .mobile-header {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 11, 13, 0.92);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .mobile-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .mobile-brand img {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--gold-border);
+    }
+
+    /* BUTTONS */
     .btn {
-      flex: 1; min-width: 140px; border: none; border-radius: 12px;
-      padding: 13px 14px; font-size: 14px; font-weight: 800; cursor: pointer;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+      white-space: nowrap;
     }
-    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #022c22; }
-    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1c1002; }
-    .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
-    .btn-sm { padding: 8px 12px; font-size: 12px; min-width: auto; flex: none; }
-    .copy-box {
-      background: var(--surface2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.5;
-      white-space: pre-wrap; margin: 10px 0; color: #e2e8f0;
+    .btn:active { transform: translateY(0.5px); }
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
     }
-    .muted { color: var(--muted); font-size: 13px; line-height: 1.45; }
+
+    .btn-primary {
+      background: var(--text);
+      color: #0B0B0D;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: #FFFFFF; }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #141008;
+      font-weight: 600;
+    }
+    .btn-gold:hover { background: #D7B67D; }
+
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+      background: var(--surface-2);
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12.5px;
+    }
+    .btn-lg {
+      padding: 11px 18px;
+      font-size: 13.5px;
+    }
+    .btn-full { width: 100%; }
+
+    /* PANELS & CARDS */
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    nav.bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: rgba(11, 16, 29, 0.96); backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-      padding: 8px 6px 12px; z-index: 50;
-    }
-    nav.bottom-nav button {
-      background: none; border: none; color: var(--muted);
-      font-size: 11px; font-weight: 700; display: flex; flex-direction: column;
-      align-items: center; gap: 4px; cursor: pointer; padding: 4px 10px;
-    }
-    nav.bottom-nav button.active { color: var(--amber); }
-    nav.bottom-nav button span.ico { font-size: 19px; }
 
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .empty-state {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 12px;
+      padding: 36px 24px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .empty-state h3 {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    .empty-state p {
+      color: var(--text-secondary);
+      font-size: 13px;
+    }
+
+    /* VIDEO STUDIO 2-COLUMN WORKBENCH */
+    .video-workbench {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .phone-frame {
+      background: #060607;
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 8px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    .phone-screen {
+      border-radius: 15px;
+      overflow: hidden;
+      background: #000;
+      aspect-ratio: 9 / 16;
+      width: 100%;
+    }
+    .phone-screen video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-details {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .status-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      background: var(--surface-2);
+    }
+    .tag-gold {
+      border-color: var(--gold-border);
+      background: var(--gold-dim);
+      color: var(--gold);
+    }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .hook-heading {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 400;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .meta-cell-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-tertiary);
+      margin-bottom: 3px;
+    }
+    .meta-cell-value {
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .meta-cell-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* FORM FIELDS */
+    .field-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+    .field-header label.field-label { margin-bottom: 0; }
+    .char-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-tertiary);
+    }
+
+    textarea, input, select {
+      width: 100%;
+      background: #0D0D10;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      transition: border-color 0.14s ease;
+    }
+    textarea:focus, input:focus, select:focus {
+      outline: none;
+      border-color: var(--gold-border);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 92px;
+    }
+
+    .hashtag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: #0E0E11;
+      border: 1px solid var(--border);
+    }
+    .hashtag-text {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      overflow-wrap: anywhere;
+    }
+
+    .action-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .platform-hint {
+      font-size: 11.5px;
+      color: var(--text-tertiary);
+      margin-top: 9px;
+    }
+
+    /* GENERATOR STRIP */
+    .generator-bar {
+      display: grid;
+      grid-template-columns: 1fr 280px auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .gen-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .gen-sub {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* REDDIT & GMAIL LISTS */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .section-head p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+    }
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .item-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.38;
+      margin-bottom: 6px;
+    }
+    .item-note {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+    }
+
+    .quote-block {
+      background: #0D0D10;
+      border: 1px solid var(--border);
+      border-left: 2px solid var(--gold);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text);
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+    .translation-line {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      padding-left: 10px;
+      border-left: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* HISTORY ROWS */
+    .history-row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .history-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: 4px;
+    }
+    .history-channels {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .channel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* MOBILE BOTTOM NAV (Hidden on desktop) */
+    nav.mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(14, 14, 17, 0.94);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+      z-index: 40;
+    }
+    nav.mobile-nav button {
+      flex: 1;
+      appearance: none;
+      background: none;
+      border: none;
+      color: var(--text-tertiary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 0;
+      cursor: pointer;
+    }
+    nav.mobile-nav button svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    nav.mobile-nav button.active { color: var(--gold); }
+
+    /* MODAL */
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75);
-      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 90;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 90;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 460px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 20px; padding: 20px;
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
     }
+    .modal h2 {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 400;
+      margin-bottom: 6px;
+    }
+    .modal p {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+    .modal-field { margin-bottom: 12px; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 18px;
+    }
+
+    /* TOAST */
     .toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      background: #10b981; color: #022c22; padding: 10px 18px; border-radius: 999px;
-      font-weight: 800; font-size: 13px; display: none; z-index: 100;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 9px;
+      z-index: 100;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+    }
+    .toast.show { display: flex; }
+
+    /* RESPONSIVE */
+    @media (max-width: 860px) {
+      aside.sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .topbar-actions { display: none; }
+      nav.mobile-nav { display: flex; }
+      main.workspace {
+        margin-left: 0;
+        padding: 18px 16px 86px;
+      }
+      .topbar {
+        margin-bottom: 18px;
+        padding-bottom: 14px;
+      }
+      .page-title { font-size: 23px; }
+      .video-workbench {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .phone-frame {
+        max-width: 280px;
+        margin: 0 auto;
+        width: 100%;
+      }
+      .generator-bar {
+        grid-template-columns: 1fr;
+      }
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: 76px;
+        justify-content: center;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
-  <div class="wrap">
-    <header>
-      <div class="brand">
-        <div class="logo">DF</div>
-        <div>
-          <h1>Di-Fi Growth Studio</h1>
-          <p id="lastUpdatedText">Bulut Kontrol Paneli</p>
-        </div>
-      </div>
-      <div style="display:flex; gap:8px;">
-        <button class="icon-btn" onclick="loadState(true)">↻ Yenile</button>
-        <button class="icon-btn" onclick="openSettings()">⚙️ Bağlantı</button>
-      </div>
-    </header>
-
-    <!-- TAB 1: VIDEO APPROVAL & GENERATOR -->
-    <section id="tab-video" class="tab-panel active">
-      <div id="pendingVideoContainer"></div>
-
-      <div class="card">
-        <h3 style="font-size:15px; margin-bottom:6px;">⚡ Manuel Yeni Video Üret</h3>
-        <p class="muted" style="margin-bottom:10px;">
-          GitHub bulutunda (PC kapalıyken bile) hemen yeni bir 9:16 2D animasyon videosu başlatır ve bitince Telegram'a yollar.
-        </p>
-        <label for="featureSelect">Hangi Di-Fi Özelliği?</label>
-        <select id="featureSelect">
-          <option value="auto">Otomatik Döngü (Sıradaki Özellik)</option>
-          <option value="duo">İki Kişilik Mod (%94 Zevk Uyumu)</option>
-          <option value="finder">Akıllı Bulucu (Neydi O Film? / Kareden Bul)</option>
-          <option value="roast">Beni Yargıla & İzleme Kimliğim</option>
-          <option value="pharmacy">Sinema Eczanesi & Ortam Kalkanı</option>
-        </select>
-        <div class="btn-row">
-          <button class="btn btn-amber" onclick="triggerVideoGeneration()">🎬 Yeni Video Üret</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- TAB 2: REDDIT OPPORTUNITY RADAR -->
-    <section id="tab-reddit" class="tab-panel">
-      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <div>
-          <h3 style="font-size:15px;">🧭 Günlük Reddit Fırsat Radarı</h3>
-          <p class="muted">Salt-okunur RSS taraması • Sıfır ban riski</p>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="triggerWorkflow('reddit-radar.yml')">🔄 Şimdi Tara</button>
-      </div>
-      <div id="redditContainer"></div>
-    </section>
-
-    <!-- TAB 3: GMAIL REPLIES -->
-    <section id="tab-gmail" class="tab-panel">
-      <div class="card" style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
-        <div>
-          <h3 style="font-size:15px;">📩 Akıllı Mail Dönüşleri</h3>
-          <p class="muted">Yabancı mailler çevrilir, hepsi için nazik cevap hazırlanır</p>
-        </div>
-        <button class="btn btn-secondary btn-sm" onclick="triggerWorkflow('gmail-watcher.yml')">🔄 Kontrol Et</button>
-      </div>
-      <div id="gmailContainer"></div>
-    </section>
-
-    <!-- TAB 4: PUBLISHED HISTORY -->
-    <section id="tab-history" class="tab-panel">
-      <div class="card">
-        <h3 style="font-size:15px;">📜 Planlanan & Yayınlanan Videolar</h3>
-        <p class="muted">Buffer üzerinden TikTok, Instagram ve YouTube planlama geçmişi</p>
-      </div>
-      <div id="historyContainer"></div>
-    </section>
+  <div id="toast" class="toast">
+    <span id="toastDot" class="dot dot-ok"></span>
+    <span id="toastMsg"></span>
   </div>
 
-  <!-- BOTTOM NAV -->
-  <nav class="bottom-nav">
-    <button class="active" onclick="switchTab('video', this)"><span class="ico">🎬</span>Video</button>
-    <button onclick="switchTab('reddit', this)"><span class="ico">🧭</span>Reddit</button>
-    <button onclick="switchTab('gmail', this)"><span class="ico">📩</span>Mailler</button>
-    <button onclick="switchTab('history', this)"><span class="ico">📜</span>Geçmiş</button>
+  <!-- MOBILE HEADER -->
+  <div class="mobile-header">
+    <div class="mobile-brand">
+      <img src="./assets/difi-logo.png" alt="Di-Fi" />
+      <div>
+        <div class="brand-title" style="font-size:16px;">Di-Fi</div>
+        <div class="brand-sub" style="font-size:9px;">STUDIO</div>
+      </div>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button class="btn btn-ghost btn-sm" onclick="loadState(true)" title="Yenile">Yenile</button>
+      <button class="btn btn-ghost btn-sm" onclick="openSettings()" id="mobileConnBtn">
+        <span class="dot dot-warn" id="mobileConnDot"></span>
+        <span>Bağlantı</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="sidebar">
+      <div class="brand-lockup">
+        <img src="./assets/difi-logo.png" alt="Di-Fi" />
+        <div>
+          <div class="brand-title">Di-Fi</div>
+          <div class="brand-sub">GROWTH STUDIO</div>
+        </div>
+      </div>
+
+      <nav class="side-nav">
+        <button class="nav-item active" data-tab="video" onclick="switchTab('video')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            Video Yayını
+          </span>
+          <span class="nav-count" id="countVideo">—</span>
+        </button>
+
+        <button class="nav-item" data-tab="reddit" onclick="switchTab('reddit')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
+            Reddit Radarı
+          </span>
+          <span class="nav-count" id="countReddit">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="gmail" onclick="switchTab('gmail')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+            Gelen Mailler
+          </span>
+          <span class="nav-count" id="countGmail">0</span>
+        </button>
+
+        <button class="nav-item" data-tab="history" onclick="switchTab('history')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+            Yayın Geçmişi
+          </span>
+          <span class="nav-count" id="countHistory">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="conn-pill" onclick="openSettings()">
+          <span class="conn-left">
+            <span class="dot dot-warn" id="sideConnDot"></span>
+            <span class="conn-text" id="sideConnLabel">Bağlantı Gerekli</span>
+          </span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <div class="container">
+        <div class="topbar">
+          <div>
+            <h1 class="page-title" id="pageTitle">Video Yayını</h1>
+            <div class="page-meta" id="lastUpdatedText">Veriler yükleniyor...</div>
+          </div>
+          <div class="topbar-actions">
+            <button class="btn btn-ghost btn-sm" onclick="loadState(true)">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Yenile
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 1: VIDEO -->
+        <section id="tab-video" class="tab-panel active">
+          <div id="pendingVideoContainer"></div>
+
+          <div class="panel">
+            <div class="generator-bar">
+              <div>
+                <div class="gen-title">Yeni 9:16 Video Üret</div>
+                <div class="gen-sub">Bulutta yeni bir bölüm oluşturur ve önizlemeyi Telegram'a gönderir.</div>
+              </div>
+              <select id="featureSelect" aria-label="Özellik seç">
+                <option value="auto">Otomatik Döngü (Sıradaki)</option>
+                <option value="duo">İki Kişilik Mod (%94 Uyum)</option>
+                <option value="finder">Akıllı Bulucu (Neydi O Film?)</option>
+                <option value="roast">Beni Yargıla &amp; İzleme Kimliğim</option>
+                <option value="pharmacy">Sinema Eczanesi &amp; Ortam Kalkanı</option>
+              </select>
+              <button class="btn btn-gold" onclick="triggerVideoGeneration()">
+                <svg viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                Üretimi Başlat
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: REDDIT -->
+        <section id="tab-reddit" class="tab-panel">
+          <div class="section-head">
+            <p>Salt-okunur günlük tarama. Uygun gördüğün cevabı kopyalayıp Reddit'te manuel paylaşabilirsin.</p>
+            <button class="btn btn-ghost btn-sm" onclick="triggerWorkflow('reddit-radar.yml')">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Şimdi Tara
+            </button>
+          </div>
+          <div id="redditContainer"></div>
+        </section>
+
+        <!-- TAB 3: GMAIL -->
+        <section id="tab-gmail" class="tab-panel">
+          <div class="section-head">
+            <p>Gelen gerçek dönüşler çevrilir ve Gmail Taslaklar klasörüne cevap hazırlanır.</p>
+            <button class="btn btn-ghost btn-sm" onclick="triggerWorkflow('gmail-watcher.yml')">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Kontrol Et
+            </button>
+          </div>
+          <div id="gmailContainer"></div>
+        </section>
+
+        <!-- TAB 4: HISTORY -->
+        <section id="tab-history" class="tab-panel">
+          <div class="section-head">
+            <p>Buffer üzerinden TikTok, Instagram Reels ve YouTube için oluşturulan planlama kayıtları.</p>
+          </div>
+          <div id="historyContainer"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav class="mobile-nav">
+    <button class="active" data-tab="video" onclick="switchTab('video')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+      <span>Video</span>
+    </button>
+    <button data-tab="reddit" onclick="switchTab('reddit')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
+      <span>Reddit</span>
+    </button>
+    <button data-tab="gmail" onclick="switchTab('gmail')">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
+      <span>Mailler</span>
+    </button>
+    <button data-tab="history" onclick="switchTab('history')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+      <span>Geçmiş</span>
+    </button>
   </nav>
 
   <!-- GITHUB CONNECTION MODAL -->
-  <div id="settingsModal" class="modal-bg">
+  <div id="settingsModal" class="modal-bg" onclick="if(event.target===this) closeSettings()">
     <div class="modal">
-      <h2 style="font-size:17px; margin-bottom:6px;">🔐 GitHub Bulut Bağlantısı</h2>
-      <p class="muted" style="margin-bottom:12px;">
-        Bu bilgiler sadece bu cihazın tarayıcısında (localStorage) saklanır; butonlarla GitHub Actions tetiklemeni sağlar.
-      </p>
-      <label>GitHub Kullanıcı Adı</label>
-      <input id="ghOwner" placeholder="ör: difiapp" />
-      <label>Repo Adı</label>
-      <input id="ghRepo" placeholder="ör: difi-marketing" />
-      <label>GitHub Personal Access Token (Actions: Read/Write)</label>
-      <input id="ghToken" type="password" placeholder="ghp_... veya github_pat_..." />
-      <div class="btn-row">
-        <button class="btn btn-secondary" onclick="closeSettings()">Kapat</button>
+      <h2>GitHub Bağlantısı</h2>
+      <p>Bilgiler yalnızca bu tarayıcıda saklanır. Panel butonlarıyla bulut işlemlerini tetiklemek için kullanılır.</p>
+      <div class="modal-field">
+        <label class="field-label" for="ghOwner">Kullanıcı Adı</label>
+        <input id="ghOwner" placeholder="difi-app" />
+      </div>
+      <div class="modal-field">
+        <label class="field-label" for="ghRepo">Repo Adı</label>
+        <input id="ghRepo" placeholder="difi-marketing" />
+      </div>
+      <div class="modal-field">
+        <label class="field-label" for="ghToken">Personal Access Token (Actions: Read &amp; Write)</label>
+        <input id="ghToken" type="password" placeholder="github_pat_..." />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeSettings()">Vazgeç</button>
         <button class="btn btn-primary" onclick="saveSettings()">Kaydet</button>
       </div>
     </div>
@@ -221,21 +1014,32 @@
 
   <script>
     let currentState = null;
+    let toastTimer = null;
+
+    const TAB_TITLES = {
+      video: "Video Yayını",
+      reddit: "Reddit Radarı",
+      gmail: "Gelen Mailler",
+      history: "Yayın Geçmişi"
+    };
 
     function toast(msg, isError = false) {
       const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.background = isError ? "#fb7185" : "#10b981";
-      el.style.color = isError ? "#2a060e" : "#022c22";
-      el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 3200);
+      const dot = document.getElementById("toastDot");
+      document.getElementById("toastMsg").textContent = msg;
+      dot.className = "dot " + (isError ? "dot-err" : "dot-ok");
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3400);
     }
 
-    function switchTab(id, btn) {
+    function switchTab(id) {
       document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll("[data-tab]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === id);
+      });
       document.getElementById("tab-" + id).classList.add("active");
-      btn.classList.add("active");
+      document.getElementById("pageTitle").textContent = TAB_TITLES[id] || "Di-Fi Stüdyo";
     }
 
     function getGhConfig() {
@@ -246,30 +1050,44 @@
       };
     }
 
+    function updateConnectionIndicator() {
+      const cfg = getGhConfig();
+      const connected = Boolean(cfg.owner && cfg.repo && cfg.token);
+      const sideDot = document.getElementById("sideConnDot");
+      const sideLabel = document.getElementById("sideConnLabel");
+      const mobDot = document.getElementById("mobileConnDot");
+      if (sideDot) sideDot.className = "dot " + (connected ? "dot-ok" : "dot-warn");
+      if (mobDot) mobDot.className = "dot " + (connected ? "dot-ok" : "dot-warn");
+      if (sideLabel) sideLabel.textContent = connected ? `${cfg.owner} · Bağlı` : "Bağlantı Gerekli";
+    }
+
     function openSettings() {
       const cfg = getGhConfig();
-      document.getElementById("ghOwner").value = cfg.owner;
-      document.getElementById("ghRepo").value = cfg.repo;
+      document.getElementById("ghOwner").value = cfg.owner || "difi-app";
+      document.getElementById("ghRepo").value = cfg.repo || "difi-marketing";
       document.getElementById("ghToken").value = cfg.token;
       document.getElementById("settingsModal").classList.add("open");
     }
+
     function closeSettings() {
       document.getElementById("settingsModal").classList.remove("open");
     }
+
     function saveSettings() {
       localStorage.setItem("difi_gh_owner", document.getElementById("ghOwner").value.trim());
       localStorage.setItem("difi_gh_repo", document.getElementById("ghRepo").value.trim());
       localStorage.setItem("difi_gh_token", document.getElementById("ghToken").value.trim());
+      updateConnectionIndicator();
       closeSettings();
-      toast("GitHub bağlantısı kaydedildi!");
+      toast("GitHub bağlantısı kaydedildi.");
     }
 
     async function copyText(text) {
       try {
         await navigator.clipboard.writeText(text);
-        toast("Kopyalandı!");
+        toast("Panoya kopyalandı.");
       } catch {
-        toast("Kopyalama başarısız — metni seçip kopyala", true);
+        toast("Kopyalama başarısız, metni seçerek kopyalayın.", true);
       }
     }
 
@@ -277,7 +1095,7 @@
       const cfg = getGhConfig();
       if (!cfg.owner || !cfg.repo || !cfg.token) {
         openSettings();
-        toast("Önce GitHub bağlantısını gir", true);
+        toast("Önce GitHub bağlantısını kaydedin.", true);
         return;
       }
       try {
@@ -294,10 +1112,10 @@
           }
         );
         if (res.status === 204 || res.ok) {
-          toast("Bulut işlemi başlatıldı! Bitince Telegram'a düşecek 🚀");
+          toast("Bulut işlemi başlatıldı. Bitince Telegram'a bildirim gelecek.");
         } else {
           const err = await res.text();
-          toast("GitHub API Hatası (" + res.status + "): " + err.slice(0, 80), true);
+          toast("GitHub API Hatası (" + res.status + "): " + err.slice(0, 70), true);
         }
       } catch (e) {
         toast("Bağlantı hatası: " + e.message, true);
@@ -315,104 +1133,174 @@
       triggerWorkflow("publish-video.yml", { caption, due_at: dueAt });
     }
 
+    function updateCharCount() {
+      const ta = document.getElementById("captionEdit");
+      const out = document.getElementById("captionCount");
+      if (ta && out) out.textContent = ta.value.length + " karakter";
+    }
+
     function escapeHtml(s) {
       return String(s || "")
         .replace(/&/g, "&amp;").replace(/</g, "&lt;")
         .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
+    function formatChannelStatus(status) {
+      if (status === "scheduled") return { label: "Planlandı", dot: "dot-ok" };
+      if (status === "notify_scheduled") return { label: "Bildirim", dot: "dot-warn" };
+      if (status === "skipped") return { label: "Atlandı", dot: "dot-muted" };
+      return { label: "Hata", dot: "dot-err" };
+    }
+
     function renderState(data) {
       currentState = data;
       const dt = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString("tr-TR") : "—";
-      document.getElementById("lastUpdatedText").textContent = "Son güncelleme: " + dt;
+      document.getElementById("lastUpdatedText").textContent = "Son senkronizasyon · " + dt;
 
-      // 1. Pending Video
       const pv = data.pendingVideo;
+      const rList = data.redditOpportunities || [];
+      const gList = data.gmailReplies || [];
+      const hList = data.publishedHistory || [];
+
+      document.getElementById("countVideo").textContent = pv ? (pv.status === "published" ? "✓" : "1") : "0";
+      document.getElementById("countReddit").textContent = String(rList.length);
+      document.getElementById("countGmail").textContent = String(gList.length);
+      document.getElementById("countHistory").textContent = String(hList.length);
+
+      // 1. Video Workbench
       const pvEl = document.getElementById("pendingVideoContainer");
       if (!pv) {
-        pvEl.innerHTML = `<div class="card"><p class="muted">Şu an onay bekleyen video yok. Alttan <b>Yeni Video Üret</b> butonuna basabilirsin.</p></div>`;
+        pvEl.innerHTML = `
+          <div class="empty-state">
+            <h3>Onay bekleyen video yok</h3>
+            <p>Aşağıdan yeni bir 9:16 bölüm başlatabilir veya günlük otomatik üretimi bekleyebilirsin.</p>
+          </div>
+        `;
       } else {
         const isPublished = pv.status === "published";
         const videoSrc = "./media/latest-video.mp4?v=" + encodeURIComponent(pv.id || Date.now());
+        const tagsStr = (pv.hashtags || []).join(" ");
         pvEl.innerHTML = `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-              <span class="badge badge-amber">${escapeHtml(pv.featureNameTr)}</span>
-              <span class="badge ${isPublished ? "badge-green" : "badge-sky"}">${isPublished ? "✓ Planlandı" : "Onay Bekliyor"}</span>
-            </div>
-            <h2 style="font-size:17px; margin-top:10px;">${escapeHtml(pv.hookTitle)}</h2>
-            <p class="muted" style="margin-top:4px;">👥 ${escapeHtml(pv.characters)} · 📅 ${escapeHtml(pv.recommendedScheduleTr)}</p>
-            <p class="muted" style="font-size:12px;">${escapeHtml(pv.recommendedReasonTr)}</p>
+          <div class="panel">
+            <div class="video-workbench">
+              <div class="phone-frame">
+                <div class="phone-screen">
+                  <video controls playsinline preload="metadata" src="${videoSrc}"></video>
+                </div>
+              </div>
 
-            <div class="video-box">
-              <video controls playsinline preload="metadata" src="${videoSrc}"></video>
-            </div>
+              <div class="video-details">
+                <div class="status-line">
+                  <span class="tag tag-gold">${escapeHtml(pv.featureNameTr)}</span>
+                  <span class="status-chip">
+                    <span class="dot ${isPublished ? "dot-ok" : "dot-warn"}"></span>
+                    ${isPublished ? "Planlandı" : "Onay Bekliyor"}
+                  </span>
+                </div>
 
-            <label for="captionEdit">Paylaşım Metni (İstersen Düzenle)</label>
-            <textarea id="captionEdit">${escapeHtml(pv.socialCaptionTr)}</textarea>
-            <p class="muted" style="margin-top:8px; color:#7dd3fc;">${escapeHtml((pv.hashtags || []).join(" "))}</p>
+                <h2 class="hook-heading">${escapeHtml(pv.hookTitle)}</h2>
 
-            <div class="btn-row">
-              <button class="btn btn-primary" onclick="approveAndPublish()">✅ Onayla ve 3 Platformda Planla</button>
+                <div class="meta-grid">
+                  <div>
+                    <div class="meta-cell-label">Karakterler</div>
+                    <div class="meta-cell-value">${escapeHtml(pv.characters)}</div>
+                  </div>
+                  <div>
+                    <div class="meta-cell-label">Hedef Yayın Saati</div>
+                    <div class="meta-cell-value">${escapeHtml(pv.recommendedScheduleTr)}</div>
+                    <div class="meta-cell-sub">${escapeHtml(pv.recommendedReasonTr)}</div>
+                  </div>
+                </div>
+
+                <div class="field-header">
+                  <label class="field-label" for="captionEdit">Paylaşım Metni</label>
+                  <span class="char-count" id="captionCount"></span>
+                </div>
+                <textarea id="captionEdit" oninput="updateCharCount()">${escapeHtml(pv.socialCaptionTr)}</textarea>
+
+                <div class="hashtag-row">
+                  <span class="hashtag-text">${escapeHtml(tagsStr)}</span>
+                  <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(tagsStr)})'>Kopyala</button>
+                </div>
+
+                <div class="action-bar">
+                  <button class="btn btn-primary btn-lg" onclick="approveAndPublish()">
+                    <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                    ${isPublished ? "Tekrar Planla" : "Onayla ve 3 Platformda Planla"}
+                  </button>
+                  <a class="btn btn-ghost btn-lg" href="${videoSrc}" download="difi-reel.mp4">
+                    <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    MP4 İndir
+                  </a>
+                </div>
+                <div class="platform-hint">TikTok &amp; Instagram Reels otomatik zamanlanır · YouTube mobil bildirim olarak planlanır.</div>
+              </div>
             </div>
           </div>
         `;
+        updateCharCount();
       }
 
       // 2. Reddit Radar
-      const rList = data.redditOpportunities || [];
       const rEl = document.getElementById("redditContainer");
       rEl.innerHTML = rList.length === 0
-        ? `<div class="card"><p class="muted">Henüz Reddit taraması yapılmadı. Yukarıdan <b>Şimdi Tara</b> butonuna basabilirsin.</p></div>`
-        : rList.map((o, idx) => `
-          <div class="card">
-            <span class="badge badge-sky">r/${escapeHtml(o.subreddit)}</span>
-            <h3 style="font-size:15px; margin:8px 0 4px;">${escapeHtml(o.title)}</h3>
-            <p class="muted" style="margin-bottom:8px;">💡 ${escapeHtml(o.whyRelevantTr)}</p>
-            <div class="copy-box">${escapeHtml(o.suggestedReplyEn)}</div>
-            <p class="muted" style="margin-bottom:10px;">🇹🇷 ${escapeHtml(o.suggestedReplyTr)}</p>
-            <div class="btn-row">
-              <button class="btn btn-amber btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>📋 İngilizce Cevabı Kopyala</button>
-              <a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="${escapeHtml(o.url)}" target="_blank">🔗 Reddit'te Aç</a>
+        ? `<div class="empty-state"><h3>Henüz tarama yapılmadı</h3><p>Sağ üstten Şimdi Tara butonuna basarak bugünün başlıklarını çekebilirsin.</p></div>`
+        : rList.map(o => `
+          <article class="item-card">
+            <div class="item-top">
+              <span class="tag tag-gold">r/${escapeHtml(o.subreddit)}</span>
             </div>
-          </div>
+            <h3 class="item-title">${escapeHtml(o.title)}</h3>
+            <p class="item-note">${escapeHtml(o.whyRelevantTr)}</p>
+            <div class="quote-block">${escapeHtml(o.suggestedReplyEn)}</div>
+            <div class="translation-line">${escapeHtml(o.suggestedReplyTr)}</div>
+            <div class="item-actions">
+              <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>İngilizce Cevabı Kopyala</button>
+              <a class="btn btn-ghost btn-sm" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Reddit'te Aç</a>
+            </div>
+          </article>
         `).join("");
 
       // 3. Gmail Replies
-      const gList = data.gmailReplies || [];
       const gEl = document.getElementById("gmailContainer");
       gEl.innerHTML = gList.length === 0
-        ? `<div class="card"><p class="muted">Yeni insan dönüşü bulunamadı. Sistem her 3 saatte bir otomatik kontrol eder.</p></div>`
+        ? `<div class="empty-state"><h3>Yeni dönüş yok</h3><p>Gelen kutusu her 3 saatte bir kontrol edilir. Gerçek bir dönüş geldiğinde burada ve Telegram'da görünür.</p></div>`
         : gList.map(g => `
-          <div class="card">
-            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
-              <span class="badge ${g.isForeign ? "badge-rose" : "badge-green"}">${g.isForeign ? "🌍 Yabancı (" + escapeHtml(g.language) + ")" : "🇹🇷 Türkçe"}</span>
-              ${g.draftCreated ? `<span class="badge badge-sky">Gmail Taslak Hazır ✓</span>` : ""}
+          <article class="item-card">
+            <div class="item-top">
+              <span class="tag ${g.isForeign ? "tag-gold" : ""}">${g.isForeign ? "Yabancı · " + escapeHtml(g.language) : "Türkçe"}</span>
+              ${g.draftCreated ? `<span class="status-chip"><span class="dot dot-ok"></span>Gmail Taslak Hazır</span>` : ""}
             </div>
-            <h3 style="font-size:15px;">${escapeHtml(g.subject)}</h3>
-            <p class="muted" style="margin:4px 0 10px;">👤 ${escapeHtml(g.from)}</p>
-            <p style="font-size:13px; line-height:1.5; margin-bottom:8px;"><b>${g.isForeign ? "Türkçe Çeviri:" : "Özet:"}</b> ${escapeHtml(g.summaryOrTranslationTr)}</p>
-            <label>Önerilen Nazik Cevap</label>
-            <div class="copy-box">${escapeHtml(g.suggestedReply)}</div>
-            <p class="muted" style="margin-bottom:10px;">ℹ️ ${escapeHtml(g.suggestedReplyNoteTr)}</p>
-            <button class="btn btn-amber btn-sm" onclick='copyText(${JSON.stringify(g.suggestedReply)})'>📋 Cevabı Kopyala</button>
-          </div>
+            <h3 class="item-title">${escapeHtml(g.subject)}</h3>
+            <p class="item-note">${escapeHtml(g.from)}</p>
+            <p class="item-note" style="color:var(--text);">${escapeHtml(g.summaryOrTranslationTr)}</p>
+            <label class="field-label">Önerilen Cevap</label>
+            <div class="quote-block">${escapeHtml(g.suggestedReply)}</div>
+            <div class="translation-line">${escapeHtml(g.suggestedReplyNoteTr)}</div>
+            <div class="item-actions">
+              <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(g.suggestedReply)})'>Cevabı Kopyala</button>
+            </div>
+          </article>
         `).join("");
 
       // 4. Published History
-      const hList = data.publishedHistory || [];
       const hEl = document.getElementById("historyContainer");
       hEl.innerHTML = hList.length === 0
-        ? `<div class="card"><p class="muted">Henüz planlanan video kaydı yok.</p></div>`
+        ? `<div class="empty-state"><h3>Henüz yayın geçmişi yok</h3><p>Onayladığın videolar burada platform durumlarıyla birlikte listelenir.</p></div>`
         : hList.map(h => `
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center;">
-              <span class="badge badge-amber">${escapeHtml(h.featureNameTr)}</span>
-              <span class="muted" style="font-size:12px;">📅 ${escapeHtml(h.scheduledForTr)}</span>
+          <div class="history-row">
+            <div>
+              <div class="status-line" style="margin-bottom:2px;">
+                <span class="tag tag-gold">${escapeHtml(h.featureNameTr)}</span>
+                <span class="page-meta" style="margin:0;">${escapeHtml(h.scheduledForTr)}</span>
+              </div>
+              <div class="history-title">${escapeHtml(h.hookTitle)}</div>
             </div>
-            <h3 style="font-size:15px; margin:8px 0;">${escapeHtml(h.hookTitle)}</h3>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              ${(h.channels || []).map(c => `<span class="badge ${c.status.includes("scheduled") ? "badge-green" : "badge-rose"}">${escapeHtml(c.service)}: ${escapeHtml(c.status)}</span>`).join("")}
+            <div class="history-channels">
+              ${(h.channels || []).map(c => {
+                const st = formatChannelStatus(c.status);
+                return `<span class="channel-chip" title="${escapeHtml(c.message || '')}"><span class="dot ${st.dot}"></span>${escapeHtml(c.service)} · ${st.label}</span>`;
+              }).join("")}
             </div>
           </div>
         `).join("");
@@ -423,12 +1311,13 @@
         const res = await fetch("./data/state.json?t=" + Date.now());
         const data = await res.json();
         renderState(data);
-        if (showNotice) toast("Güncellendi!");
+        if (showNotice) toast("Veriler güncellendi.");
       } catch {
-        toast("Veri okunamadı", true);
+        toast("Veri okunamadı.", true);
       }
     }
 
+    updateConnectionIndicator();
     loadState(false);
   </script>
 </body>

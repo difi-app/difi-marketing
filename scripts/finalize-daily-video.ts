@@ -70,7 +70,7 @@ async function main() {
 
   await sendTelegramVideo(stagedVideoPath, caption, {
     buttons: studioBaseUrl
-      ? [{ text: "✅ Onayla & 3 Platformda Planla (Studio)", url: studioBaseUrl }]
+      ? [{ text: "📱 Panelde Aç & Onayla", url: studioBaseUrl }]
       : undefined,
   });
 
