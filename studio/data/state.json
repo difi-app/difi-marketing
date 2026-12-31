@@ -1,5 +1,5 @@
-{
-  "lastUpdated": "2026-12-31T21:49:51.253Z",
+﻿{
+  "lastUpdated": "2026-12-31T22:08:19.759Z",
   "pendingVideo": {
     "id": "vid-1798751281891",
     "createdAt": "2026-12-31T21:08:01.892Z",
@@ -107,8 +107,37 @@
       "foundAt": "2026-12-31T21:49:51.252Z"
     }
   ],
-  "gmailReplies": [],
-  "processedGmailIds": [],
+  "gmailReplies": [
+    {
+      "messageId": "1a2c68a6b510c5df",
+      "threadId": "1a29a223bfb86105",
+      "source": "gmail",
+      "from": "SHARP Contact ",
+      "subject": "Re: Yerli bağımsız bir film keşif uygulaması yaptım (Di-Fi)",
+      "receivedAt": "Wed, 30 Dec 2026 13:41:17 +0300",
+      "isForeign": false,
+      "language": "Turkish",
+      "summaryOrTranslationTr": "SHARP Talent'tan Canberk, uygulamanın henüz çok erken aşamada olması nedeniyle ajans ve içerik üreticisi iş birliği için henüz erken olduğunu, büyüme evresine ulaşıldığında tekrar görüşebileceklerini belirtti.",
+      "suggestedReply": "Canberk Bey merhaba, anlayışınız ve iyi dilekleriniz için çok teşekkür ederim. Di-Fi büyüdüğünde ve bütçe oluşturduğumuzda kesinlikle tekrar kapınızı çalacağım. O zamana kadar ekibinizden denemek isteyen biri olursa, uygulamanın tam sürümünü test edebilmesi için bana e-posta adresini iletmesi yeterlidir. Sevgiler, Şerif Demir.",
+      "suggestedReplyNoteTr": "Anlayışları için teşekkür edilerek, ileride tekrar iletişim kurulacağı ve denemek isteyenler için kapının açık olduğu belirtildi.",
+      "draftCreated": true
+    }
+  ],
+  "processedGmailIds": [
+    "1a2ce0a7ed919c32",
+    "1a2cde0acafa0c92",
+    "1a2cde06e2b44bcd",
+    "1a2cdded1d1f1826",
+    "1a2cdc83404dd015",
+    "1a2cdbc9fddfadad",
+    "1a2cdb677a99bb59",
+    "1a2cda2029cf2f2d",
+    "1a2c7ba436452d0d",
+    "1a2c68a6b510c5df",
+    "1a2c41e84efa1167",
+    "1a2c2e0227e0ac9b",
+    "1a2c292f0c283c26"
+  ],
   "aiBrain": {
     "analyzedAt": "2026-12-31T21:49:28.050Z",
     "postsAnalyzedCount": 15,

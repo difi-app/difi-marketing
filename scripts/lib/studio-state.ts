@@ -47,6 +47,8 @@ export interface RedditOpportunity {
 export interface GmailReplyItem {
   messageId: string;
   threadId: string;
+  source?: "gmail" | "reddit_reply";
+  replyUrl?: string;
   from: string;
   subject: string;
   receivedAt: string;

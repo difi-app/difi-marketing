@@ -818,10 +818,10 @@
           <div id="redditContainer"></div>
         </section>
 
-        <!-- TAB 4: GMAIL -->
+        <!-- TAB 4: GMAIL & REDDIT REPLIES -->
         <section id="tab-gmail" class="tab-panel">
           <div class="section-head">
-            <p>Gelen gerçek dönüşler çevrilir ve Gmail Taslaklar klasörüne cevap hazırlanır.</p>
+            <p>Gelen gerçek mailler + Reddit gönderilerine gelen yorum bildirimleri otomatik çevrilir ve hazır cevap üretilir.</p>
             <button class="btn btn-ghost btn-sm" onclick="triggerWorkflow('gmail-watcher.yml', {}, this, 'Kontrol Başlatıldı ✓')">
               <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               Kontrol Et
@@ -1575,27 +1575,34 @@
       // 3. Reddit Radar
       renderRedditList(rList);
 
-      // 4. Gmail Replies
+      // 4. Gmail & Reddit Replies
       const gEl = document.getElementById("gmailContainer");
       gEl.innerHTML = gList.length === 0
-        ? `<div class="empty-state"><h3>Yeni dönüş yok</h3><p>Gelen kutusu her 3 saatte bir kontrol edilir. Gerçek bir dönüş geldiğinde burada ve Telegram'da görünür.</p></div>`
-        : gList.map(g => `
+        ? `<div class="empty-state"><h3>Yeni dönüş yok</h3><p>Gelen kutusu ve Reddit yorum bildirimleri her 3 saatte bir kontrol edilir. Yeni bir dönüş geldiğinde burada ve Telegram'da görünür.</p></div>`
+        : gList.map(g => {
+          const isReddit = g.source === "reddit_reply";
+          return `
           <article class="item-card">
             <div class="item-top">
-              <span class="tag ${g.isForeign ? "tag-gold" : ""}">${g.isForeign ? "Yabancı · " + escapeHtml(g.language) : "Türkçe"}</span>
+              <span class="tag ${isReddit || g.isForeign ? "tag-gold" : ""}">${
+                isReddit ? "Reddit Yorumu" : g.isForeign ? "Yabancı · " + escapeHtml(g.language) : "Türkçe Mail"
+              }</span>
               ${g.draftCreated ? `<span class="status-chip"><span class="dot dot-ok"></span>Gmail Taslak Hazır</span>` : ""}
+              ${isReddit ? `<span class="status-chip"><span class="dot dot-ok"></span>Çeviri &amp; Cevap Hazır</span>` : ""}
             </div>
             <h3 class="item-title">${escapeHtml(g.subject)}</h3>
             <p class="item-note">${escapeHtml(g.from)}</p>
             <p class="item-note" style="color:var(--text);">${escapeHtml(g.summaryOrTranslationTr)}</p>
-            <label class="field-label">Önerilen Cevap</label>
+            <label class="field-label">${isReddit ? "Kopyalanacak Reddit Cevabı" : "Önerilen Cevap"}</label>
             <div class="quote-block">${escapeHtml(g.suggestedReply)}</div>
             <div class="translation-line">${escapeHtml(g.suggestedReplyNoteTr)}</div>
             <div class="item-actions">
               <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(g.suggestedReply)})'>Cevabı Kopyala</button>
+              ${g.replyUrl ? `<a class="btn btn-gold btn-sm" href="${escapeHtml(g.replyUrl)}" target="_blank" rel="noopener">Reddit'te Yanıtla</a>` : ""}
             </div>
           </article>
-        `).join("");
+        `;
+        }).join("");
 
       // 5. Published History
       const hEl = document.getElementById("historyContainer");

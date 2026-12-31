@@ -4,6 +4,7 @@ import path from "node:path";
 import { GoogleGenAI, Type } from "@google/genai";
 import {
   getOptionalEnv,
+  readBrandGuide,
   requireGeminiApiKey,
   warnOptionalSkipped,
 } from "./lib/env.js";
@@ -40,7 +41,78 @@ const IGNORED_SENDER_PATTERNS = [
   "tiktok.com",
   "apple.com",
   "googleplay",
+  "github.com",
+  "instagram.com",
+  "facebookmail.com",
+  "youtube.com",
+  "linkedin.com",
 ];
+
+function isRedditReplyNotification(from: string, subject: string, body: string): boolean {
+  const f = from.toLowerCase();
+  if (!f.includes("redditmail.com") && !f.includes("reddit.com")) return false;
+
+  const combined = `${subject} ${body.slice(0, 400)}`.toLowerCase();
+  // Exclude marketing / digest / trending emails
+  if (
+    combined.includes("daily digest") ||
+    combined.includes("popular on reddit") ||
+    combined.includes("trending on") ||
+    combined.includes("recommended for you") ||
+    combined.includes("verify your email")
+  ) {
+    return false;
+  }
+
+  return (
+    combined.includes("replied to") ||
+    combined.includes("commented on") ||
+    combined.includes("comment reply") ||
+    combined.includes("post reply") ||
+    combined.includes("new message") ||
+    combined.includes("sent you a message") ||
+    combined.includes("mentioned you") ||
+    combined.includes("yanıtladı") ||
+    combined.includes("yorum")
+  );
+}
+
+function extractAllTextAndHtml(payload: any): { plain: string; html: string } {
+  let plain = "";
+  let html = "";
+
+  const walk = (part: any) => {
+    if (!part) return;
+    if (part.mimeType === "text/plain" && part.body?.data && !plain) {
+      plain = decodeBase64Url(part.body.data);
+    } else if (part.mimeType === "text/html" && part.body?.data && !html) {
+      html = decodeBase64Url(part.body.data);
+    }
+    if (Array.isArray(part.parts)) {
+      for (const child of part.parts) walk(child);
+    }
+  };
+  walk(payload);
+
+  if (!plain && html) {
+    plain = html.replace(/<style[\s\S]*?<\/style>/gi, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  } else if (!plain && payload?.body?.data) {
+    plain = decodeBase64Url(payload.body.data).replace(/<[^>]+>/g, " ");
+  }
+
+  return { plain: plain.trim(), html };
+}
+
+function extractRedditReplyUrl(plain: string, html: string): string | undefined {
+  const combined = `${plain}\n${html}`;
+  const directMatch = combined.match(/https?:\/\/(?:www\.)?reddit\.com\/r\/[^\s"'<>]+/i);
+  if (directMatch) return directMatch[0].replace(/&amp;/g, "&");
+
+  const clickMatch = combined.match(/https?:\/\/click\.redditmail\.com\/[^\s"'<>]+/i);
+  if (clickMatch) return clickMatch[0].replace(/&amp;/g, "&");
+
+  return "https://www.reddit.com/notifications";
+}
 
 function resolveGmailOAuth(): GmailOAuthConfig | null {
   const envClientId = getOptionalEnv("GMAIL_CLIENT_ID");
@@ -106,21 +178,11 @@ function decodeBase64Url(input: string): string {
   return Buffer.from(normalized, "base64").toString("utf-8");
 }
 
-function extractPlainText(payload: any): string {
-  if (!payload) return "";
-  if (payload.mimeType === "text/plain" && payload.body?.data) {
-    return decodeBase64Url(payload.body.data);
-  }
-  if (Array.isArray(payload.parts)) {
-    for (const part of payload.parts) {
-      const found = extractPlainText(part);
-      if (found) return found;
-    }
-  }
-  if (payload.body?.data) {
-    return decodeBase64Url(payload.body.data).replace(/<[^>]+>/g, " ");
-  }
-  return "";
+function escHtml(s: string): string {
+  return String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 async function createGmailDraft(
@@ -166,7 +228,7 @@ async function main() {
   if (!oauth) {
     warnOptionalSkipped(
       "GMAIL_CLIENT_ID / GMAIL_CLIENT_SECRET / GMAIL_REFRESH_TOKEN",
-      "Akıllı Gmail Dönüş Asistanı"
+      "Akıllı Gmail & Reddit Yanıt Asistanı"
     );
     return;
   }
@@ -174,13 +236,15 @@ async function main() {
   const geminiKey = requireGeminiApiKey();
   const model = getOptionalEnv("GEMINI_TEXT_MODEL", DEFAULT_TEXT_MODELS[0])!;
   const studioUrl = getOptionalEnv("STUDIO_PUBLIC_URL");
+  const brandGuide = readBrandGuide();
 
   const accessToken = await getAccessToken(oauth);
+  // Note: Do NOT exclude -category:social so Reddit reply notifications are caught too!
   const query = encodeURIComponent(
-    "in:inbox newer_than:3d -category:promotions -category:social -from:me"
+    "in:inbox newer_than:3d -category:promotions -from:me"
   );
   const listRes = await fetch(
-    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${query}&maxResults=12`,
+    `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${query}&maxResults=15`,
     { headers: { Authorization: `Bearer ${accessToken}` } }
   );
   const listData = (await listRes.json()) as {
@@ -216,22 +280,46 @@ async function main() {
     const subject = getHeader("Subject") || "(Konusuz)";
     const date = getHeader("Date") || new Date().toISOString();
 
-    // Mark automated system emails as seen without alerting
-    const fromLower = from.toLowerCase();
-    if (IGNORED_SENDER_PATTERNS.some((p) => fromLower.includes(p))) {
-      seenIds.add(msg.id);
-      continue;
-    }
-
-    const bodyText = extractPlainText(msg.payload).slice(0, 1800);
+    const { plain, html } = extractAllTextAndHtml(msg.payload);
+    const bodyText = plain.slice(0, 2000);
     if (!bodyText.trim()) {
       seenIds.add(msg.id);
       continue;
     }
 
-    console.log(`[gmail-watcher] Yeni insan maili analiz ediliyor: ${from} — ${subject}`);
+    const isRedditReply = isRedditReplyNotification(from, subject, bodyText);
+    const fromLower = from.toLowerCase();
 
-    const prompt = `
+    // Mark non-Reddit automated system emails as seen without alerting
+    if (!isRedditReply && IGNORED_SENDER_PATTERNS.some((p) => fromLower.includes(p))) {
+      seenIds.add(msg.id);
+      continue;
+    }
+
+    console.log(
+      `[gmail-watcher] ${isRedditReply ? "Reddit yorum bildirimi" : "Yeni insan maili"} analiz ediliyor: ${from} — ${subject}`
+    );
+
+    const prompt = isRedditReply
+      ? `
+Sen Di-Fi (bağımsız film/dizi keşif mobil uygulaması, geliştirici: Şerif Demir) için Reddit Yanıt Asistanısın.
+Aşağıda Reddit'ten gelen bir yorum/cevap bildirim maili var.
+
+GERÇEK Dİ-Fİ ÖZELLİKLERİ (asla olmayan özellik uydurma):
+${brandGuide.slice(0, 1400)}
+
+REDDİT BİLDİRİMİ:
+- Konu: ${subject}
+- İçerik:
+${bodyText}
+
+KURALLAR:
+1. Eğer bu gerçekten bir kullanıcının Şerif'in gönderisine/yorumuna yazdığı bir yorum veya mesajsa "isRelevantHumanReply": true döndür (otomatik digest/bülten ise false).
+2. "summaryOrTranslationTr" alanına Reddit kullanıcısının yazdığı yorumun TAM ve doğal Türkçe çevirisini yaz (hangi kullanıcı ne demiş net olsun).
+3. "suggestedReply" alanına kullanıcının dilinde (genelde İngilizce) samimi, doğal, sıfır yapay klişe içeren, gerçek bir indie geliştirici gibi kısa bir Reddit cevabı yaz (2–4 cümle).
+4. "suggestedReplyNoteTr" alanına bu cevabın 1 cümlelik Türkçe özetini yaz.
+`
+      : `
 Sen Di-Fi (bağımsız film/dizi keşif mobil uygulaması, geliştirici: Şerif Demir) için e-posta asistanısın.
 Aşağıdaki gelen e-postayı analiz et:
 - Gönderen: ${from}
@@ -291,19 +379,29 @@ KURALLAR:
     seenIds.add(msg.id);
     if (!parsed.isRelevantHumanReply) continue;
 
-    // Auto-create Gmail draft for 1-click sending
-    const draftCreated = await createGmailDraft(
-      accessToken,
-      from,
-      subject,
-      msg.threadId,
-      parsed.suggestedReply || ""
-    );
+    // Create Gmail draft only for real emails (not noreply Reddit alerts)
+    const draftCreated = isRedditReply
+      ? false
+      : await createGmailDraft(
+          accessToken,
+          from,
+          subject,
+          msg.threadId,
+          parsed.suggestedReply || ""
+        );
+
+    const replyUrl = isRedditReply ? extractRedditReplyUrl(plain, html) : undefined;
+
+    const safePublicFrom = isRedditReply
+      ? "Reddit Yorum Bildirimi"
+      : from.replace(/<[^>]+>/g, "").replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[e-posta gizlendi]").trim() || "Gönderici";
 
     const item: GmailReplyItem = {
       messageId: msg.id,
       threadId: msg.threadId,
-      from,
+      source: isRedditReply ? "reddit_reply" : "gmail",
+      replyUrl,
+      from: safePublicFrom,
       subject,
       receivedAt: date,
       isForeign: Boolean(parsed.isForeign),
@@ -315,30 +413,42 @@ KURALLAR:
     };
 
     state.gmailReplies.unshift(item);
-    state.gmailReplies = state.gmailReplies.slice(0, 20);
+    state.gmailReplies = state.gmailReplies.slice(0, 25);
     newAlertsCount += 1;
 
-    const headerLabel = item.isForeign
-      ? `🌍 <b>Yabancı Mail Dönüşü (${item.language.toUpperCase()})</b>`
+    const headerLabel = isRedditReply
+      ? `💬 <b>Yeni Reddit Yorumu / Yanıtı Geldi!</b>`
+      : item.isForeign
+      ? `🌍 <b>Yabancı Mail Dönüşü (${escHtml(item.language.toUpperCase())})</b>`
       : `📩 <b>Yeni Türkçe Mail Dönüşü</b>`;
-    const bodyLabel = item.isForeign ? "🇹🇷 <b>Türkçe Çeviri:</b>" : "📝 <b>Özet:</b>";
+
+    const bodyLabel =
+      isRedditReply || item.isForeign ? "🇹🇷 <b>Türkçe Çeviri:</b>" : "📝 <b>Özet:</b>";
+
+    const replyTitle = isRedditReply
+      ? "💬 <b>Kopyala &amp; Reddit'te Yapıştır Cevabı:</b>"
+      : `💬 <b>Önerilen Nazik Cevap${draftCreated ? " (Gmail Taslaklara eklendi!)" : ""}:</b>`;
+
+    const buttons: Array<{ text: string; url: string }> = [];
+    if (replyUrl) buttons.push({ text: "🔗 Reddit'te Yanıtla", url: replyUrl });
+    if (studioUrl) buttons.push({ text: "📱 Panelde Gör", url: studioUrl });
 
     await sendTelegramMessage(
       `${headerLabel}\n` +
-        `👤 <b>Kimden:</b> ${from}\n` +
-        `📌 <b>Konu:</b> ${subject}\n\n` +
-        `${bodyLabel}\n${item.summaryOrTranslationTr}\n\n` +
-        `💬 <b>Önerilen Nazik Cevap${draftCreated ? " (Gmail Taslaklara eklendi!)" : ""}:</b>\n` +
-        `<code>${item.suggestedReply}</code>\n\n` +
-        `ℹ️ <i>${item.suggestedReplyNoteTr}</i>`,
+        `📌 <b>Konu:</b> ${escHtml(subject)}\n` +
+        (isRedditReply ? "" : `👤 <b>Kimden:</b> ${escHtml(from)}\n`) +
+        `\n${bodyLabel}\n${escHtml(item.summaryOrTranslationTr)}\n\n` +
+        `${replyTitle}\n` +
+        `<code>${escHtml(item.suggestedReply)}</code>\n\n` +
+        `ℹ️ <i>${escHtml(item.suggestedReplyNoteTr)}</i>`,
       {
         parseMode: "HTML",
-        buttons: studioUrl ? [{ text: "📱 Web Panelinde Gör", url: studioUrl }] : undefined,
+        buttons: buttons.length > 0 ? buttons : undefined,
       }
     );
   }
 
-  state.processedGmailIds = Array.from(seenIds).slice(-200);
+  state.processedGmailIds = Array.from(seenIds).slice(-250);
   writeStudioState(state);
   console.log(`[gmail-watcher] Tarama tamamlandı. Yeni bildirim: ${newAlertsCount}`);
 }
