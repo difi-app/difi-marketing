@@ -423,20 +423,115 @@
     }
     .section-head p { font-size: 13px; color: var(--text-secondary); }
 
-    .karma-guide {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 16px;
-    }
-    .karma-tile {
+    /* REDDIT READINESS & RULES TRACKER */
+    .reddit-profile-bar {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1fr 120px 120px auto;
+      gap: 12px;
+      align-items: end;
     }
-    .karma-sub { font-family: var(--mono); font-size: 12px; color: var(--gold); font-weight: 500; }
-    .karma-req { font-size: 11.5px; color: var(--text-secondary); margin-top: 4px; line-height: 1.4; }
+    .rp-title { font-size: 14px; font-weight: 500; color: var(--text); }
+    .rp-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .readiness-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .sub-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-card.is-ready {
+      border-color: var(--ok-border);
+      background: linear-gradient(180deg, rgba(52, 211, 153, 0.05) 0%, var(--surface) 60%);
+    }
+    .sub-card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .sub-name {
+      font-family: var(--mono); font-size: 13px; font-weight: 500; color: var(--gold);
+    }
+    .sub-card.is-ready .sub-name { color: var(--ok); }
+    .sub-pct {
+      font-family: var(--mono); font-size: 11.5px; color: var(--text-secondary);
+    }
+    .progress-track {
+      height: 5px; width: 100%; background: var(--surface-3);
+      border-radius: 99px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: var(--gold); border-radius: 99px;
+      transition: width 0.25s ease;
+    }
+    .sub-card.is-ready .progress-fill { background: var(--ok); }
+
+    .req-chips {
+      display: flex; flex-wrap: wrap; gap: 6px;
+    }
+    .req-chip {
+      font-family: var(--mono); font-size: 11px;
+      padding: 3px 8px; border-radius: 5px;
+      background: #0D0D10; border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .req-chip.met {
+      color: var(--ok); border-color: var(--ok-border); background: var(--ok-dim);
+    }
+    .sub-remaining {
+      font-size: 12px; color: var(--text-secondary); line-height: 1.45;
+    }
+    .sub-remaining strong { color: var(--text); font-weight: 500; }
+    .sub-card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      flex-wrap: wrap; padding-top: 8px; border-top: 1px solid var(--border);
+    }
+    .step-counter {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 11.5px; color: var(--text-secondary);
+    }
+    .mini-btn {
+      appearance: none; background: var(--surface-2); border: 1px solid var(--border);
+      color: var(--text); border-radius: 5px; width: 22px; height: 22px;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--gold-border); color: var(--gold); }
+
+    .rule-drawer {
+      display: none;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-strong);
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .rule-drawer.open { display: block; }
+    .rule-drawer ul { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .rule-drawer li { padding-left: 12px; position: relative; line-height: 1.45; }
+    .rule-drawer li::before {
+      content: ""; position: absolute; left: 0; top: 7px;
+      width: 4px; height: 4px; border-radius: 50%; background: var(--gold);
+    }
+    .rule-tip-box {
+      font-size: 12px; color: var(--gold);
+      background: var(--gold-dim); border: 1px solid var(--gold-border);
+      border-radius: 7px; padding: 7px 10px; margin-bottom: 12px; line-height: 1.45;
+    }
+    .item-card.is-done {
+      opacity: 0.62; border-color: var(--ok-border);
+    }
 
     .filter-pills { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
     .filter-pill {
@@ -535,10 +630,9 @@
       main.workspace { margin-left: 0; padding: 18px 16px 86px; }
       .topbar { margin-bottom: 18px; padding-bottom: 14px; }
       .page-title { font-size: 23px; }
-      .video-workbench, .generator-bar, .kpi-grid, .two-col, .directive-grid {
+      .video-workbench, .generator-bar, .kpi-grid, .two-col, .directive-grid, .readiness-grid, .reddit-profile-bar {
         grid-template-columns: 1fr;
       }
-      .karma-guide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .phone-frame { max-width: 280px; margin: 0 auto; width: 100%; }
       .toast { left: 16px; right: 16px; bottom: 76px; justify-content: center; }
     }
@@ -695,24 +789,24 @@
             </button>
           </div>
 
-          <div class="karma-guide">
-            <div class="karma-tile">
-              <div class="karma-sub">r/iosapps</div>
-              <div class="karma-req">30+ karma &amp; topluluk içi faydalı yorum geçmişi (9:1 kuralı)</div>
+          <!-- REDDIT ACCOUNT & READINESS TRACKER -->
+          <div class="reddit-profile-bar">
+            <div>
+              <div class="rp-title">Reddit Hesap Durumum</div>
+              <div class="rp-sub" id="redditReadySummary">Mevcut karma ve hesap yaşını gir — her yorumda kalan şartlar otomatik güncellensin.</div>
             </div>
-            <div class="karma-tile">
-              <div class="karma-sub">r/androidapps</div>
-              <div class="karma-req">Aktif hesap &amp; sadece kendini tanıtmama kuralı (Dev Saturday)</div>
+            <div>
+              <label class="field-label" for="rpKarma">Comment Karma</label>
+              <input id="rpKarma" type="number" min="0" placeholder="ör: 12" />
             </div>
-            <div class="karma-tile">
-              <div class="karma-sub">r/SideProject</div>
-              <div class="karma-req">Başka projelere samimi geri bildirim → karşılıklı destek</div>
+            <div>
+              <label class="field-label" for="rpAge">Hesap Yaşı (Gün)</label>
+              <input id="rpAge" type="number" min="0" placeholder="ör: 15" />
             </div>
-            <div class="karma-tile">
-              <div class="karma-sub">r/AppHookup</div>
-              <div class="karma-req">Ücretsiz 1 ay Apple Offer Code kampanyası için altın maden</div>
-            </div>
+            <button class="btn btn-gold" onclick="saveRedditProfile()">Kaydet</button>
           </div>
+
+          <div id="subredditReadinessContainer" class="readiness-grid"></div>
 
           <div class="filter-pills" id="redditFilters">
             <button class="filter-pill active" onclick="setRedditFilter('all', this)">Tümü</button>
@@ -1092,7 +1186,256 @@
       `;
     }
 
+    const SUBREDDIT_RULES = [
+      {
+        key: "iosapps",
+        name: "r/iosapps",
+        minKarma: 30,
+        minAgeDays: 14,
+        minComments: 5,
+        bestTimeTr: "Hafta içi 16:00–19:00 TR (ABD sabahı)",
+        rulesTr: [
+          "9:1 Kuralı: Kendi uygulamanı paylaşmadan önce başka gönderilere en az 5–9 faydalı yorum bırak.",
+          "Başlıkta fiyat durumunu açık yaz (Free / Freemium / 1 Month Free Code) — gizli ödeme duvarı anında silinir.",
+          "Haftada en fazla 1 tanıtım postu atabilirsin; ekran görüntüsü veya kısa demo video mutlaka ekle."
+        ],
+        safePostTemplateEn: "[iOS] [Di-Fi] [Free / 1 Month Pro Free] I got tired of spending 40 minutes arguing with my partner about what to watch, so I built a zero-swipe movie picker with Duo Mode & Frame Finder\n\nHey r/iosapps! Solo dev here. Instead of endless swiping, Duo Mode lets two people enter a quick room code and instantly surfaces shared movie matches with a compatibility score. It also has a Frame Finder (find any movie from a single screenshot) and a playful Roast Me card.\n\nNo ads, free to use, and I'd love honest UI/UX feedback from fellow iOS folks!"
+      },
+      {
+        key: "androidapps",
+        name: "r/androidapps",
+        minKarma: 50,
+        minAgeDays: 30,
+        minComments: 5,
+        bestTimeTr: "Cumartesi (Dev Saturday) veya hafta içi 17:00 TR",
+        rulesTr: [
+          "Başlığın başına mutlaka [DEV] etiketi koy; koymazsan AutoModerator direkt siler.",
+          "Hesap geçmişin sadece kendi uygulamanın reklamından oluşmamalı (%90 normal kullanıcı yorumu şartı).",
+          "Google Play linkini kısa URL (bit.ly) yapma; doğrudan resmi play.google.com linkini ver ve neyin ücretli olduğunu açıkla."
+        ],
+        safePostTemplateEn: "[DEV] Di-Fi — Ad-free movie & TV picker with Duo Mode for couples and Frame Finder from screenshots\n\nHi r/androidapps! I built Di-Fi as a solo dev to solve the nightly 'what should we watch?' stalemate without Tinder-style endless swiping. Two people can pair with a room code (or use one phone) to get instant shared picks + taste match %, or upload any screenshot to identify a movie.\n\nCore features are free and completely ad-free. Happy to hear any feedback or feature ideas!"
+      },
+      {
+        key: "SideProject",
+        name: "r/SideProject",
+        minKarma: 20,
+        minAgeDays: 7,
+        minComments: 3,
+        bestTimeTr: "Salı–Perşembe 16:00–20:00 TR",
+        rulesTr: [
+          "Satış/reklam dili yerine 'kendi problemimi çözdüm, ne öğrendim, fikirlerinizi merak ediyorum' tonu kullan.",
+          "Paylaşmadan önce 3 farklı geliştiricinin projesine samimi geri bildirim bırak — topluluk geçmişine bakıyorlar.",
+          "Kısa bir ekran kaydı veya 2–3 temiz ekran görüntüsüyle paylaş (sadece link atılan postlar tutmaz)."
+        ],
+        safePostTemplateEn: "I built an app so my partner and I stop letting dinner get cold while choosing a movie (Duo Mode + Frame Finder)\n\nBuilt Di-Fi solo with React Native/Expo. Every Friday we wasted 40 minutes scrolling streaming apps, so I made a Duo Mode that compares both tastes and finds exact overlaps in 10 seconds, plus a screenshot-to-movie finder and a 'Roast my movie taste' card.\n\nWould love brutal feedback on the onboarding and concept!"
+      },
+      {
+        key: "IndieApps",
+        name: "r/IndieApps",
+        minKarma: 15,
+        minAgeDays: 7,
+        minComments: 2,
+        bestTimeTr: "Her gün 17:00–21:00 TR",
+        rulesTr: [
+          "Bağımsız geliştirici dostu — en hızlı onay alacağın ilk lansman kapısı.",
+          "Uygulamanın tek cümlelik farkını (İki Kişilik Mod & Kareden Bul) + 15 sn demo videoyu ekle.",
+          "Öncesinde 2 bağımsız uygulamaya destek yorumu bırakman etkileşimi ciddi artırır."
+        ],
+        safePostTemplateEn: "Just shipped Di-Fi — a clean, ad-free movie picker with Duo Mode for couples & screenshot Frame Finder (iOS & Android)\n\nSolo indie dev here! Built this to end the 40-minute 'what do we watch tonight?' loop. You can match movie tastes with a partner in 10 seconds, identify a movie from a single frame, or let AI playfully roast your watch history.\n\nFree to try, no ads. Any feedback is super appreciated!"
+      },
+      {
+        key: "AppHookup",
+        name: "r/AppHookup",
+        minKarma: 50,
+        minAgeDays: 30,
+        minComments: 3,
+        bestTimeTr: "Cuma–Cumartesi (1 Ay Ücretsiz Apple Offer Code ile)",
+        rulesTr: [
+          "SADECE gerçek ücretsiz/indirim kampanyası kabul edilir (normal uygulama tanıtımı ANINDA silinir!).",
+          "Zorunlu başlık formatı: [iOS] [Di-Fi: Movie & TV Picker] [$2.99 -> Free for 1 Month] [Açıklama].",
+          "Apple App Store Connect üzerinden oluşturduğun 1 Ay Ücretsiz Offer Code linkini paylaş ve kod adedini/bitiş tarihini yaz."
+        ],
+        safePostTemplateEn: "[iOS] [Di-Fi: Movie & TV Picker] [1 Month Pro $2.99 -> Free] [Duo Mode movie matcher for couples, Frame Finder & Cinema Pharmacy]"
+      }
+    ];
+
+    function getRedditTracker() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("difi_reddit_tracker") || "{}");
+        return {
+          karma: Number.isFinite(parsed.karma) ? parsed.karma : 0,
+          ageDays: Number.isFinite(parsed.ageDays) ? parsed.ageDays : 0,
+          subComments: parsed.subComments || {},
+          doneIds: Array.isArray(parsed.doneIds) ? parsed.doneIds : []
+        };
+      } catch {
+        return { karma: 0, ageDays: 0, subComments: {}, doneIds: [] };
+      }
+    }
+
+    function saveRedditTracker(tr) {
+      localStorage.setItem("difi_reddit_tracker", JSON.stringify(tr));
+    }
+
+    function saveRedditProfile() {
+      const tr = getRedditTracker();
+      tr.karma = Math.max(0, parseInt(document.getElementById("rpKarma").value || "0", 10) || 0);
+      tr.ageDays = Math.max(0, parseInt(document.getElementById("rpAge").value || "0", 10) || 0);
+      saveRedditTracker(tr);
+      renderRedditReadiness();
+      toast("Reddit hesap durumu güncellendi.");
+    }
+
+    function calcSubStatus(rule, tr) {
+      const comments = Number(tr.subComments[rule.key] || 0);
+      const karmaLeft = Math.max(0, rule.minKarma - tr.karma);
+      const ageLeft = Math.max(0, rule.minAgeDays - tr.ageDays);
+      const commentsLeft = Math.max(0, rule.minComments - comments);
+
+      const karmaPct = Math.min(1, tr.karma / Math.max(1, rule.minKarma));
+      const agePct = Math.min(1, tr.ageDays / Math.max(1, rule.minAgeDays));
+      const comPct = Math.min(1, comments / Math.max(1, rule.minComments));
+      const pct = Math.round(((karmaPct + agePct + comPct) / 3) * 100);
+      const ready = karmaLeft === 0 && ageLeft === 0 && commentsLeft === 0;
+
+      const missingParts = [];
+      if (commentsLeft > 0) missingParts.push(`${commentsLeft} topluluk yorumu`);
+      if (karmaLeft > 0) missingParts.push(`${karmaLeft} karma`);
+      if (ageLeft > 0) missingParts.push(`${ageLeft} gün hesap yaşı`);
+
+      return { comments, karmaLeft, ageLeft, commentsLeft, pct, ready, missingParts };
+    }
+
+    function adjustSubComment(subKey, delta) {
+      const tr = getRedditTracker();
+      const prev = Number(tr.subComments[subKey] || 0);
+      const next = Math.max(0, prev + delta);
+      tr.subComments[subKey] = next;
+      if (delta > 0) tr.karma += delta;
+      saveRedditTracker(tr);
+      renderRedditReadiness();
+
+      const rule = SUBREDDIT_RULES.find(r => r.key === subKey);
+      if (rule && delta > 0) {
+        const st = calcSubStatus(rule, tr);
+        if (st.ready) {
+          toast(`${rule.name} için tüm şartlar tamamlandı — artık güvenle paylaşım yapabilirsin!`);
+        } else {
+          toast(`${rule.name} kaydedildi! Güvenli paylaşım için kalan: ${st.missingParts.join(", ")}.`);
+        }
+      }
+    }
+
+    function toggleRuleDrawer(subKey) {
+      const el = document.getElementById("drawer-" + subKey);
+      if (el) el.classList.toggle("open");
+    }
+
+    function markOpportunityDone(oppId, subreddit) {
+      const tr = getRedditTracker();
+      const alreadyDone = tr.doneIds.includes(oppId);
+      if (alreadyDone) {
+        toast("Bu yorum zaten kaydedildi.");
+        return;
+      }
+      tr.doneIds.push(oppId);
+      tr.doneIds = tr.doneIds.slice(-100);
+      tr.karma += 1;
+
+      const matchedRule = SUBREDDIT_RULES.find(
+        r => r.key.toLowerCase() === String(subreddit || "").toLowerCase()
+      );
+      if (matchedRule) {
+        tr.subComments[matchedRule.key] = Number(tr.subComments[matchedRule.key] || 0) + 1;
+      }
+      saveRedditTracker(tr);
+      renderRedditReadiness();
+      if (currentState) renderRedditList(currentState.redditOpportunities || []);
+
+      if (matchedRule) {
+        const st = calcSubStatus(matchedRule, tr);
+        if (st.ready) {
+          toast(`Harika! ${matchedRule.name} artık paylaşıma hazır — kural çekmecesinden şablonu kopyalayabilirsin.`);
+        } else {
+          toast(`${matchedRule.name} (+1) işlendi! Kalan: ${st.missingParts.join(", ")}.`);
+        }
+      } else {
+        const iosRule = SUBREDDIT_RULES[0];
+        const iosSt = calcSubStatus(iosRule, tr);
+        const sideRule = SUBREDDIT_RULES[2];
+        const sideSt = calcSubStatus(sideRule, tr);
+        toast(
+          `Karma yorumu (+1) işlendi! r/iosapps: ${iosSt.karmaLeft} karma, r/SideProject: ${sideSt.karmaLeft} karma kaldı.`
+        );
+      }
+    }
+
+    function renderRedditReadiness() {
+      const tr = getRedditTracker();
+      const karmaInput = document.getElementById("rpKarma");
+      const ageInput = document.getElementById("rpAge");
+      if (karmaInput) karmaInput.value = tr.karma;
+      if (ageInput) ageInput.value = tr.ageDays;
+
+      let readyCount = 0;
+      const cardsHtml = SUBREDDIT_RULES.map(rule => {
+        const st = calcSubStatus(rule, tr);
+        if (st.ready) readyCount += 1;
+
+        return `
+          <div class="sub-card ${st.ready ? "is-ready" : ""}">
+            <div class="sub-card-head">
+              <span class="sub-name">${rule.name}</span>
+              <span class="sub-pct">${st.ready ? "Paylaşıma Hazır ✓" : "%" + st.pct}</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width:${st.pct}%"></div>
+            </div>
+            <div class="req-chips">
+              <span class="req-chip ${st.commentsLeft === 0 ? "met" : ""}">Yorum ${st.comments}/${rule.minComments}</span>
+              <span class="req-chip ${st.karmaLeft === 0 ? "met" : ""}">Karma ${tr.karma}/${rule.minKarma}</span>
+              <span class="req-chip ${st.ageLeft === 0 ? "met" : ""}">Yaş ${tr.ageDays}/${rule.minAgeDays}g</span>
+            </div>
+            <div class="sub-remaining">
+              ${st.ready
+                ? `<strong>Tüm şartlar tamamlandı.</strong> En iyi saat: ${escapeHtml(rule.bestTimeTr)}`
+                : `Paylaşım için kalan: <strong>${escapeHtml(st.missingParts.join(" · "))}</strong>`
+              }
+            </div>
+            <div class="sub-card-foot">
+              <div class="step-counter">
+                <span>Yorum:</span>
+                <button class="mini-btn" onclick="adjustSubComment('${rule.key}', -1)" title="Azalt">−</button>
+                <span>${st.comments}</span>
+                <button class="mini-btn" onclick="adjustSubComment('${rule.key}', 1)" title="Manuel yorum ekle">+</button>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="toggleRuleDrawer('${rule.key}')">Kurallar &amp; Şablon</button>
+            </div>
+            <div class="rule-drawer" id="drawer-${rule.key}">
+              <div class="panel-title" style="margin-bottom:6px;">Gönderi Sildirmeme Kuralları</div>
+              <ul>
+                ${rule.rulesTr.map(r => `<li>${escapeHtml(r)}</li>`).join("")}
+              </ul>
+              <div style="font-size:11.5px; color:var(--text-tertiary); margin-bottom:8px;">En iyi zaman: ${escapeHtml(rule.bestTimeTr)}</div>
+              <button class="btn ${st.ready ? "btn-primary" : "btn-ghost"} btn-sm" onclick='copyText(${JSON.stringify(rule.safePostTemplateEn)})'>Güvenli Lansman Post Şablonunu Kopyala</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      const container = document.getElementById("subredditReadinessContainer");
+      if (container) container.innerHTML = cardsHtml;
+
+      const summary = document.getElementById("redditReadySummary");
+      if (summary) {
+        const totalComments = Object.values(tr.subComments).reduce((a, b) => a + Number(b || 0), 0);
+        summary.textContent = `Paylaşıma hazır: ${readyCount}/${SUBREDDIT_RULES.length} subreddit · Takip edilen topluluk yorumu: ${totalComments}`;
+      }
+    }
+
     function renderRedditList(rList) {
+      renderRedditReadiness();
+      const tr = getRedditTracker();
       const rEl = document.getElementById("redditContainer");
       const filtered = redditFilter === "all"
         ? rList
@@ -1107,19 +1450,29 @@
         const cat = o.category || "karma_boost";
         const catTagClass = cat === "app_community" ? "tag-ok" : cat === "natural_mention" ? "tag-gold" : "";
         const catFallback = cat === "app_community" ? "Uygulama Aktifliği" : cat === "natural_mention" ? "Doğal Fırsat" : "Hızlı Karma";
+        const isDone = tr.doneIds.includes(o.id);
+        const defaultTip = cat === "app_community"
+          ? "Sildirmeme kuralı: Bu yorumda kesinlikle Di-Fi adı veya link verme; saf geliştirici desteği 9:1 topluluk kuralını doldurur."
+          : cat === "natural_mention"
+          ? "Sildirmeme kuralı: Önce soruyu gerçekten yanıtla, asla direkt URL yapıştırma."
+          : "Sildirmeme kuralı: Sadece faydalı film/dizi önerisi bırak; en hızlı comment karma buradan gelir.";
+        const tipText = o.ruleTipTr || defaultTip;
+
         return `
-          <article class="item-card">
+          <article class="item-card ${isDone ? "is-done" : ""}">
             <div class="item-top">
               <span class="tag tag-gold">r/${escapeHtml(o.subreddit)}</span>
-              <span class="tag ${catTagClass}">${escapeHtml(o.goalLabelTr || catFallback)}</span>
+              <span class="tag ${isDone ? "tag-ok" : catTagClass}">${isDone ? "Yorum Atıldı ✓" : escapeHtml(o.goalLabelTr || catFallback)}</span>
             </div>
             <h3 class="item-title">${escapeHtml(o.title)}</h3>
             <p class="item-note">${escapeHtml(o.whyRelevantTr)}</p>
+            <div class="rule-tip-box">${escapeHtml(tipText)}</div>
             <div class="quote-block">${escapeHtml(o.suggestedReplyEn)}</div>
             <div class="translation-line">${escapeHtml(o.suggestedReplyTr)}</div>
             <div class="item-actions">
               <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>İngilizce Cevabı Kopyala</button>
               <a class="btn btn-ghost btn-sm" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Reddit'te Aç</a>
+              <button class="btn btn-gold btn-sm" onclick='markOpportunityDone(${JSON.stringify(o.id)}, ${JSON.stringify(o.subreddit)})' ${isDone ? "disabled" : ""}>${isDone ? "Kaydedildi ✓" : "Yorumu Attım (+1)"}</button>
             </div>
           </article>
         `;

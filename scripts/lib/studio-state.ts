@@ -35,6 +35,7 @@ export interface RedditOpportunity {
   subreddit: string;
   category?: RedditCategory;
   goalLabelTr?: string;
+  ruleTipTr?: string;
   title: string;
   url: string;
   whyRelevantTr: string;

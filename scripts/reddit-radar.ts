@@ -155,7 +155,7 @@ Pick EXACTLY 5 posts from the lists below:
 STRICT STYLE RULES:
 - Replies MUST sound like a real, chill human Reddit user (2–4 casual sentences, lowercase-friendly, no AI clichés like "Great question!", "As a developer myself...", "Here are some great options:").
 - NEVER include URLs or spam.
-- Provide a clear Turkish translation ("suggestedReplyTr"), a short Turkish goal label ("goalLabelTr", e.g. "r/iosapps Aktiflik + Karma", "Hızlı Comment Karma", "Doğal Di-Fi Fırsatı"), and a 1-sentence Turkish explanation ("whyRelevantTr").
+- Provide a clear Turkish translation ("suggestedReplyTr"), a short Turkish goal label ("goalLabelTr", e.g. "r/iosapps Aktiflik + Karma", "Hızlı Comment Karma", "Doğal Di-Fi Fırsatı"), a 1-sentence Turkish explanation ("whyRelevantTr"), and a 1-sentence Turkish subreddit rule reminder ("ruleTipTr", e.g. "Bu yorumda kesinlikle link veya uygulama adı verme; saf destek yorumu r/iosapps 9:1 kuralını doldurur.").
 
 APP_POSTS (for r/iosapps, r/androidapps, r/SideProject, r/IndieApps, r/iphone):
 ${JSON.stringify(appPosts.slice(0, 22), null, 2)}
@@ -186,6 +186,7 @@ ${JSON.stringify(filmPosts.slice(0, 22), null, 2)}
                       enum: ["app_community", "karma_boost", "natural_mention"],
                     },
                     goalLabelTr: { type: Type.STRING },
+                    ruleTipTr: { type: Type.STRING },
                     title: { type: Type.STRING },
                     url: { type: Type.STRING },
                     whyRelevantTr: { type: Type.STRING },
@@ -196,6 +197,7 @@ ${JSON.stringify(filmPosts.slice(0, 22), null, 2)}
                     "subreddit",
                     "category",
                     "goalLabelTr",
+                    "ruleTipTr",
                     "title",
                     "url",
                     "whyRelevantTr",
