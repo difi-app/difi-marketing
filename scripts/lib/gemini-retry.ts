@@ -1,5 +1,35 @@
+export const DEFAULT_TEXT_MODELS = [
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-flash-latest",
+  "gemini-2.5-flash-lite",
+];
+
+export const DEFAULT_TTS_MODELS = [
+  "gemini-3.1-flash-tts-preview",
+  "gemini-3.8-flash-lite-tts",
+  "gemini-2.5-flash-preview-tts",
+];
+
+export function buildModelChain(preferred: string | undefined, defaults: string[]): string[] {
+  const list = preferred?.trim() ? [preferred.trim(), ...defaults] : [...defaults];
+  return Array.from(new Set(list));
+}
+
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isModelUnavailableError(err: unknown): boolean {
+  const status = (err as { status?: number })?.status;
+  if (status === 404) return true;
+  const msg = String(err ?? "").toLowerCase();
+  return (
+    msg.includes("not_found") ||
+    msg.includes("no longer available") ||
+    msg.includes("is not found") ||
+    msg.includes("ses verisi bulunamadı")
+  );
 }
 
 function isTransientGeminiError(err: unknown): boolean {
@@ -44,6 +74,12 @@ export async function withGeminiRetry<T>(
         return await fn(modelName);
       } catch (err) {
         lastError = err;
+        if (isModelUnavailableError(err)) {
+          console.warn(
+            `[gemini-retry] ${label} (${modelName}) kullanılamıyor/boş döndü, sıradaki modele geçiliyor...`
+          );
+          break;
+        }
         if (!isTransientGeminiError(err)) {
           throw err;
         }
@@ -56,7 +92,7 @@ export async function withGeminiRetry<T>(
       }
     }
     if (models.length > 1) {
-      console.warn(`[gemini-retry] ${modelName} şu an yoğun, yedek modele geçiliyor...`);
+      console.warn(`[gemini-retry] ${modelName} tamamlanamadı, yedek modele geçiliyor...`);
     }
   }
 

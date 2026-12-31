@@ -1,6 +1,10 @@
 import { GoogleGenAI, Type } from "@google/genai";
 import { getOptionalEnv, requireGeminiApiKey } from "./lib/env.js";
-import { withGeminiRetry } from "./lib/gemini-retry.js";
+import {
+  buildModelChain,
+  DEFAULT_TEXT_MODELS,
+  withGeminiRetry,
+} from "./lib/gemini-retry.js";
 import {
   readStudioState,
   writeStudioState,
@@ -101,7 +105,7 @@ async function fetchSubredditPosts(subreddit: string): Promise<RawRedditPost[]> 
 
 async function main() {
   const apiKey = requireGeminiApiKey();
-  const model = getOptionalEnv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")!;
+  const model = getOptionalEnv("GEMINI_TEXT_MODEL", DEFAULT_TEXT_MODELS[0])!;
   const studioUrl = getOptionalEnv("STUDIO_PUBLIC_URL");
 
   console.log("[reddit-radar] Herkese açık Reddit başlıkları taranıyor (salt-okunur)...");
@@ -172,7 +176,7 @@ ${JSON.stringify(posts.slice(0, 32), null, 2)}
           },
         },
       }),
-    Array.from(new Set([model, "gemini-2.5-flash-lite", "gemini-2.0-flash"]))
+    buildModelChain(model, DEFAULT_TEXT_MODELS)
   );
 
   const parsed = JSON.parse(response.text || '{"picks":[]}') as {

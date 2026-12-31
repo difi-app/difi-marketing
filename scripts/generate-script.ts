@@ -8,7 +8,11 @@ import {
   readBrandGuide,
   requireGeminiApiKey,
 } from "./lib/env.js";
-import { withGeminiRetry } from "./lib/gemini-retry.js";
+import {
+  buildModelChain,
+  DEFAULT_TEXT_MODELS,
+  withGeminiRetry,
+} from "./lib/gemini-retry.js";
 import { pickNextEpisodeVariety } from "./lib/variety.js";
 import {
   DIFI_FEATURES,
@@ -90,7 +94,7 @@ export async function generateCartoonScript(
   featureOverride?: FeatureSpec | DiFiFeatureId
 ): Promise<GeneratedCartoonScript> {
   const apiKey = requireGeminiApiKey();
-  const model = getOptionalEnv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")!;
+  const model = getOptionalEnv("GEMINI_TEXT_MODEL", DEFAULT_TEXT_MODELS[0])!;
   const brandGuide = readBrandGuide();
   const feature: FeatureSpec =
     typeof featureOverride === "string"
@@ -198,7 +202,7 @@ DİĞER KURALLAR:
           },
         },
       }),
-    Array.from(new Set([model, "gemini-2.5-flash-lite", "gemini-2.0-flash"]))
+    buildModelChain(model, DEFAULT_TEXT_MODELS)
   );
 
   const rawText = response.text;
@@ -253,7 +257,7 @@ DİĞER KURALLAR:
 
 export async function generateScript(topic: string): Promise<GeneratedVideoScript> {
   const apiKey = requireGeminiApiKey();
-  const model = getOptionalEnv("GEMINI_TEXT_MODEL", "gemini-2.5-flash")!;
+  const model = getOptionalEnv("GEMINI_TEXT_MODEL", DEFAULT_TEXT_MODELS[0])!;
   const brandGuide = readBrandGuide();
   const ai = new GoogleGenAI({ apiKey });
 
@@ -328,7 +332,7 @@ KURALLAR:
           },
         },
       }),
-    Array.from(new Set([model, "gemini-2.5-flash-lite", "gemini-2.0-flash"]))
+    buildModelChain(model, DEFAULT_TEXT_MODELS)
   );
 
   const rawText = response.text;

@@ -9,7 +9,11 @@ import {
   PUBLIC_RUNTIME_DIR,
   requireGeminiApiKey,
 } from "./lib/env.js";
-import { withGeminiRetry } from "./lib/gemini-retry.js";
+import {
+  buildModelChain,
+  DEFAULT_TTS_MODELS,
+  withGeminiRetry,
+} from "./lib/gemini-retry.js";
 import type {
   GeneratedCartoonScript,
   GeneratedVideoScript,
@@ -73,10 +77,10 @@ async function synthesizeToMp3(
   mp3OutputPath: string,
   toneHint = "samimi, doğal günlük İstanbul Türkçesiyle, akıcı bir tempoda"
 ): Promise<number> {
-  const response = await withGeminiRetry(
+  const audioPart = await withGeminiRetry(
     `tts-${voiceName}`,
-    (activeModel) =>
-      ai.models.generateContent({
+    async (activeModel) => {
+      const response = await ai.models.generateContent({
         model: activeModel,
         contents: [
           {
@@ -98,19 +102,25 @@ async function synthesizeToMp3(
             },
           },
         },
-      }),
-    [ttsModel],
-    4
+      });
+      const parts = response.candidates?.[0]?.content?.parts ?? [];
+      const found = parts.find((p) => p.inlineData?.data);
+      if (!found?.inlineData?.data) {
+        throw new Error(
+          `Gemini TTS yanıtında ses verisi bulunamadı (model: ${activeModel}, ses: ${voiceName}).`
+        );
+      }
+      return {
+        data: found.inlineData.data,
+        mimeType: found.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000",
+      };
+    },
+    buildModelChain(ttsModel, DEFAULT_TTS_MODELS),
+    3
   );
 
-  const parts = response.candidates?.[0]?.content?.parts ?? [];
-  const audioPart = parts.find((p) => p.inlineData?.data);
-  if (!audioPart?.inlineData?.data) {
-    throw new Error(`Gemini TTS yanıtında ses verisi bulunamadı (ses: ${voiceName}).`);
-  }
-
-  const mimeType = audioPart.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000";
-  const audioBuffer = Buffer.from(audioPart.inlineData.data, "base64");
+  const mimeType = audioPart.mimeType;
+  const audioBuffer = Buffer.from(audioPart.data, "base64");
   const baseNoExt = mp3OutputPath.replace(/\.mp3$/i, "");
 
   if (mimeType.toLowerCase().includes("pcm") || mimeType.toLowerCase().includes("l16")) {
@@ -158,7 +168,7 @@ export async function generateCartoonTts(
   options: { resume?: boolean } = {}
 ): Promise<GeneratedCartoonTtsResult> {
   const apiKey = requireGeminiApiKey();
-  const ttsModel = getOptionalEnv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")!;
+  const ttsModel = getOptionalEnv("GEMINI_TTS_MODEL", DEFAULT_TTS_MODELS[0])!;
   const mertVoice = getOptionalEnv("GEMINI_TTS_VOICE_CHAR1", "Puck")!;
   const eceVoice = getOptionalEnv("GEMINI_TTS_VOICE_CHAR2", "Kore")!;
 
@@ -263,7 +273,7 @@ function buildTimedCaptions(
 
 export async function generateTts(customText?: string): Promise<GeneratedTtsResult> {
   const apiKey = requireGeminiApiKey();
-  const ttsModel = getOptionalEnv("GEMINI_TTS_MODEL", "gemini-2.5-flash-preview-tts")!;
+  const ttsModel = getOptionalEnv("GEMINI_TTS_MODEL", DEFAULT_TTS_MODELS[0])!;
   const voiceName = getOptionalEnv("GEMINI_TTS_VOICE", "Kore")!;
 
   const scriptPath = path.join(LATEST_OUTPUT_DIR, "script.json");
