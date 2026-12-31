@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-31T21:08:01.892Z",
+  "lastUpdated": "2026-12-31T21:38:06.052Z",
   "pendingVideo": {
     "id": "vid-1798751281891",
     "createdAt": "2026-12-31T21:08:01.892Z",
@@ -20,9 +20,31 @@
     "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
     "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
     "videoUrl": "https://difi-app.github.io/difi-marketing/media/latest-video.mp4?v=1798751281891",
-    "status": "pending_approval"
+    "status": "published"
   },
-  "publishedHistory": [],
+  "publishedHistory": [
+    {
+      "id": "vid-1798751281891",
+      "publishedAt": "2026-12-31T21:38:06.052Z",
+      "featureNameTr": "İki Kişilik Mod",
+      "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
+      "scheduledForTr": "01.01.2027 21:00 (TR)",
+      "channels": [
+        {
+          "service": "tiktok",
+          "status": "scheduled"
+        },
+        {
+          "service": "instagram",
+          "status": "scheduled"
+        },
+        {
+          "service": "youtube",
+          "status": "notify_scheduled"
+        }
+      ]
+    }
+  ],
   "redditOpportunities": [],
   "gmailReplies": [],
   "processedGmailIds": []
