@@ -24,16 +24,33 @@ async function main() {
     hashtags?: string[];
   };
 
-  // Stage rendered MP4 into studio/media/latest-video.mp4 for GitHub Pages preview + Buffer fetch
+  // Stage rendered MP4 both as latest-video.mp4 and versioned archive copy (keep max 6 archived MP4s)
   const studioMediaDir = path.join(ROOT_DIR, "studio", "media");
   ensureDir(studioMediaDir);
+  const versionStamp = Date.now();
   const stagedVideoPath = path.join(studioMediaDir, "latest-video.mp4");
+  const archiveFileName = `vid-${versionStamp}.mp4`;
+  const archiveVideoPath = path.join(studioMediaDir, archiveFileName);
   fs.copyFileSync(videoPath, stagedVideoPath);
+  fs.copyFileSync(videoPath, archiveVideoPath);
+
+  // Prune older archived MP4s beyond the latest 6 to keep repo lightweight
+  const archivedMp4s = fs
+    .readdirSync(studioMediaDir)
+    .filter((f) => /^vid-.*\.mp4$/i.test(f))
+    .sort()
+    .reverse();
+  for (const oldFile of archivedMp4s.slice(6)) {
+    try {
+      fs.unlinkSync(path.join(studioMediaDir, oldFile));
+    } catch {
+      // ignore
+    }
+  }
 
   const studioBaseUrl = getOptionalEnv("STUDIO_PUBLIC_URL", "")!.replace(/\/$/, "");
-  const versionStamp = Date.now();
   const publicVideoUrl = studioBaseUrl
-    ? `${studioBaseUrl}/media/latest-video.mp4?v=${versionStamp}`
+    ? `${studioBaseUrl}/media/${archiveFileName}`
     : "";
 
   const primeSlot = computeTurkeyPrimeTimeSlot();
@@ -42,6 +59,15 @@ async function main() {
   );
 
   const state = readStudioState();
+  // Move previous pending video into videoArchive so old videos don't get lost or stuck
+  if (state.pendingVideo) {
+    const exists = state.videoArchive.some((v) => v.id === state.pendingVideo!.id);
+    if (!exists) {
+      state.videoArchive.unshift(state.pendingVideo);
+    }
+    state.videoArchive = state.videoArchive.slice(0, 12);
+  }
+
   state.pendingVideo = {
     id: `vid-${versionStamp}`,
     createdAt: new Date().toISOString(),
@@ -56,6 +82,7 @@ async function main() {
     recommendedScheduleTr: primeSlot.labelTr,
     recommendedReasonTr: primeSlot.reasonTr,
     videoUrl: publicVideoUrl,
+    mediaRelPath: `./media/${archiveFileName}`,
     status: "pending_approval",
   };
   writeStudioState(state);

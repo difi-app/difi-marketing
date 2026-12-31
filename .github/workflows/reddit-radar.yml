@@ -42,7 +42,10 @@ jobs:
           git config user.email "bot@difi.app"
           git add studio/data/state.json
           git diff --cached --quiet || git commit -m "chore(studio): günlük Reddit fırsat radarı güncellendi"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin main && break
+            sleep 3
+          done
 
   deploy-studio:
     needs: reddit-radar

@@ -74,7 +74,7 @@ const COLOR_PAIRS: Array<
 ];
 
 const MALE_HAIRS: HairStyle[] = ["short", "curly", "spiky"];
-const FEMALE_HAIRS: HairStyle[] = ["bob", "long", "bun", "curly"];
+const FEMALE_HAIRS: HairStyle[] = ["bob", "long", "bun"];
 const HAIR_COLORS = ["#1E1B2E", "#3B2322", "#5C3A21", "#27272A", "#6B4423"];
 const SKIN_TONES: SkinTone[] = ["light", "warm", "tan"];
 const OUTFITS: OutfitStyle[] = ["hoodie", "tshirt", "sweater", "jacket"];

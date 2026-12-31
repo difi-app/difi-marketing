@@ -16,6 +16,7 @@ export interface PendingVideoState {
   recommendedScheduleTr: string;
   recommendedReasonTr: string;
   videoUrl: string;
+  mediaRelPath?: string;
   status: "pending_approval" | "published" | "rejected";
 }
 
@@ -163,6 +164,7 @@ export interface SocialCommentItem {
 export interface StudioState {
   lastUpdated: string;
   pendingVideo: PendingVideoState | null;
+  videoArchive: PendingVideoState[];
   publishedHistory: PublishedHistoryEntry[];
   redditOpportunities: RedditOpportunity[];
   redditDiscussionPosts: RedditDiscussionPost[];
@@ -187,6 +189,7 @@ export function readStudioState(): StudioState {
     return {
       lastUpdated: new Date().toISOString(),
       pendingVideo: null,
+      videoArchive: [],
       publishedHistory: [],
       redditOpportunities: [],
       redditDiscussionPosts: [],
@@ -207,6 +210,7 @@ export function readStudioState(): StudioState {
     return {
       lastUpdated: parsed.lastUpdated || new Date().toISOString(),
       pendingVideo: parsed.pendingVideo ?? null,
+      videoArchive: parsed.videoArchive ?? [],
       publishedHistory: parsed.publishedHistory ?? [],
       redditOpportunities: parsed.redditOpportunities ?? [],
       redditDiscussionPosts: parsed.redditDiscussionPosts ?? [],
@@ -224,6 +228,7 @@ export function readStudioState(): StudioState {
     return {
       lastUpdated: new Date().toISOString(),
       pendingVideo: null,
+      videoArchive: [],
       publishedHistory: [],
       redditOpportunities: [],
       redditDiscussionPosts: [],

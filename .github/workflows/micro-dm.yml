@@ -57,7 +57,10 @@ jobs:
           git config user.email "bot@difi.app"
           git add studio/data/state.json
           git diff --cached --quiet || git commit -m "chore(micro-dm): yeni 500-30K aktif film/dizi üreticileri ve özel DM'ler hazır"
-          git push
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin main && break
+            sleep 3
+          done
 
   deploy-studio:
     needs: discover-micro-dm

@@ -364,10 +364,19 @@ async function main() {
     (r) => r.status === "scheduled" || r.status === "notify_scheduled"
   );
 
-  // Update studio state
+  // Update studio state: move published video into videoArchive and clear pendingVideo so old videos don't stay stuck at top!
   if (pending) {
     if (anySuccess) {
       pending.status = "published";
+      const archivedCopy = { ...pending };
+      const idx = state.videoArchive.findIndex((v) => v.id === archivedCopy.id);
+      if (idx >= 0) {
+        state.videoArchive[idx] = archivedCopy;
+      } else {
+        state.videoArchive.unshift(archivedCopy);
+      }
+      state.videoArchive = state.videoArchive.slice(0, 12);
+      state.pendingVideo = null;
     }
     state.publishedHistory.unshift({
       id: pending.id,

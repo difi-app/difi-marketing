@@ -1,26 +1,27 @@
 {
-  "lastUpdated": "2026-12-31T22:38:19.910Z",
+  "lastUpdated": "2026-12-31T23:16:13.989Z",
   "pendingVideo": {
-    "id": "vid-1798751281891",
-    "createdAt": "2026-12-31T21:08:01.892Z",
+    "id": "vid-arda-irem-20270101",
+    "createdAt": "2026-12-31T23:16:13.989Z",
     "featureId": "duo",
     "featureNameTr": "İki Kişilik Mod",
-    "characters": "Umut & Ceren",
-    "backgroundScene": "bedroom_night",
-    "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
-    "socialCaptionTr": "Cuma akşamı film seçme kavgasına son! Di-Fi İki Kişilik Mod ile saniyeler içinde ortak filmi bulun, yemekleriniz soğumasın.",
+    "characters": "Arda & İrem",
+    "backgroundScene": "living_room",
+    "hookTitle": "YEMEK SOĞUDU FİLM HALA YOK!",
+    "socialCaptionTr": "Yemekler buz gibi oldu hâlâ film seçemiyor musunuz? Di-Fi İki Kişilik Mod ile saniyeler içinde %94 zevk uyumu yakalayın, mısırınız soğumadan filmi açın! Link profilde.",
     "hashtags": [
-      "#difi",
-      "#filmönerisi",
-      "#çiftler",
-      "#neizlesek",
-      "#sinema"
+      "#DiFi",
+      "#FilmÖnerisi",
+      "#Neİzlesek",
+      "#İkiKişilikMod",
+      "#Sinema"
     ],
-    "recommendedScheduleUtc": "2027-01-01T18:00:00.000Z",
-    "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
-    "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
-    "videoUrl": "https://difi-app.github.io/difi-marketing/media/latest-video.mp4?v=1798751281891",
-    "status": "published"
+    "recommendedScheduleUtc": "2027-01-02T18:00:00.000Z",
+    "recommendedScheduleTr": "02.01.2027 21:00 (TR)",
+    "recommendedReasonTr": "Cumartesi akşamı film gecesi zirve saati (TR)",
+    "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-arda-irem.mp4",
+    "mediaRelPath": "./media/vid-arda-irem.mp4",
+    "status": "pending_approval"
   },
   "publishedHistory": [
     {
@@ -458,5 +459,30 @@
     "@cinespotglobal",
     "@jasonzjacobson",
     "@benshapiro"
+  ],
+  "videoArchive": [
+    {
+      "id": "vid-1798751281891",
+      "createdAt": "2026-12-31T21:08:01.892Z",
+      "featureId": "duo",
+      "featureNameTr": "İki Kişilik Mod",
+      "characters": "Umut & Ceren",
+      "backgroundScene": "bedroom_night",
+      "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
+      "socialCaptionTr": "Cuma akşamı film seçme kavgasına son! Di-Fi İki Kişilik Mod ile saniyeler içinde ortak filmi bulun, yemekleriniz soğumasın.",
+      "hashtags": [
+        "#difi",
+        "#filmönerisi",
+        "#çiftler",
+        "#neizlesek",
+        "#sinema"
+      ],
+      "recommendedScheduleUtc": "2027-01-01T18:00:00.000Z",
+      "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
+      "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
+      "videoUrl": "https://difi-app.github.io/difi-marketing/media/latest-video.mp4?v=1798751281891",
+      "status": "published",
+      "mediaRelPath": "./media/vid-umut-ceren.mp4"
+    }
   ]
 }

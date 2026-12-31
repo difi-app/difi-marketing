@@ -886,6 +886,17 @@
               </button>
             </div>
           </div>
+
+          <!-- VIDEO ARCHIVE (NEWEST FIRST) -->
+          <div style="margin-top:24px;">
+            <div class="section-head" style="margin-bottom:12px;">
+              <div>
+                <div class="panel-title" style="margin-bottom:2px;">Üretilen Videolar Arşivi</div>
+                <p>Planlanan veya önceki üretimler burada en yeniden eskiye listelenir; yukarıda sadece onay bekleyen yeni video kalır.</p>
+              </div>
+            </div>
+            <div id="videoArchiveContainer"></div>
+          </div>
         </section>
 
         <!-- TAB 2: AI BRAIN -->
@@ -1837,6 +1848,7 @@
       const igStat = stats.find(s => s.platform === "instagram");
 
       const pv = data.pendingVideo;
+      const vArch = data.videoArchive || [];
       const rList = data.redditOpportunities || [];
       const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
@@ -2046,12 +2058,67 @@
       }).join("");
     }
 
+    function toggleArchivePlayer(vidId) {
+      const el = document.getElementById("arch-player-" + vidId);
+      if (!el) return;
+      const isOpen = el.style.display === "block";
+      el.style.display = isOpen ? "none" : "block";
+      if (isOpen) {
+        const v = el.querySelector("video");
+        if (v) v.pause();
+      }
+    }
+
+    function renderVideoArchive(list) {
+      const el = document.getElementById("videoArchiveContainer");
+      if (!el) return;
+      if (!list || list.length === 0) {
+        el.innerHTML = `<div class="empty-state" style="padding:24px;"><p>Henüz arşivlenmiş video yok. Onayladığın veya önceki üretimler otomatik buraya düşer.</p></div>`;
+        return;
+      }
+
+      el.innerHTML = list.map(v => {
+        const isPub = v.status === "published";
+        const src = v.mediaRelPath || ("./media/latest-video.mp4?v=" + encodeURIComponent(v.id));
+        const dtStr = v.createdAt ? new Date(v.createdAt).toLocaleString("tr-TR") : "—";
+        return `
+          <article class="item-card" style="padding:16px 18px;">
+            <div class="item-top">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="tag tag-gold">${escapeHtml(v.featureNameTr)}</span>
+                <span class="status-chip"><span class="dot ${isPub ? "dot-ok" : "dot-muted"}"></span>${isPub ? "3 Platformda Planlandı" : "Arşivde"}</span>
+              </div>
+              <span class="page-meta" style="margin:0;">${dtStr}</span>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+              <div>
+                <h3 class="item-title" style="margin-bottom:3px;">${escapeHtml(v.hookTitle)}</h3>
+                <p class="item-note" style="margin-bottom:0;">${escapeHtml(v.characters)} · Hedef: ${escapeHtml(v.recommendedScheduleTr)}</p>
+              </div>
+              <div class="item-actions">
+                <button class="btn btn-ghost btn-sm" onclick="toggleArchivePlayer('${escapeHtml(v.id)}')">İzle / Gizle</button>
+                <a class="btn btn-ghost btn-sm" href="${escapeHtml(src)}" download="${escapeHtml(v.id)}.mp4">MP4 İndir</a>
+              </div>
+            </div>
+            <div id="arch-player-${escapeHtml(v.id)}" style="display:none; margin-top:14px;">
+              <div class="phone-frame" style="max-width:250px;">
+                <div class="phone-screen">
+                  <video controls playsinline preload="none" src="${escapeHtml(src)}"></video>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
     function renderState(data) {
       currentState = data;
       const dt = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString("tr-TR") : "—";
       document.getElementById("lastUpdatedText").textContent = "Son senkronizasyon · " + dt;
 
       const pv = data.pendingVideo;
+      const vArch = data.videoArchive || [];
       const rList = data.redditOpportunities || [];
       const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
@@ -2149,6 +2216,9 @@
         `;
         updateCharCount();
       }
+
+      // 1b. Video Archive
+      renderVideoArchive(vArch);
 
       // 2. AI Brain
       renderBrain(data.aiBrain);
