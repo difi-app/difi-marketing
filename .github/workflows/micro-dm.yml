@@ -1,0 +1,68 @@
+name: Di-Fi 08 — Mikro Üretici Keşif & Özel DM (500–30K)
+
+on:
+  schedule:
+    # Salı, Perşembe, Cumartesi 11:30 Türkiye saati (08:30 UTC)
+    - cron: "30 8 * * 2,4,6"
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Hedef Dil (mixed | tr | en)"
+        required: false
+        default: "mixed"
+      limit:
+        description: "Kaç mikro üretici bulunsun? (1-10)"
+        required: false
+        default: "6"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: difi-micro-dm
+  cancel-in-progress: false
+
+jobs:
+  discover-micro-dm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Discover Active 500-30K Movie/TV Creators & Draft Custom DMs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
+          MICRO_DM_LANG: ${{ github.event.inputs.lang || 'mixed' }}
+          MICRO_DM_LIMIT: ${{ github.event.inputs.limit || '6' }}
+        run: npm run microdm:discover
+
+      - name: Commit Updated Micro DM Leads
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json
+          git diff --cached --quiet || git commit -m "chore(micro-dm): yeni 500-30K aktif film/dizi üreticileri ve özel DM'ler hazır"
+          git push
+
+  deploy-studio:
+    needs: discover-micro-dm
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

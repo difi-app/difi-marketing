@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026-12-31T22:22:32.881Z",
+  "lastUpdated": "2026-12-31T22:31:38.037Z",
   "pendingVideo": {
     "id": "vid-1798751281891",
     "createdAt": "2026-12-31T21:08:01.892Z",
@@ -345,5 +345,91 @@
     "1e0073b7023c5041608f",
     "ddb4e52f44f12b2cd981",
     "dc7def92b6b4cb209818"
+  ],
+  "microDmLeads": [
+    {
+      "id": "dm-1798756291054-1",
+      "foundAt": "2026-12-31T22:31:29.827Z",
+      "creatorName": "Sinema Yakası!",
+      "handle": "@sinemayakasi",
+      "subscriberCount": 26700,
+      "subscriberLabel": "26.7K abone",
+      "language": "tr",
+      "latestVideoTitle": "İMDb'si EN YÜKSEK OLAN 2026 FİLMLERİ! |  Az Bilinen 9 Yeni Film Önerisi",
+      "latestVideoUrl": "https://www.youtube.com/watch?v=1fgvxNhjKCY",
+      "youtubeUrl": "https://www.youtube.com/@sinemayakasi",
+      "instagramHandle": "sinemayakasi",
+      "suggestedDm": "Selam Sinema Yakası! 'İMDb'si EN YÜKSEK OLAN 2026 FİLMLERİ' videonuzdaki az bilinen film önerileri cidden harikaydı, soluksuz izledim. Bağımsız yerli film ve dizi keşif uygulaması geliştirdim (Di-Fi); özellikle iki kişinin zevk uyumunu hesaplayan 'İki Kişilik Mod' ve ekran görüntüsünden film bulma özelliğini çok seveceğini düşündüm. İncelemek istersen sana ömür boyu ücretsiz Pro tanımlayabilirim, tamamen keyfi ve baskısız tabii ki!",
+      "whyFitTr": "Sinema Yakası kanalının az bilinen ve yüksek kaliteli film önerilerine odaklanması, Di-Fi'ın bağımsız keşif konseptiyle birebir uyuşuyor."
+    },
+    {
+      "id": "dm-1798756292045-2",
+      "foundAt": "2026-12-31T22:31:29.827Z",
+      "creatorName": "Film House",
+      "handle": "@fillmhouse",
+      "subscriberCount": 3160,
+      "subscriberLabel": "3.2K abone",
+      "language": "tr",
+      "latestVideoTitle": "YILBAŞI GECENİ KURTARACAK 12 FİLM ÖNERİSİ!",
+      "latestVideoUrl": "https://www.youtube.com/watch?v=85t_MFN9RKs",
+      "youtubeUrl": "https://www.youtube.com/@fillmhouse",
+      "instagramHandle": "fillmhouse",
+      "tiktokHandle": "fillmhousee",
+      "suggestedDm": "Selamlar! Yılbaşı gecesi için yaptığın 12 film önerisi listesine bayıldım, tam zamanında yetişti. Ben de tamamen reklamsız bağımsız bir yerli film keşif uygulaması geliştirdim, adı Di-Fi. Özellikle ekran görüntüsünden film bulma ve iki kişilik ortak film listesi özelliklerimizi seveceğini düşündüm; istersen denemen için sana ömür boyu ücretsiz Pro tanımlayabilirim, hiçbir zorunluluk yok tamamen keyfi!",
+      "whyFitTr": "Film House kanalı doğrudan film önerileri ve sinema içerikleri ürettiği için Di-Fi'ın hedef kitlesiyle birebir örtüşüyor."
+    },
+    {
+      "id": "dm-1798756293195-3",
+      "foundAt": "2026-12-31T22:31:29.827Z",
+      "creatorName": "Ali Ulvi ile Sinema",
+      "handle": "@AliUlviileSinema",
+      "subscriberCount": 5140,
+      "subscriberLabel": "5.1K abone",
+      "language": "tr",
+      "latestVideoTitle": "2026'nın En İyi 26 Vizyon Filmi | Kaçırmamanız Gereken Filmler",
+      "latestVideoUrl": "https://www.youtube.com/watch?v=K-qAA-T9jwM",
+      "youtubeUrl": "https://www.youtube.com/@AliUlviileSinema",
+      "instagramHandle": "aliulviuyanik",
+      "suggestedDm": "Selam Ali Ulvi, 2026'nın en iyi vizyon filmleri listen çok keyifli olmuş, ellerine sağlık. Ben Şerif, reklamsız ve bağımsız bir yerli film keşif uygulaması olan Di-Fi'ı geliştirdim; özellikle iki kişilik ortak film listeleri ve ekran görüntüsünden film bulma özelliklerimizi senin çok seveceğini düşündüm. İncelemek istersen sana ömür boyu ücretsiz Pro tanımlayabilirim, hiçbir tanıtım zorunluluğu da yok, tamamen meraklısına züper bir deneyim olsun isterim, ne dersin?",
+      "whyFitTr": "Kanalının tamamen sinema odaklı ve vizyon listeleri hazırlayan aktif bir mikro kitleye sahip olması, Di-Fi'ın keşif özellikleriyle mükemmel uyuşuyor."
+    },
+    {
+      "id": "dm-1798756295840-4",
+      "foundAt": "2026-12-31T22:31:29.827Z",
+      "creatorName": "CINESPOT",
+      "handle": "@cinespotglobal",
+      "subscriberCount": 17100,
+      "subscriberLabel": "17.1K abone",
+      "language": "tr",
+      "latestVideoTitle": "2026'da Kaçırdığın 12 Harika Film | ÇOĞUNUN ADINI BİLE DUYMADIN!",
+      "latestVideoUrl": "https://www.youtube.com/watch?v=TJ_darISMUI",
+      "youtubeUrl": "https://www.youtube.com/@cinespotglobal",
+      "instagramHandle": "cinespotglobal",
+      "suggestedDm": "Selam Cinespot! '2026'da Kaçırdığın 12 Harika Film' videonu soluksuz izledim, önerdiğin yapımlar yine şahane olmuş. Bağımsız yapımcı bir geliştirici olarak reklamsız bir film keşif uygulaması (Di-Fi) yaptım; özellikle ekran görüntüsünden film bulma ve İki Kişilik Mod özelliklerini senin kitlenin çok seveceğini düşündüm. Hiçbir zorunluluk yok ama denemek istersen sana ömür boyu Pro üyelik tanımlamak isterim, ne dersin?",
+      "whyFitTr": "Cinespot, tam olarak Di-Fi'ın hedef kitlesi olan az bilinen filmleri ve keşfedilmemiş yapımları tutkuyla izleyen bir kitleye sahip olduğu için mükemmel bir mikro iş birliği adayıdır."
+    },
+    {
+      "id": "dm-1798756296895-5",
+      "foundAt": "2026-12-31T22:31:29.827Z",
+      "creatorName": "Jason Jacobson",
+      "handle": "@jasonzjacobson",
+      "subscriberCount": 860,
+      "subscriberLabel": "860 abone",
+      "language": "en",
+      "latestVideoTitle": "Why Did Apple TV Cancel These Shows?",
+      "latestVideoUrl": "https://www.youtube.com/watch?v=KqALS3rSACo",
+      "youtubeUrl": "https://www.youtube.com/@jasonzjacobson",
+      "suggestedDm": "loved your video on apple tv cancellations! i'm serif, the indie dev behind di-fi (an ad-free movie & tv picker with duo mode and frame finder). would love to gift you a free lifetime pro pass just to check it out—zero obligation to post!",
+      "suggestedDmTr": "apple tv'nin iptal ettiği dizilerle ilgili videonu çok beğendim! ben di-fi'ın (reklamsız film ve dizi bulma uygulamasının) bağımsız geliştiricisiyim serif. hiçbir paylaşım zorunluluğu olmadan, sadece denemen için sana ömür boyu pro üyelik hediye etmek isterim!",
+      "whyFitTr": "Apple TV ve dizi kültürü odaklı içerikler ürettiği için film ve dizi seçme uygulamamızla mükemmel bir mikro kitle uyumu sağlıyor."
+    }
+  ],
+  "seenMicroHandles": [
+    "@sinemayakasi",
+    "@fillmhouse",
+    "@aliulviilesinema",
+    "@cinespotglobal",
+    "@jasonzjacobson",
+    "@benshapiro"
   ]
 }

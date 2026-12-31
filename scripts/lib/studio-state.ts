@@ -118,6 +118,24 @@ export interface OutreachDraftLogItem {
   draftCreated: boolean;
 }
 
+export interface MicroDmLead {
+  id: string;
+  foundAt: string;
+  creatorName: string;
+  handle: string;
+  subscriberCount: number;
+  subscriberLabel: string;
+  language: "tr" | "en";
+  latestVideoTitle: string;
+  latestVideoUrl: string;
+  youtubeUrl: string;
+  instagramHandle?: string;
+  tiktokHandle?: string;
+  suggestedDm: string;
+  suggestedDmTr?: string;
+  whyFitTr: string;
+}
+
 export interface StudioState {
   lastUpdated: string;
   pendingVideo: PendingVideoState | null;
@@ -128,6 +146,8 @@ export interface StudioState {
   aiBrain: AiBrainState | null;
   outreachDrafts: OutreachDraftLogItem[];
   outreachEmailHashes: string[];
+  microDmLeads: MicroDmLead[];
+  seenMicroHandles: string[];
 }
 
 export const STUDIO_DATA_DIR = path.join(ROOT_DIR, "studio", "data");
@@ -147,6 +167,8 @@ export function readStudioState(): StudioState {
       aiBrain: null,
       outreachDrafts: [],
       outreachEmailHashes: [],
+      microDmLeads: [],
+      seenMicroHandles: [],
     };
   }
   try {
@@ -162,6 +184,8 @@ export function readStudioState(): StudioState {
       aiBrain: parsed.aiBrain ?? null,
       outreachDrafts: parsed.outreachDrafts ?? [],
       outreachEmailHashes: parsed.outreachEmailHashes ?? [],
+      microDmLeads: parsed.microDmLeads ?? [],
+      seenMicroHandles: parsed.seenMicroHandles ?? [],
     };
   } catch {
     return {
@@ -174,6 +198,8 @@ export function readStudioState(): StudioState {
       aiBrain: null,
       outreachDrafts: [],
       outreachEmailHashes: [],
+      microDmLeads: [],
+      seenMicroHandles: [],
     };
   }
 }

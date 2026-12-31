@@ -16,6 +16,7 @@
     "reddit:radar": "tsx scripts/reddit-radar.ts",
     "gmail:watch": "tsx scripts/gmail-watcher.ts",
     "outreach:discover": "tsx scripts/outreach-discover.ts",
+    "microdm:discover": "tsx scripts/micro-dm-discover.ts",
     "pipeline:run": "tsx scripts/run-pipeline.ts",
     "pipeline:cartoon": "tsx scripts/run-pipeline.ts --mode=cartoon",
     "pipeline:veo": "tsx scripts/run-pipeline.ts --mode=veo",
