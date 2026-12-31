@@ -150,7 +150,8 @@ export function readStudioState(): StudioState {
     };
   }
   try {
-    const parsed = JSON.parse(fs.readFileSync(STUDIO_STATE_PATH, "utf-8")) as Partial<StudioState>;
+    const raw = fs.readFileSync(STUDIO_STATE_PATH, "utf-8").replace(/^\uFEFF/, "");
+    const parsed = JSON.parse(raw) as Partial<StudioState>;
     return {
       lastUpdated: parsed.lastUpdated || new Date().toISOString(),
       pendingVideo: parsed.pendingVideo ?? null,

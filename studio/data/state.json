@@ -1,11 +1,277 @@
 {
-  "lastUpdated": "2026-12-31T22:21:07.590Z",
-  "pendingVideo": null,
-  "publishedHistory": [],
-  "redditOpportunities": [],
-  "gmailReplies": [],
-  "processedGmailIds": [],
-  "aiBrain": null,
+  "lastUpdated": "2026-12-31T22:22:32.881Z",
+  "pendingVideo": {
+    "id": "vid-1798751281891",
+    "createdAt": "2026-12-31T21:08:01.892Z",
+    "featureId": "duo",
+    "featureNameTr": "İki Kişilik Mod",
+    "characters": "Umut & Ceren",
+    "backgroundScene": "bedroom_night",
+    "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
+    "socialCaptionTr": "Cuma akşamı film seçme kavgasına son! Di-Fi İki Kişilik Mod ile saniyeler içinde ortak filmi bulun, yemekleriniz soğumasın.",
+    "hashtags": [
+      "#difi",
+      "#filmönerisi",
+      "#çiftler",
+      "#neizlesek",
+      "#sinema"
+    ],
+    "recommendedScheduleUtc": "2027-01-01T18:00:00.000Z",
+    "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
+    "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
+    "videoUrl": "https://difi-app.github.io/difi-marketing/media/latest-video.mp4?v=1798751281891",
+    "status": "published"
+  },
+  "publishedHistory": [
+    {
+      "id": "vid-1798751281891",
+      "publishedAt": "2026-12-31T21:38:06.052Z",
+      "featureNameTr": "İki Kişilik Mod",
+      "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
+      "scheduledForTr": "01.01.2027 21:00 (TR)",
+      "channels": [
+        {
+          "service": "tiktok",
+          "status": "scheduled"
+        },
+        {
+          "service": "instagram",
+          "status": "scheduled"
+        },
+        {
+          "service": "youtube",
+          "status": "notify_scheduled"
+        }
+      ]
+    }
+  ],
+  "redditOpportunities": [
+    {
+      "subreddit": "iosapps",
+      "category": "app_community",
+      "goalLabelTr": "r/iosapps Aktiflik + Karma",
+      "title": "I made a free resolutions app for iPhone, iPhone Duo, iPad and Apple Watch where missing a day doesn't reset your progress",
+      "url": "https://news.google.com/rss/articles/CBMinwFBVV95cUxNdFU2S2dSOEFkNzI1UmdZeWwzRGRHd3ZLblRHek5oME5sc0dRN0tZWk9VU2NKZmlCYnotMHVUN1dfdzE2Q19xbjJYMUFDS0swQmUya3RLYkY4c2I5SnVYSko2WTI2Mmx4cjFnLXpKV2F0SXNoNHdpaUItQWhDSVZhSHJwcWVsazFlUUF3bmljUGhObTdMZnluOXdtOWNQcTQ?oc=5",
+      "whyRelevantTr": "r/iosapps altredditinde topluluk kurallarına uygun olarak saf geliştirici etkileşimi ve karma kazanmak için ideal bir gönderi.",
+      "suggestedReplyEn": "this approach is so much better for mental health. strict streak counters always made me anxious when life got busy, so focusing on overall progress instead is a smart move.",
+      "suggestedReplyTr": "bu yaklaşım zihinsel sağlık için çok daha iyi. katı seri sayaçları hayat yoğunlaşınca hep endişelendiriyordu, bu yüzden bunun yerine genel ilerlemeye odaklanmak akıllıca bir hareket.",
+      "id": "reddit-1798753791253-1",
+      "foundAt": "2026-12-31T21:49:51.252Z"
+    },
+    {
+      "subreddit": "androidapps",
+      "category": "app_community",
+      "goalLabelTr": "r/androidapps Topluluk Geçmişi",
+      "title": "Best truecaller app alternative",
+      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPbGE2ZUI4TWVfQ1JyMXJyNGx2ajNUWF9jQk80WDFmUTBoOWxUWm05QTJGYUoyc1V3Zmpnd2hJNVNESlRaLVJiZkJKTS1YMVV1c2hXY0J1VnJ1N2E1bFBOOV9CaUR3bXBiaE9ZaTRseHAwUXRiM1ZPWWE4NDk5Rm9kUTVyd0VhZWRIZnFGZUJlRQ?oc=5",
+      "whyRelevantTr": "r/androidapps kanalında teknik ve tarafsız bir yorumla hesap geçmişini güçlendirir.",
+      "suggestedReplyEn": "phones usually have some built-in spam filtering now, but it's pretty basic. most third party alternatives trade your privacy for caller id databases though, so it's a tough trade-off.",
+      "suggestedReplyTr": "telefonlarda artık yerleşik bazı spam filtreleri var ama oldukça temel düzeyde. ancak üçüncü taraf alternatiflerin çoğu gizliliğinizi arayan kimliği veritabanlarıyla takas ediyor, bu yüzden zor bir takas.",
+      "id": "reddit-1798753791253-2",
+      "foundAt": "2026-12-31T21:49:51.252Z"
+    },
+    {
+      "subreddit": "MovieSuggestions",
+      "category": "karma_boost",
+      "goalLabelTr": "Film Önerisi Karma",
+      "title": "Movies that depict loneliness in a realistic manner.",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQd3l0QnN4cFJNNU5SVXRzYVpXZXJGSWROMzlnX3k1MnN4SDVOZTVZb3dTLTZabVhPMjh4dUpWWlZ4M1M3WTNmeDNBbnh5MDltZjV6M3ZWZndTcVI5dFdiVHZTX3Etam9sQnQ2RXFnRXk0S1YwZGdzRTZORHZCSDQ1ZEo3U2otRGFKT1dwaUdmRHBRUjFNd21xQ1otRmI3dkhsMVNqZ3I0UQ?oc=5",
+      "whyRelevantTr": "Film önerileri sub'ında popüler bir konuya derinlemesine ve samimi bir film tavsiyesiyle hızlı upvote kazandırır.",
+      "suggestedReplyEn": "lost in translation captures that specific brand of lonely where you are surrounded by millions of people but still feel totally isolated. her is another one that hits right in the chest with how quiet modern isolation feels.",
+      "suggestedReplyTr": "lost in translation, milyonlarca insanla çevrili olmanıza rağmen kendinizi tamamen izole hissettiğiniz o özel yalnızlık markasını yakalıyor. her de modern izolasyonun ne kadar sessiz hissettirdiğini tam 12'den vuran başka bir film.",
+      "id": "reddit-1798753791253-3",
+      "foundAt": "2026-12-31T21:49:51.252Z"
+    },
+    {
+      "subreddit": "ifyoulikeblank",
+      "category": "karma_boost",
+      "goalLabelTr": "Benzer Film Eşleşmesi",
+      "title": "[IIL] The Menu (2022)",
+      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNbmRJbGZGY0lRaFEyVFgwdUNtRWR5dG9XdHlvb19wOVR1LUd4ZDlTVDVSb2Q1a2NJS2djTVFXZ19GR2xrYkNDa3RTeTAweHpsOXo4WEtZeGJXTnZvQXBWcFVWWmtPMGxOZTBfSEplSXVtcmFlY1ZXOWRHUlhwSHRHag?oc=5",
+      "whyRelevantTr": "r/ifyoulikeblank topluluğunda kara mizah ve gerilim sevenlere nokta atışı öneriyle karma toplar.",
+      "suggestedReplyEn": "you should check out triangle of sadness if you liked the class satire and chaotic dining environment. ready or not has a very similar dark comedy thriller vibe with rich people getting what's coming to them too.",
+      "suggestedReplyTr": "sınıf satirasını ve kaotik yemek ortamını sevdiyseniz triangle of sadness'a göz atmalısınız. ready or not da zenginlerin hak ettiğini bulduğu benzer bir kara komedi gerilim havasına sahip.",
+      "id": "reddit-1798753791253-4",
+      "foundAt": "2026-12-31T21:49:51.252Z"
+    },
+    {
+      "subreddit": "MovieSuggestions",
+      "category": "natural_mention",
+      "goalLabelTr": "Doğal Çift Filmi Önerisi",
+      "title": "Looking for movies that feature Twins as main characters (identical or fraternal), but that isn’t the basis of the plot.",
+      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQY3V6czBQLVpIbzdDS3ZiWkt5WlBjcjNTcEtwellub3Z6OUo0VHVhUWpkWlNtT0hNM3Jwb3g1NUlENzZ1VHFUX2xsQzZvWEJjRHlYSms4VGVsNWU1eDZaejJtc1czM25rLU9RcHVQaGxsdkM5N0JmSW1zSG9ZSFpCeXdxb0U5ck1YSkZGcTkzMU1ILXcwX1lpMWNfSTBkOWlsTnJYZDVhOGY?oc=5",
+      "whyRelevantTr": "Film karakterleri üzerine yapılan bu soruya, film gecesi veya çiftlerin film seçerken yaşadığı ikilemler bağlamında Di-Fi mantığıyla (reklam/aşırı karmaşa olmadan film bulma deneyimi) yüzde yüz doğal ve URL'siz bir köprü kurulur.",
+      "suggestedReplyEn": "adaptation is a great one because nicolas cage plays twin brothers, but the movie is actually about screenwriting, neurosis, and life rather than a goofy twin swap trope. honestly watching movies where characters try to figure out what they actually want to watch reminds me of how hard it is to pick a flick with your partner on movie night without arguing for an hour.",
+      "suggestedReplyTr": "adaptation harika bir seçenek çünkü nicolas cage ikiz kardeşleri oynuyor, ancak film aptalca bir ikiz değişimi mecazından ziyade senaryo yazarlığı, nevroz ve hayatla ilgili. dürüstçe söylemek gerekirse, karakterlerin ne izlemek istediklerini bulmaya çalışmasını izlemek, film gecesinde partnerinizle bir saat kavga etmeden film seçmenin ne kadar zor olduğunu hatırlatıyor.",
+      "id": "reddit-1798753791253-5",
+      "foundAt": "2026-12-31T21:49:51.252Z"
+    }
+  ],
+  "gmailReplies": [
+    {
+      "messageId": "1a2c68a6b510c5df",
+      "threadId": "1a29a223bfb86105",
+      "source": "gmail",
+      "from": "SHARP Contact",
+      "subject": "Re: Yerli bağımsız bir film keşif uygulaması yaptım (Di-Fi)",
+      "receivedAt": "Wed, 30 Dec 2026 13:41:17 +0300",
+      "isForeign": false,
+      "language": "tr",
+      "summaryOrTranslationTr": "SHARP Contact'tan Canberk, projenin henüz çok erken aşamada olduğunu belirterek şu an için ajans ve içerik üreticisi iş birliği planlayamadıklarını, uygulama büyüme evresine ulaştığında tekrar görüşebileceklerini ifade etti ve başarılar diledi.",
+      "suggestedReply": "Canberk Bey merhaba, anlayışınız ve nazik dilekleriniz için çok teşekkür ederim. Di-Fi büyüdükçe sizinle tekrar iletişime geçmekten memnuniyet duyarım. Uygulamayı incelemek isterseniz her zaman seve seve premium tanımlayabilirim, iyi çalışmalar dilerim.",
+      "suggestedReplyNoteTr": "Anlayışları için teşekkür edilerek kapının açık bırakıldığı ve premium teklifinin yinelendiği kısa bir yanıt.",
+      "draftCreated": true
+    }
+  ],
+  "processedGmailIds": [
+    "1a2ce0a7ed919c32",
+    "1a2cde0acafa0c92",
+    "1a2cde06e2b44bcd",
+    "1a2cdded1d1f1826",
+    "1a2cdc83404dd015",
+    "1a2cdbc9fddfadad",
+    "1a2cdb677a99bb59",
+    "1a2cda2029cf2f2d",
+    "1a2c7ba436452d0d",
+    "1a2c68a6b510c5df",
+    "1a2c41e84efa1167",
+    "1a2c2e0227e0ac9b",
+    "1a2c292f0c283c26"
+  ],
+  "aiBrain": {
+    "analyzedAt": "2026-12-31T21:49:28.050Z",
+    "postsAnalyzedCount": 15,
+    "platformStats": [
+      {
+        "platform": "youtube",
+        "postCount": 4,
+        "totalViews": 1427,
+        "avgViews": 357,
+        "avgWatchSec": null,
+        "totalReactions": 3,
+        "totalShares": 0,
+        "totalSaves": 0
+      },
+      {
+        "platform": "instagram",
+        "postCount": 6,
+        "totalViews": 435,
+        "avgViews": 73,
+        "avgWatchSec": 12.62,
+        "totalReactions": 0,
+        "totalShares": 0,
+        "totalSaves": 0
+      },
+      {
+        "platform": "tiktok",
+        "postCount": 5,
+        "totalViews": 511,
+        "avgViews": 102,
+        "avgWatchSec": 2.64,
+        "totalReactions": 6,
+        "totalShares": 0,
+        "totalSaves": 0
+      }
+    ],
+    "headlineInsightTr": "Veriler, ilişki kavgaları ve film arama krizine odaklanan içeriklerin en yüksek izlenmeyi aldığını, ancak TikTok'ta ilk 2 saniyede ciddi bir drop-off yaşandığını net bir şekilde gösteriyor.",
+    "retentionDiagnosisTr": "TikTok ortalama izleme sürelerinin 2.64 saniye olması, açılış cümlelerinin çok uzun tutulduğunu ve izleyicinin ilk 3 saniyede aradığı 'hızlı tatmini' bulamayıp kaydırdığını kanıtlıyor.",
+    "winningPatternsTr": [
+      "Çiftlerin film seçme kavgaları ve yemek/mısırın soğuması gibi günlük acı noktalarına parmak basmak",
+      "Ekran görüntüsünden veya tek kareden film bulma vaadiyle net bir pratik fayda sunmak",
+      "YouTube Shorts üzerinde 900+ izlenme alan zıt zevkleri birleştirme temalı ortak film seçme kancaları"
+    ],
+    "dropOffMistakesTr": [
+      "Açılışta 'Bu akşam ne izlesem krizini bitirmek için...' gibi uzun ve klasik girişler yapmak",
+      "Uygulamanın genel tanıtımına girip somut bir krizi (kavga, zaman kaybı) ilk saniyede patlatmamak",
+      "TikTok kullanıcılarının sabırsız yapısına uygun olmayan yavaş tempolu diyalog geçişleri"
+    ],
+    "nextVideoDirectives": {
+      "openingMaxWords": 8,
+      "hookFormulaTr": "Film seçerken yine kavga mı ettiniz? 10 saniyede bitirin.",
+      "pacingRuleTr": "Diyaloglar arasında 0.5 saniyeden fazla boşluk bırakma, split ekran kaydına 3. saniyede mutlaka geç.",
+      "recommendedFeatureId": "duo",
+      "avoidListTr": [
+        "Uygulamanın adını ve genel vizyonunu ilk 5 saniyede söylemek",
+        "Sağa sola kaydırma gibi gerçeği yansıtmayan Tinder benzeri mekaniklerden bahsetmek",
+        "10 kelimeden uzun karmaşık açılış cümleleri kurmak"
+      ],
+      "ctaRuleTr": "Profilden Di-Fi İki Kişilik Mod'u indir, mısırın soğumasın."
+    },
+    "topPosts": [
+      {
+        "platform": "youtube",
+        "snippet": "Film Seçememe Kavgasına Son Di-Fi ile zıt zevkleri birleştiren ortak filmi hemen bul. #shorts #difi #filmönerileri",
+        "views": 984,
+        "avgWatchSec": null,
+        "reactions": 1,
+        "shares": 0,
+        "saves": 0,
+        "sentAt": "2026-12-30T16:30:35.000Z"
+      },
+      {
+        "platform": "instagram",
+        "snippet": "Film izlerken 40 dakika harcayanlara 10 saniyelik çözüm. Sevgilinle ya da arkadaşınla ortak film seçmek artık 10 saniye. Di-Fi’nin iki Kişil",
+        "views": 314,
+        "avgWatchSec": 5.79,
+        "reactions": 0,
+        "shares": 0,
+        "saves": 0,
+        "sentAt": "2026-12-23T16:39:23.000Z"
+      },
+      {
+        "platform": "instagram",
+        "snippet": "Film seçerken yemeği soğuyan çiftler burada mı? İki Kişilik Mod oda kodunu paylaş, iki zevk tek ortak listede buluşsun. Kiminle deneyeceksen",
+        "views": 3,
+        "avgWatchSec": 9.82,
+        "reactions": 0,
+        "shares": 0,
+        "saves": 0,
+        "sentAt": "2026-12-28T19:05:46.000Z"
+      },
+      {
+        "platform": "tiktok",
+        "snippet": "40 dakika ne izleyeceğini arayıp mısırı soğutanlara kesin çözüm. İki farklı zevki 10 saniyede birleştiren uygulama: Di-Fi (link profilde). #",
+        "views": 197,
+        "avgWatchSec": 2.6,
+        "reactions": 1,
+        "shares": 0,
+        "saves": 0,
+        "sentAt": "2026-12-23T16:30:49.000Z"
+      }
+    ],
+    "weakPosts": [
+      {
+        "platform": "tiktok",
+        "snippet": "40 dakika film arayıp uyuyakalan arkadaşına gönder. Di-Fi İki Kişilik Mod ortak filmi 10 saniyede çıkarıyor. #filmgecesi #sevgili #filmöneri",
+        "views": 109,
+        "avgWatchSec": 1.33,
+        "reactions": 0,
+        "shares": 0,
+        "saves": 0,
+        "sentAt": "2026-12-28T17:31:26.546Z"
+      },
+      {
+        "platform": "tiktok",
+        "snippet": "Yorumlarda film adı dilenmeye son. Tek ekran görüntüsü → 3 saniyede film + platform. Bio linkinden ücretsiz indir. #filmönerileri #sinema #n",
+        "views": 97,
+        "avgWatchSec": 2.24,
+        "reactions": 3,
+        "shares": 0,
+        "saves": 0,
+        "sentAt": "2026-12-30T10:31:15.734Z"
+      },
+      {
+        "platform": "tiktok",
+        "snippet": "40 dakika ne izleyeceğini arayıp mısırı soğutanlara kesin çözüm. İki farklı zevki 10 saniyede birleştiren uygulama: Di-Fi (link profilde). #",
+        "views": 197,
+        "avgWatchSec": 2.6,
+        "reactions": 1,
+        "shares": 0,
+        "saves": 0,
+        "sentAt": "2026-12-23T16:30:49.000Z"
+      }
+    ]
+  },
   "outreachDrafts": [
     {
       "id": "outreach-1798755659757-1",
