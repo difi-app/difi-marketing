@@ -104,6 +104,20 @@ export interface AiBrainState {
   weakPosts: AnalyzedPostSnapshot[];
 }
 
+export interface OutreachDraftLogItem {
+  id: string;
+  createdAt: string;
+  creatorName: string;
+  channelTitle: string;
+  platform: string;
+  language: "tr" | "en";
+  maskedEmail: string;
+  latestTopic: string;
+  subject: string;
+  previewTr: string;
+  draftCreated: boolean;
+}
+
 export interface StudioState {
   lastUpdated: string;
   pendingVideo: PendingVideoState | null;
@@ -112,6 +126,8 @@ export interface StudioState {
   gmailReplies: GmailReplyItem[];
   processedGmailIds: string[];
   aiBrain: AiBrainState | null;
+  outreachDrafts: OutreachDraftLogItem[];
+  outreachEmailHashes: string[];
 }
 
 export const STUDIO_DATA_DIR = path.join(ROOT_DIR, "studio", "data");
@@ -129,6 +145,8 @@ export function readStudioState(): StudioState {
       gmailReplies: [],
       processedGmailIds: [],
       aiBrain: null,
+      outreachDrafts: [],
+      outreachEmailHashes: [],
     };
   }
   try {
@@ -141,6 +159,8 @@ export function readStudioState(): StudioState {
       gmailReplies: parsed.gmailReplies ?? [],
       processedGmailIds: parsed.processedGmailIds ?? [],
       aiBrain: parsed.aiBrain ?? null,
+      outreachDrafts: parsed.outreachDrafts ?? [],
+      outreachEmailHashes: parsed.outreachEmailHashes ?? [],
     };
   } catch {
     return {
@@ -151,6 +171,8 @@ export function readStudioState(): StudioState {
       gmailReplies: [],
       processedGmailIds: [],
       aiBrain: null,
+      outreachDrafts: [],
+      outreachEmailHashes: [],
     };
   }
 }

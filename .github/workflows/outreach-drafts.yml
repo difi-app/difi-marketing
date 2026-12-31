@@ -1,0 +1,72 @@
+name: Di-Fi 07 — Influencer Keşif & Gmail Taslak Üretici
+
+on:
+  schedule:
+    # Pazartesi, Çarşamba, Cuma 10:30 Türkiye saati (07:30 UTC)
+    - cron: "30 7 * * 1,3,5"
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Hedef Dil (mixed | tr | en)"
+        required: false
+        default: "mixed"
+      limit:
+        description: "Kaç yeni taslak oluşturulsun? (1-10)"
+        required: false
+        default: "5"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: difi-outreach-drafts
+  cancel-in-progress: false
+
+jobs:
+  discover-and-draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Discover Movie/TV Creators & Create Personalized Gmail Drafts
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GMAIL_CLIENT_ID: ${{ secrets.GMAIL_CLIENT_ID }}
+          GMAIL_CLIENT_SECRET: ${{ secrets.GMAIL_CLIENT_SECRET }}
+          GMAIL_REFRESH_TOKEN: ${{ secrets.GMAIL_REFRESH_TOKEN }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
+          OUTREACH_LANG: ${{ github.event.inputs.lang || 'mixed' }}
+          OUTREACH_LIMIT: ${{ github.event.inputs.limit || '5' }}
+        run: npm run outreach:discover
+
+      - name: Commit Updated Outreach History & Dedupe Hashes
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json
+          git diff --cached --quiet || git commit -m "chore(outreach): yeni kişiselleştirilmiş Gmail taslakları oluşturuldu"
+          git push
+
+  deploy-studio:
+    needs: discover-and-draft
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -818,16 +818,42 @@
           <div id="redditContainer"></div>
         </section>
 
-        <!-- TAB 4: GMAIL & REDDIT REPLIES -->
+        <!-- TAB 4: GMAIL, REDDIT REPLIES & INFLUENCER OUTREACH -->
         <section id="tab-gmail" class="tab-panel">
-          <div class="section-head">
-            <p>Gelen gerçek mailler + Reddit gönderilerine gelen yorum bildirimleri otomatik çevrilir ve hazır cevap üretilir.</p>
-            <button class="btn btn-ghost btn-sm" onclick="triggerWorkflow('gmail-watcher.yml', {}, this, 'Kontrol Başlatıldı ✓')">
-              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-              Kontrol Et
-            </button>
+          <div class="panel">
+            <div class="generator-bar">
+              <div>
+                <div class="gen-title">Yeni İçerik Üreticisi Bul &amp; Gmail Taslağı Hazırla</div>
+                <div class="gen-sub">Gerçek film/dizi üreticilerini bulur, son içeriklerine özel mail yazıp Gmail Taslaklar'a atar (asla otomatik göndermez, aynı kişiye 2 kez açmaz).</div>
+              </div>
+              <select id="outreachLangSelect" aria-label="Hedef dil">
+                <option value="mixed">Karışık (3 Türkçe + 2 İngilizce)</option>
+                <option value="tr">Sadece Türkçe (5 Taslak)</option>
+                <option value="en">Sadece İngilizce (5 Taslak)</option>
+              </select>
+              <button class="btn btn-gold" onclick="triggerOutreachDiscovery(this)">
+                <svg viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                5 Yeni Taslak Hazırla
+              </button>
+            </div>
           </div>
+
+          <div class="section-head">
+            <div class="filter-pills" id="mailSubTabs" style="margin-bottom:0;">
+              <button class="filter-pill active" onclick="setMailView('replies', this)">Gelen Dönüşler &amp; Reddit Yanıtları (<span id="subCountReplies">0</span>)</button>
+              <button class="filter-pill" onclick="setMailView('outreach', this)">Hazırlanan İş Birliği Taslakları (<span id="subCountOutreach">0</span>)</button>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <a class="btn btn-ghost btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslakları Aç</a>
+              <button class="btn btn-ghost btn-sm" onclick="triggerWorkflow('gmail-watcher.yml', {}, this, 'Kontrol Başlatıldı ✓')">
+                <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+                Gelenleri Kontrol Et
+              </button>
+            </div>
+          </div>
+
           <div id="gmailContainer"></div>
+          <div id="outreachContainer" style="display:none;"></div>
         </section>
 
         <!-- TAB 5: HISTORY -->
@@ -893,12 +919,13 @@
     let currentState = null;
     let toastTimer = null;
     let redditFilter = "all";
+    let mailView = "replies";
 
     const TAB_TITLES = {
       video: "Video Yayını",
       brain: "AI Performans Beyni",
       reddit: "Reddit Karma & Aktiflik Radarı",
-      gmail: "Gelen Mailler",
+      gmail: "Mailler & Influencer Outreach",
       history: "Yayın Geçmişi"
     };
 
@@ -1043,6 +1070,21 @@
     function triggerVideoGeneration(btnEl) {
       const feature = document.getElementById("featureSelect").value;
       triggerWorkflow("daily-video.yml", { feature }, btnEl, "Üretim Başlatıldı ✓ (3-4 dk)");
+    }
+
+    function triggerOutreachDiscovery(btnEl) {
+      const lang = document.getElementById("outreachLangSelect")?.value || "mixed";
+      triggerWorkflow("outreach-drafts.yml", { lang, limit: "5" }, btnEl, "Taslaklar Hazırlanıyor ✓");
+    }
+
+    function setMailView(view, btnEl) {
+      mailView = view;
+      document.querySelectorAll("#mailSubTabs .filter-pill").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const gEl = document.getElementById("gmailContainer");
+      const oEl = document.getElementById("outreachContainer");
+      if (gEl) gEl.style.display = view === "replies" ? "block" : "none";
+      if (oEl) oEl.style.display = view === "outreach" ? "block" : "none";
     }
 
     function approveAndPublish(btnEl) {
@@ -1487,13 +1529,18 @@
       const pv = data.pendingVideo;
       const rList = data.redditOpportunities || [];
       const gList = data.gmailReplies || [];
+      const oList = data.outreachDrafts || [];
       const hList = data.publishedHistory || [];
 
       document.getElementById("countVideo").textContent = pv ? (pv.status === "published" ? "✓" : "1") : "0";
       document.getElementById("countBrain").textContent = data.aiBrain ? String(data.aiBrain.postsAnalyzedCount) : "—";
       document.getElementById("countReddit").textContent = String(rList.length);
-      document.getElementById("countGmail").textContent = String(gList.length);
+      document.getElementById("countGmail").textContent = String(gList.length + oList.length);
       document.getElementById("countHistory").textContent = String(hList.length);
+      const srEl = document.getElementById("subCountReplies");
+      const soEl = document.getElementById("subCountOutreach");
+      if (srEl) srEl.textContent = String(gList.length);
+      if (soEl) soEl.textContent = String(oList.length);
 
       // 1. Video Workbench
       const pvEl = document.getElementById("pendingVideoContainer");
@@ -1603,6 +1650,28 @@
           </article>
         `;
         }).join("");
+
+      // 4b. Outreach Drafts Log
+      const oEl = document.getElementById("outreachContainer");
+      if (oEl) {
+        oEl.innerHTML = oList.length === 0
+          ? `<div class="empty-state"><h3>Henüz otomatik iş birliği taslağı yok</h3><p>Yukarıdan 5 Yeni Taslak Hazırla butonuna basarak gerçek film/dizi içerik üreticileri için Gmail Taslakları oluşturabilirsin.</p></div>`
+          : oList.map(o => `
+            <article class="item-card">
+              <div class="item-top">
+                <span class="tag tag-gold">${escapeHtml(o.language === "tr" ? "Türkçe" : "İngilizce")} · ${escapeHtml(o.platform)}</span>
+                <span class="status-chip"><span class="dot ${o.draftCreated ? "dot-ok" : "dot-err"}"></span>${o.draftCreated ? "Gmail Taslaklarda Hazır" : "Taslak Hatası"}</span>
+              </div>
+              <h3 class="item-title">${escapeHtml(o.channelTitle)}</h3>
+              <p class="item-note">${escapeHtml(o.creatorName)} · ${escapeHtml(o.maskedEmail)} · Son içerik: "${escapeHtml(o.latestTopic)}"</p>
+              <div class="quote-block" style="margin-bottom:8px;"><strong>Konu:</strong> ${escapeHtml(o.subject)}</div>
+              <div class="translation-line" style="margin-bottom:12px;">${escapeHtml(o.previewTr)}</div>
+              <div class="item-actions">
+                <a class="btn btn-primary btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslaklarda Aç &amp; Gönder</a>
+              </div>
+            </article>
+          `).join("");
+      }
 
       // 5. Published History
       const hEl = document.getElementById("historyContainer");

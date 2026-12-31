@@ -1,38 +1,83 @@
 {
-  "lastUpdated": "2026-12-31T22:16:36.097Z",
+  "lastUpdated": "2026-12-31T22:21:07.590Z",
   "pendingVideo": null,
   "publishedHistory": [],
   "redditOpportunities": [],
-  "gmailReplies": [
+  "gmailReplies": [],
+  "processedGmailIds": [],
+  "aiBrain": null,
+  "outreachDrafts": [
     {
-      "messageId": "1a2c68a6b510c5df",
-      "threadId": "1a29a223bfb86105",
-      "source": "gmail",
-      "from": "SHARP Contact",
-      "subject": "Re: Yerli bağımsız bir film keşif uygulaması yaptım (Di-Fi)",
-      "receivedAt": "Wed, 30 Dec 2026 13:41:17 +0300",
-      "isForeign": false,
+      "id": "outreach-1798755659757-1",
+      "createdAt": "2026-12-31T22:20:59.757Z",
+      "creatorName": "Burak Tarık",
+      "channelTitle": "Sinema Kültürü",
+      "platform": "Podcast & Sinema Kanalı",
       "language": "tr",
-      "summaryOrTranslationTr": "SHARP Contact'tan Canberk, projenin henüz çok erken aşamada olduğunu belirterek şu an için ajans ve içerik üreticisi iş birliği planlayamadıklarını, uygulama büyüme evresine ulaştığında tekrar görüşebileceklerini ifade etti ve başarılar diledi.",
-      "suggestedReply": "Canberk Bey merhaba, anlayışınız ve nazik dilekleriniz için çok teşekkür ederim. Di-Fi büyüdükçe sizinle tekrar iletişime geçmekten memnuniyet duyarım. Uygulamayı incelemek isterseniz her zaman seve seve premium tanımlayabilirim, iyi çalışmalar dilerim.",
-      "suggestedReplyNoteTr": "Anlayışları için teşekkür edilerek kapının açık bırakıldığı ve premium teklifinin yinelendiği kısa bir yanıt.",
+      "maskedEmail": "bu***@gmail.com",
+      "latestTopic": "Anime",
+      "subject": "Anime bölümün ve sinema üzerine küçük bir hediye",
+      "previewTr": "Sinema Kültürü'ndeki son Anime bölümünüz için tebrik eder, sinemaseverlere yönelik Di-Fi uygulamasını denemeniz için ömür boyu Pro hediye etmek isterim.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798755661327-2",
+      "createdAt": "2026-12-31T22:21:01.327Z",
+      "creatorName": "Firat Konuslu",
+      "channelTitle": "EldenEle Sinema - Sinema Sohbetleri",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "tr",
+      "maskedEmail": "fi***@gmail.com",
+      "latestTopic": "Sinema Sohbetleri - Christopher Nolan, Denis Villeneuve, Daren Aronofsky",
+      "subject": "Sinema Sohbetleri ve bağımsız sinema üzerine",
+      "previewTr": "Sinema Sohbetleri kanalınız için Di-Fi uygulamasını incelemeniz ve ömür boyu ücretsiz Pro hediyemi almanız dileğiyle.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798755663588-3",
+      "createdAt": "2026-12-31T22:21:03.588Z",
+      "creatorName": "Yeditepe Podcast",
+      "channelTitle": "Radyo, Televizyon ve Sinema Bölümü / Yeditepe Üniversitesi",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "tr",
+      "maskedEmail": "po***@yeditepe.edu.tr",
+      "latestTopic": "Radyo, Televizyon ve Sinema Bölümü - 2024 Tanıtımı",
+      "subject": "Radyo, Televizyon ve Sinema Bölümü - 2024 Tanıtımı ve Sinemaseverler İçin Küçük Bir Hediye",
+      "previewTr": "Yeditepe Podcast'in son bölümüne ithafen, bağımsız sinema uygulaması Di-Fi için hazırlanan samimi iş birliği e-postası.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798755665454-4",
+      "createdAt": "2026-12-31T22:21:05.454Z",
+      "creatorName": "Bad Movie Night",
+      "channelTitle": "Bad Movie Night Podcast",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "en",
+      "maskedEmail": "ch***@gmail.com",
+      "latestTopic": "Silent Night, Deadly Night (2025)",
+      "subject": "Loved your take on Silent Night, Deadly Night (2025)!",
+      "previewTr": "Bad Movie Night podcast ekibine Silent Night, Deadly Night (2025) bölümü için yazılmış, Di-Fi Pro hediyeli kısa bir tanıtım e-postası.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798755667589-5",
+      "createdAt": "2026-12-31T22:21:07.589Z",
+      "creatorName": "Savage Movie Night Podcast",
+      "channelTitle": "Savage Movie Night Podcast",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "en",
+      "maskedEmail": "he***@blueloopllc.com",
+      "latestTopic": "Episode 17: Halloween",
+      "subject": "Loved Episode 17: Halloween + a quick gift from a solo dev",
+      "previewTr": "Savage Movie Night Podcast ekibine Halloween bölümü için övgü ve solo geliştiriciden Di-Fi Pro hediyesi.",
       "draftCreated": true
     }
   ],
-  "processedGmailIds": [
-    "1a2ce0a7ed919c32",
-    "1a2cde0acafa0c92",
-    "1a2cde06e2b44bcd",
-    "1a2cdded1d1f1826",
-    "1a2cdc83404dd015",
-    "1a2cdbc9fddfadad",
-    "1a2cdb677a99bb59",
-    "1a2cda2029cf2f2d",
-    "1a2c7ba436452d0d",
-    "1a2c68a6b510c5df",
-    "1a2c41e84efa1167",
-    "1a2c2e0227e0ac9b",
-    "1a2c292f0c283c26"
-  ],
-  "aiBrain": null
+  "outreachEmailHashes": [
+    "7bfe0c6827e27d0a369e",
+    "10a952f778f93c3d1883",
+    "1e0073b7023c5041608f",
+    "ddb4e52f44f12b2cd981",
+    "dc7def92b6b4cb209818"
+  ]
 }
