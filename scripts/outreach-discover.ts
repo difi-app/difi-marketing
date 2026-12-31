@@ -470,55 +470,61 @@ async function discoverFromTavilyIfConfigured(
   }
 }
 
+const SMART_DOWNLOAD_URL = "https://difi-app.github.io/difi-marketing/go/";
+
 async function generatePersonalizedEmail(
   ai: GoogleGenAI,
   model: string,
-  brandGuide: string,
+  _brandGuide: string,
   creator: DiscoveredCreator
 ): Promise<{ subject: string; body: string; previewTr: string }> {
   const isTr = creator.language === "tr";
   const prompt = isTr
     ? `
-Sen Di-Fi (bağımsız film/dizi keşif mobil uygulaması — geliştirici: Şerif Demir) için sıcak, kısa ve %100 samimi bir iş birliği e-postası yazıyorsun.
+Sen Di-Fi (bağımsız film/dizi keşif mobil uygulaması — geliştirici: Şerif Demir) için sıcak, kısa, yazım kurallarına %100 uygun ve samimi bir iş birliği e-postası yazıyorsun.
 
 ALICI BİLGİLERİ:
 - Kişi/Kanal: ${creator.creatorName} (${creator.channelTitle})
 - Platform: ${creator.platform}
 - Son Bölümü / İçeriği: "${creator.latestTopic}"
 
-Dİ-Fİ GERÇEK BİLGİLERİ (asla olmayan özellik uydurma, Tinder sağa/sola kaydırma YOK!):
-- Reklamsız, bağımsız yerli film & dizi keşif uygulaması.
-- Öne çıkan gerçek özellikleri: İki Kişilik Mod (oda kodu veya aynı telefondan % zevk uyumu + ortak liste), Akıllı Bulucu (Kareden Bul & Neydi O Film?), Sinema Eczanesi, İzleme Kimliğim & Beni Yargıla.
-- iOS: https://apps.apple.com/app/di-fi-movie-tv-picker/id6787391716
-- Android: https://play.google.com/store/apps/details?id=com.serifdemir.difiapp
+Dİ-Fİ GERÇEK ÖZELLİKLERİ:
+- Reklamsız, bağımsız yerli film ve dizi keşif uygulaması (iOS ve Android).
+- İki Kişilik Mod (çiftlerin/arkadaşların zevk uyumunu hesaplayıp ortak film/dizi bulur), Kareden Bul (tek ekran görüntüsünden film bulur), Sinema Eczanesi, İzleme Kimliğim & Beni Yargıla.
 
-KURALLAR:
-1. Mail TAMAMEN TÜRKÇE, kısa (en fazla 5-6 cümle), kurumsal reklam dili OLMADAN, gerçek bir solo geliştirici samimiyetiyle yaz.
-2. İlk cümlede doğrudan alıcının kanalına ve son bölümüne ("${creator.latestTopic}") doğal bir referans ver.
-3. "Reklam zorunluluğu yok; sadece bir sinemasever olarak denemen için ömür boyu ücretsiz Di-Fi Pro hediye etmek isterim, beğenirsen dinleyicilerinle/takipçilerinle paylaşırsan çok sevinirim" yaklaşımı kullan.
-4. İmza: "Sevgiler,\nŞerif Demir\nDi-Fi Geliştiricisi"
+KESİN KURALLAR:
+1. Türkçe yazım ve noktalama kurallarına %100 dikkat et (özel isimlere kesme işareti, doğru büyük/küçük harf, doğal akıcı cümleler).
+2. Mail içinde ASLA "Tinder", "sağa kaydır", "sola kaydır" gibi alakasız kelimeler geçirme! Sadece Di-Fi'ın kendi özelliklerini doğal anlat.
+3. Link veya imza YAZMA — bunları sistem otomatik düzgün paragraflarla ekleyecek.
+4. Şu 4 ayrı alanı doldur:
+   - "greeting": Kısa samimi selamlama (ör: "Selam Fırat," veya "Merhaba Burak,")
+   - "openingParagraph": 1–2 cümle. Alıcının kanalına ve son bölümüne ("${creator.latestTopic}") sıcak ve samimi bir atıf.
+   - "productParagraph": 2 cümle. Di-Fi'ı bağımsız ve reklamsız bir sinema keşif uygulaması olarak tanıt ve en güçlü 2–3 özelliğini doğal biçimde anlat.
+   - "giftParagraph": 1–2 cümle. Hiçbir reklam/paylaşım zorunluluğu olmadan, sadece denemesi için ömür boyu ücretsiz Di-Fi Pro hediye etmek istediğini ve beğenirse dinleyicileriyle paylaşmasından çok mutlu olacağını yaz.
 5. "previewTr": 1 cümlelik Türkçe özet.
 `
     : `
-You are writing a warm, short, genuinely human indie developer outreach email on behalf of Serif Demir (solo creator of Di-Fi — an ad-free movie & TV picker app).
+You are writing a warm, crisp, properly punctuated, genuinely human indie developer outreach email on behalf of Serif Demir (solo creator of Di-Fi — an ad-free movie & TV picker app).
 
 RECIPIENT:
 - Creator / Show: ${creator.creatorName} (${creator.channelTitle})
 - Platform: ${creator.platform}
 - Recent Episode / Topic: "${creator.latestTopic}"
 
-REAL DI-FI FACTS (NEVER invent features — NO Tinder swiping!):
+REAL DI-FI FACTS:
 - Clean, ad-free indie movie & TV discovery app (iOS & Android).
-- Real standout features: Duo Mode (instant shared picks + taste compatibility % for couples/friends), Frame Finder (identify any movie from a screenshot), Scene Finder, Cinema Pharmacy, and playful Roast Me card.
-- iOS: https://apps.apple.com/app/di-fi-movie-tv-picker/id6787391716
-- Android: https://play.google.com/store/apps/details?id=com.serifdemir.difiapp
+- Duo Mode (matches two people's tastes in seconds with a compatibility %), Frame Finder (identifies any movie from a screenshot), Scene Finder, Cinema Pharmacy, and playful Roast Me card.
 
-RULES:
-1. Write in crisp, natural, friendly English (max 5–6 short sentences, zero corporate fluff or AI clichés like "I hope this email finds you well").
-2. Open with a brief, genuine nod to their show and recent topic ("${creator.latestTopic}").
-3. Offer a free lifetime Di-Fi Pro pass with zero strings attached ("No obligation at all — if you enjoy it and ever want to mention it to your listeners/audience, that would mean the world to a solo dev").
-4. Sign off: "Best,\nSerif Demir\nCreator of Di-Fi"
-5. "previewTr": A 1-sentence Turkish summary of who this creator is and what the draft says.
+STRICT RULES:
+1. Never mention "Tinder" or "swiping" anywhere in the email. Only describe Di-Fi's real features naturally.
+2. Zero corporate fluff or clichés like "I hope this email finds you well".
+3. Do NOT include URLs or sign-off — the system appends clean links and signature automatically.
+4. Fill these 4 separate fields:
+   - "greeting": e.g. "Hi Chris," or "Hey there,"
+   - "openingParagraph": 1–2 natural sentences referencing their show and recent episode ("${creator.latestTopic}").
+   - "productParagraph": 2 crisp sentences introducing Di-Fi and highlighting Duo Mode & Frame Finder.
+   - "giftParagraph": 1–2 warm sentences offering a free lifetime Di-Fi Pro pass with zero obligation to post.
+5. "previewTr": A 1-sentence Turkish summary.
 `;
 
   const res = await withGeminiRetry(
@@ -533,10 +539,20 @@ RULES:
             type: Type.OBJECT,
             properties: {
               subject: { type: Type.STRING },
-              body: { type: Type.STRING },
+              greeting: { type: Type.STRING },
+              openingParagraph: { type: Type.STRING },
+              productParagraph: { type: Type.STRING },
+              giftParagraph: { type: Type.STRING },
               previewTr: { type: Type.STRING },
             },
-            required: ["subject", "body", "previewTr"],
+            required: [
+              "subject",
+              "greeting",
+              "openingParagraph",
+              "productParagraph",
+              "giftParagraph",
+              "previewTr",
+            ],
           },
         },
       }),
@@ -545,13 +561,37 @@ RULES:
 
   const parsed = JSON.parse(res.text || "{}") as {
     subject?: string;
-    body?: string;
+    greeting?: string;
+    openingParagraph?: string;
+    productParagraph?: string;
+    giftParagraph?: string;
     previewTr?: string;
   };
+
+  const clean = (s?: string) => (s || "").replace(/\s+/g, " ").trim();
+  const paragraphs = [
+    clean(parsed.greeting) || (isTr ? "Merhaba," : "Hi there,"),
+    clean(parsed.openingParagraph),
+    clean(parsed.productParagraph),
+    clean(parsed.giftParagraph),
+    isTr
+      ? `Uygulamaya göz atmak istersen (iOS & Android):\n${SMART_DOWNLOAD_URL}`
+      : `If you'd like to check it out (iOS & Android):\n${SMART_DOWNLOAD_URL}`,
+    isTr
+      ? "Sevgiler,\nŞerif Demir\nDi-Fi Geliştiricisi"
+      : "Best,\nSerif Demir\nCreator of Di-Fi",
+  ].filter(Boolean);
+
   return {
-    subject: parsed.subject || (isTr ? "Di-Fi — Sinemasever bir geliştiriciden selam" : "Quick hello from a solo movie-app dev (Di-Fi)"),
-    body: parsed.body || "",
-    previewTr: parsed.previewTr || `${creator.channelTitle} için kişiselleştirilmiş iş birliği taslağı.`,
+    subject:
+      clean(parsed.subject) ||
+      (isTr
+        ? "Di-Fi — Sinemasever bir geliştiriciden selam"
+        : "Quick hello from a solo movie-app dev (Di-Fi)"),
+    body: paragraphs.join("\r\n\r\n"),
+    previewTr:
+      clean(parsed.previewTr) ||
+      `${creator.channelTitle} için kişiselleştirilmiş iş birliği taslağı.`,
   };
 }
 

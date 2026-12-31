@@ -193,12 +193,13 @@ async function createGmailDraft(
   body: string
 ): Promise<boolean> {
   const replySubject = subject.toLowerCase().startsWith("re:") ? subject : `Re: ${subject}`;
+  const normalizedBody = body.replace(/\r?\n/g, "\r\n");
   const rawMime = [
     `To: ${to}`,
     `Subject: =?UTF-8?B?${Buffer.from(replySubject, "utf-8").toString("base64")}?=`,
     "Content-Type: text/plain; charset=UTF-8",
     "",
-    body,
+    normalizedBody,
   ].join("\r\n");
 
   const encoded = Buffer.from(rawMime, "utf-8")
@@ -330,9 +331,9 @@ ${bodyText}
 KURALLAR:
 1. Eğer bu bir otomatik sistem bildirimi/fatura/reklam bülteni ise "isRelevantHumanReply": false döndür.
 2. Gerçek bir kişiden (içerik üreticisi, ajans, kullanıcı, geliştirici vb.) gelen bir dönüş ise "isRelevantHumanReply": true döndür:
-   - Yabancı dildeyse (isForeign: true): "summaryOrTranslationTr" alanına gelen mesajın TAM ve doğal Türkçe çevirisini yaz; "suggestedReply" alanına gönderenin dilinde (örn. İngilizce) sıcak, nazik, solo geliştirici tonunda kısa bir cevap taslağı yaz; "suggestedReplyNoteTr" alanına cevabın 1 cümlelik Türkçe özetini yaz.
-   - Türkçeyse (isForeign: false): "summaryOrTranslationTr" alanına "Şu kişiden şöyle bir dönüş geldi" şeklinde 2-3 cümlelik net özet yaz; "suggestedReply" alanına nazik, doğal Türkçe cevap taslağı yaz; "suggestedReplyNoteTr" alanına kısa not yaz.
-3. Cevaplarda asla sahte sözler verme; ömür boyu ücretsiz Premium gerekiyorsa kayıt olacağı e-postayı istemeyi unutma.
+   - Yabancı dildeyse (isForeign: true): "summaryOrTranslationTr" alanına gelen mesajın TAM ve doğal Türkçe çevirisini yaz; "suggestedReply" alanına gönderenin dilinde (örn. İngilizce) sıcak, nazik, solo geliştirici tonunda kısa bir cevap taslağı yaz (selamlama, 1–2 temiz paragraf ve imza arasında mutlaka çift satır boşluğu \\n\\n bırak!); "suggestedReplyNoteTr" alanına cevabın 1 cümlelik Türkçe özetini yaz.
+   - Türkçeyse (isForeign: false): "summaryOrTranslationTr" alanına "Şu kişiden şöyle bir dönüş geldi" şeklinde 2-3 cümlelik net özet yaz; "suggestedReply" alanına yazım kurallarına uygun, selamlama + temiz paragraflar + imza arasında mutlaka çift satır boşluğu (\\n\\n) olan doğal Türkçe cevap taslağı yaz; "suggestedReplyNoteTr" alanına kısa not yaz.
+3. Cevaplarda asla sahte sözler verme ve asla "Tinder" gibi alakasız kelimeler kullanma; ömür boyu ücretsiz Premium gerekiyorsa kayıt olacağı e-postayı istemeyi unutma.
 `;
 
     const aiRes = await withGeminiRetry(
