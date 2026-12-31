@@ -1,0 +1,134 @@
+{
+  "analyzedAt": "2026-12-31T21:49:28.050Z",
+  "postsAnalyzedCount": 15,
+  "platformStats": [
+    {
+      "platform": "youtube",
+      "postCount": 4,
+      "totalViews": 1427,
+      "avgViews": 357,
+      "avgWatchSec": null,
+      "totalReactions": 3,
+      "totalShares": 0,
+      "totalSaves": 0
+    },
+    {
+      "platform": "instagram",
+      "postCount": 6,
+      "totalViews": 435,
+      "avgViews": 73,
+      "avgWatchSec": 12.62,
+      "totalReactions": 0,
+      "totalShares": 0,
+      "totalSaves": 0
+    },
+    {
+      "platform": "tiktok",
+      "postCount": 5,
+      "totalViews": 511,
+      "avgViews": 102,
+      "avgWatchSec": 2.64,
+      "totalReactions": 6,
+      "totalShares": 0,
+      "totalSaves": 0
+    }
+  ],
+  "headlineInsightTr": "Veriler, ilişki kavgaları ve film arama krizine odaklanan içeriklerin en yüksek izlenmeyi aldığını, ancak TikTok'ta ilk 2 saniyede ciddi bir drop-off yaşandığını net bir şekilde gösteriyor.",
+  "retentionDiagnosisTr": "TikTok ortalama izleme sürelerinin 2.64 saniye olması, açılış cümlelerinin çok uzun tutulduğunu ve izleyicinin ilk 3 saniyede aradığı 'hızlı tatmini' bulamayıp kaydırdığını kanıtlıyor.",
+  "winningPatternsTr": [
+    "Çiftlerin film seçme kavgaları ve yemek/mısırın soğuması gibi günlük acı noktalarına parmak basmak",
+    "Ekran görüntüsünden veya tek kareden film bulma vaadiyle net bir pratik fayda sunmak",
+    "YouTube Shorts üzerinde 900+ izlenme alan zıt zevkleri birleştirme temalı ortak film seçme kancaları"
+  ],
+  "dropOffMistakesTr": [
+    "Açılışta 'Bu akşam ne izlesem krizini bitirmek için...' gibi uzun ve klasik girişler yapmak",
+    "Uygulamanın genel tanıtımına girip somut bir krizi (kavga, zaman kaybı) ilk saniyede patlatmamak",
+    "TikTok kullanıcılarının sabırsız yapısına uygun olmayan yavaş tempolu diyalog geçişleri"
+  ],
+  "nextVideoDirectives": {
+    "openingMaxWords": 8,
+    "hookFormulaTr": "Film seçerken yine kavga mı ettiniz? 10 saniyede bitirin.",
+    "pacingRuleTr": "Diyaloglar arasında 0.5 saniyeden fazla boşluk bırakma, split ekran kaydına 3. saniyede mutlaka geç.",
+    "recommendedFeatureId": "duo",
+    "avoidListTr": [
+      "Uygulamanın adını ve genel vizyonunu ilk 5 saniyede söylemek",
+      "Sağa sola kaydırma gibi gerçeği yansıtmayan Tinder benzeri mekaniklerden bahsetmek",
+      "10 kelimeden uzun karmaşık açılış cümleleri kurmak"
+    ],
+    "ctaRuleTr": "Profilden Di-Fi İki Kişilik Mod'u indir, mısırın soğumasın."
+  },
+  "topPosts": [
+    {
+      "platform": "youtube",
+      "snippet": "Film Seçememe Kavgasına Son Di-Fi ile zıt zevkleri birleştiren ortak filmi hemen bul. #shorts #difi #filmönerileri",
+      "views": 984,
+      "avgWatchSec": null,
+      "reactions": 1,
+      "shares": 0,
+      "saves": 0,
+      "sentAt": "2026-12-30T16:30:35.000Z"
+    },
+    {
+      "platform": "instagram",
+      "snippet": "Film izlerken 40 dakika harcayanlara 10 saniyelik çözüm. Sevgilinle ya da arkadaşınla ortak film seçmek artık 10 saniye. Di-Fi’nin iki Kişil",
+      "views": 314,
+      "avgWatchSec": 5.79,
+      "reactions": 0,
+      "shares": 0,
+      "saves": 0,
+      "sentAt": "2026-12-23T16:39:23.000Z"
+    },
+    {
+      "platform": "instagram",
+      "snippet": "Film seçerken yemeği soğuyan çiftler burada mı? İki Kişilik Mod oda kodunu paylaş, iki zevk tek ortak listede buluşsun. Kiminle deneyeceksen",
+      "views": 3,
+      "avgWatchSec": 9.82,
+      "reactions": 0,
+      "shares": 0,
+      "saves": 0,
+      "sentAt": "2026-12-28T19:05:46.000Z"
+    },
+    {
+      "platform": "tiktok",
+      "snippet": "40 dakika ne izleyeceğini arayıp mısırı soğutanlara kesin çözüm. İki farklı zevki 10 saniyede birleştiren uygulama: Di-Fi (link profilde). #",
+      "views": 197,
+      "avgWatchSec": 2.6,
+      "reactions": 1,
+      "shares": 0,
+      "saves": 0,
+      "sentAt": "2026-12-23T16:30:49.000Z"
+    }
+  ],
+  "weakPosts": [
+    {
+      "platform": "tiktok",
+      "snippet": "40 dakika film arayıp uyuyakalan arkadaşına gönder. Di-Fi İki Kişilik Mod ortak filmi 10 saniyede çıkarıyor. #filmgecesi #sevgili #filmöneri",
+      "views": 109,
+      "avgWatchSec": 1.33,
+      "reactions": 0,
+      "shares": 0,
+      "saves": 0,
+      "sentAt": "2026-12-28T17:31:26.546Z"
+    },
+    {
+      "platform": "tiktok",
+      "snippet": "Yorumlarda film adı dilenmeye son. Tek ekran görüntüsü → 3 saniyede film + platform. Bio linkinden ücretsiz indir. #filmönerileri #sinema #n",
+      "views": 97,
+      "avgWatchSec": 2.24,
+      "reactions": 3,
+      "shares": 0,
+      "saves": 0,
+      "sentAt": "2026-12-30T10:31:15.734Z"
+    },
+    {
+      "platform": "tiktok",
+      "snippet": "40 dakika ne izleyeceğini arayıp mısırı soğutanlara kesin çözüm. İki farklı zevki 10 saniyede birleştiren uygulama: Di-Fi (link profilde). #",
+      "views": 197,
+      "avgWatchSec": 2.6,
+      "reactions": 1,
+      "shares": 0,
+      "saves": 0,
+      "sentAt": "2026-12-23T16:30:49.000Z"
+    }
+  ]
+}

@@ -12,6 +12,7 @@
     "video:render": "tsx scripts/render-video.ts",
     "video:finalize": "tsx scripts/finalize-daily-video.ts",
     "buffer:publish": "tsx scripts/publish-buffer.ts",
+    "analytics:brain": "tsx scripts/analytics-brain.ts",
     "reddit:radar": "tsx scripts/reddit-radar.ts",
     "gmail:watch": "tsx scripts/gmail-watcher.ts",
     "pipeline:run": "tsx scripts/run-pipeline.ts",

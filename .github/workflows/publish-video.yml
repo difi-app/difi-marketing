@@ -17,6 +17,10 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: difi-publish-video
+  cancel-in-progress: false
+
 jobs:
   publish-buffer:
     runs-on: ubuntu-latest

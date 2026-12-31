@@ -299,6 +299,14 @@ async function main() {
 
   const state = readStudioState();
   const pending = state.pendingVideo;
+  const forceRepublish = process.argv.includes("--force") || process.env.FORCE_REPUBLISH === "true";
+
+  if (pending && pending.status === "published" && !forceRepublish) {
+    console.log(
+      `[buffer-publish] Bu video (${pending.id}) zaten 3 platformda planlanmış. Çift paylaşım önlendi.`
+    );
+    return;
+  }
 
   const videoUrl = getArgValue("--video-url") || pending?.videoUrl;
   const localVideoPath = await resolveLocalVideoPath(videoUrl);

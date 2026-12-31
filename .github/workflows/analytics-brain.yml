@@ -1,0 +1,54 @@
+name: Di-Fi 06 — AI Performans Beyni (3 Platform Analizi)
+
+on:
+  schedule:
+    # Pazartesi ve Perşembe 10:00 Türkiye saati (07:00 UTC)
+    - cron: "0 7 * * 1,4"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  analyze-performance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Pull 3-Platform Metrics & Update AI Creative Directives
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
+        run: npm run analytics:brain
+
+      - name: Commit Updated AI Brain & Studio State
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json studio/data/ai-brain.json
+          git diff --cached --quiet || git commit -m "chore(brain): 3 platform verileri analiz edildi ve senaryo kuralları güncellendi"
+          git push
+
+  deploy-studio:
+    needs: analyze-performance
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

@@ -28,9 +28,13 @@ export interface PublishedHistoryEntry {
   channels: Array<{ service: string; status: string; message?: string }>;
 }
 
+export type RedditCategory = "app_community" | "karma_boost" | "natural_mention";
+
 export interface RedditOpportunity {
   id: string;
   subreddit: string;
+  category?: RedditCategory;
+  goalLabelTr?: string;
   title: string;
   url: string;
   whyRelevantTr: string;
@@ -53,6 +57,50 @@ export interface GmailReplyItem {
   draftCreated: boolean;
 }
 
+export interface PlatformAnalyticsSummary {
+  platform: string;
+  postCount: number;
+  totalViews: number;
+  avgViews: number;
+  avgWatchSec: number | null;
+  totalReactions: number;
+  totalShares: number;
+  totalSaves: number;
+}
+
+export interface AnalyzedPostSnapshot {
+  platform: string;
+  snippet: string;
+  views: number;
+  avgWatchSec: number | null;
+  reactions: number;
+  shares: number;
+  saves: number;
+  sentAt: string;
+}
+
+export interface AiBrainDirectives {
+  openingMaxWords: number;
+  hookFormulaTr: string;
+  pacingRuleTr: string;
+  recommendedFeatureId: "duo" | "finder" | "roast" | "pharmacy";
+  avoidListTr: string[];
+  ctaRuleTr: string;
+}
+
+export interface AiBrainState {
+  analyzedAt: string;
+  postsAnalyzedCount: number;
+  platformStats: PlatformAnalyticsSummary[];
+  headlineInsightTr: string;
+  retentionDiagnosisTr: string;
+  winningPatternsTr: string[];
+  dropOffMistakesTr: string[];
+  nextVideoDirectives: AiBrainDirectives;
+  topPosts: AnalyzedPostSnapshot[];
+  weakPosts: AnalyzedPostSnapshot[];
+}
+
 export interface StudioState {
   lastUpdated: string;
   pendingVideo: PendingVideoState | null;
@@ -60,10 +108,12 @@ export interface StudioState {
   redditOpportunities: RedditOpportunity[];
   gmailReplies: GmailReplyItem[];
   processedGmailIds: string[];
+  aiBrain: AiBrainState | null;
 }
 
 export const STUDIO_DATA_DIR = path.join(ROOT_DIR, "studio", "data");
 export const STUDIO_STATE_PATH = path.join(STUDIO_DATA_DIR, "state.json");
+export const AI_BRAIN_PATH = path.join(STUDIO_DATA_DIR, "ai-brain.json");
 
 export function readStudioState(): StudioState {
   ensureDir(STUDIO_DATA_DIR);
@@ -75,6 +125,7 @@ export function readStudioState(): StudioState {
       redditOpportunities: [],
       gmailReplies: [],
       processedGmailIds: [],
+      aiBrain: null,
     };
   }
   try {
@@ -86,6 +137,7 @@ export function readStudioState(): StudioState {
       redditOpportunities: parsed.redditOpportunities ?? [],
       gmailReplies: parsed.gmailReplies ?? [],
       processedGmailIds: parsed.processedGmailIds ?? [],
+      aiBrain: parsed.aiBrain ?? null,
     };
   } catch {
     return {
@@ -95,6 +147,7 @@ export function readStudioState(): StudioState {
       redditOpportunities: [],
       gmailReplies: [],
       processedGmailIds: [],
+      aiBrain: null,
     };
   }
 }
@@ -103,4 +156,15 @@ export function writeStudioState(state: StudioState): void {
   ensureDir(STUDIO_DATA_DIR);
   state.lastUpdated = new Date().toISOString();
   fs.writeFileSync(STUDIO_STATE_PATH, JSON.stringify(state, null, 2), "utf-8");
+}
+
+export function readAiBrain(): AiBrainState | null {
+  if (fs.existsSync(AI_BRAIN_PATH)) {
+    try {
+      return JSON.parse(fs.readFileSync(AI_BRAIN_PATH, "utf-8")) as AiBrainState;
+    } catch {
+      // fall through to state.json
+    }
+  }
+  return readStudioState().aiBrain;
 }

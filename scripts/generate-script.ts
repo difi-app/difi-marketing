@@ -20,6 +20,7 @@ import {
   type DiFiFeatureId,
   type FeatureSpec,
 } from "./lib/feature-rotation.js";
+import { readAiBrain } from "./lib/studio-state.js";
 import type {
   BackgroundSceneId,
   CartoonExpression,
@@ -102,10 +103,24 @@ export async function generateCartoonScript(
       : featureOverride ?? pickNextFeature();
   const finalTopic = topic?.trim() || feature.defaultTopicTr;
   const variety = pickNextEpisodeVariety();
+  const aiBrain = readAiBrain();
   const ai = new GoogleGenAI({ apiKey });
 
+  const brainPromptBlock = aiBrain
+    ? `
+CANLI 3 PLATFORM (TIKTOK / IG / YOUTUBE) PERFORMANS ANALİZİNDEN ÖĞRENİLEN KESİN KURALLAR (${aiBrain.postsAnalyzedCount} gerçek video analizine göre):
+- Ana Teşhis: ${aiBrain.headlineInsightTr}
+- Kaydırma (Drop-off) Teşhisi: ${aiBrain.retentionDiagnosisTr}
+- AÇILIŞ İLK REPLİK LİMİTİ: İlk replik KESİNLİKLE en fazla ${aiBrain.nextVideoDirectives.openingMaxWords} kelime olsun; selamlaşma/uzatma yapmadan ilk saniyede çatışmaya gir!
+- Kazanan Kanca Formülü: ${aiBrain.nextVideoDirectives.hookFormulaTr}
+- Tempo Kuralı: ${aiBrain.nextVideoDirectives.pacingRuleTr}
+- CTA Kuralı: ${aiBrain.nextVideoDirectives.ctaRuleTr}
+- KESİNLİKLE YAPMA (İzleyicinin kaydırdığı hatalar): ${aiBrain.nextVideoDirectives.avoidListTr.join(" | ")}
+`
+    : "";
+
   console.log(
-    `[generate-script] Özellik: ${feature.nameTr} (${feature.id}) | İkili: ${variety.character1Name} & ${variety.character2Name} | Ortam: ${variety.backgroundScene} | Aksesuar: ${variety.character1Style.accessory}/${variety.character2Style.accessory}`
+    `[generate-script] Özellik: ${feature.nameTr} (${feature.id}) | İkili: ${variety.character1Name} & ${variety.character2Name} | Ortam: ${variety.backgroundScene} | Aksesuar: ${variety.character1Style.accessory}/${variety.character2Style.accessory}${aiBrain ? " | AI Beyin: AKTİF" : ""}`
   );
 
   const prompt = `
@@ -120,7 +135,7 @@ BU BÖLÜMÜN ODAK ÖZELLİĞİ, KARAKTERLERİ & ORTAMI:
 
 MARKA & GERÇEK ÖZELLİK KILAVUZU:
 ${brandGuide}
-
+${brainPromptBlock}
 KRİTİK GERÇEKLİK & EKRAN UYUMU KURALLARI:
 - Di-Fi'da Tinder gibi "sağa kaydır / sola kaydır" özelliği KESİNLİKLE YOKTUR!
 - EKRAN KAYDI BİREBİR UYUMU: ${feature.screenContextPromptTr}
