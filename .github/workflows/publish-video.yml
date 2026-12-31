@@ -44,15 +44,7 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           CUSTOM_CAPTION: ${{ github.event.inputs.caption }}
           CUSTOM_DUE_AT: ${{ github.event.inputs.due_at }}
-        run: |
-          ARGS=""
-          if [ -n "$CUSTOM_CAPTION" ]; then
-            ARGS="$ARGS --caption=$CUSTOM_CAPTION"
-          fi
-          if [ -n "$CUSTOM_DUE_AT" ]; then
-            ARGS="$ARGS --due-at=$CUSTOM_DUE_AT"
-          fi
-          npx tsx scripts/publish-buffer.ts $ARGS
+        run: npx tsx scripts/publish-buffer.ts
 
       - name: Commit Updated Studio State
         run: |

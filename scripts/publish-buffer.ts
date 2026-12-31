@@ -1,4 +1,6 @@
-import { getOptionalEnv, warnOptionalSkipped } from "./lib/env.js";
+import fs from "node:fs";
+import path from "node:path";
+import { getOptionalEnv, ROOT_DIR, warnOptionalSkipped } from "./lib/env.js";
 import { computeTurkeyPrimeTimeSlot } from "./lib/feature-rotation.js";
 import { readStudioState, writeStudioState } from "./lib/studio-state.js";
 import { sendTelegramMessage } from "./lib/telegram.js";
@@ -19,16 +21,155 @@ interface BufferScheduleResult {
   message?: string;
 }
 
+async function resolveBufferOrgId(apiKey: string): Promise<string> {
+  const fromEnv = getOptionalEnv("BUFFER_ORG_ID");
+  if (fromEnv) return fromEnv;
+
+  const res = await fetch("https://api.buffer.com/graphql", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ query: "{ account { organizations { id } } }" }),
+  });
+  const json = (await res.json()) as {
+    data?: { account?: { organizations?: Array<{ id: string }> } };
+    errors?: Array<{ message: string }>;
+  };
+  const orgId = json.data?.account?.organizations?.[0]?.id;
+  if (!orgId) {
+    throw new Error(
+      `Buffer organizationId alınamadı: ${JSON.stringify(json.errors ?? json)}`
+    );
+  }
+  return orgId;
+}
+
+/**
+ * Uploads the MP4 video to Buffer's 2026 tus upload service (https://uploads.buffer.com/uploads)
+ * and returns the resulting Asset ID.
+ */
+async function uploadVideoToBuffer(
+  apiKey: string,
+  organizationId: string,
+  localVideoPath: string
+): Promise<string> {
+  const fileBuffer = fs.readFileSync(localVideoPath);
+  const fileName = path.basename(localVideoPath);
+  const encodedFilename = Buffer.from(fileName, "utf-8").toString("base64");
+  const encodedOrgId = Buffer.from(organizationId, "utf-8").toString("base64");
+  const metadataHeader = `filename ${encodedFilename},organizationId ${encodedOrgId}`;
+
+  console.log(
+    `[buffer-upload] Video Buffer'a yükleniyor (${fileName}, ${(
+      fileBuffer.byteLength /
+      (1024 * 1024)
+    ).toFixed(2)} MB)...`
+  );
+
+  // Try tus creation-with-upload in a single POST first
+  const postRes = await fetch("https://uploads.buffer.com/uploads", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Tus-Resumable": "1.0.0",
+      "Content-Type": "application/offset+octet-stream",
+      "Upload-Length": String(fileBuffer.byteLength),
+      "Upload-Metadata": metadataHeader,
+    },
+    body: fileBuffer,
+  });
+
+  const postBodyText = await postRes.text();
+  if (postRes.ok) {
+    try {
+      const parsed = JSON.parse(postBodyText) as { id?: string; asset?: { id?: string } };
+      const assetId = parsed.id || parsed.asset?.id;
+      if (assetId) {
+        console.log(`[buffer-upload] Yükleme başarılı! Asset ID: ${assetId}`);
+        return assetId;
+      }
+    } catch {
+      // May need second step PATCH if server only created the tus session
+    }
+
+    const location = postRes.headers.get("location");
+    if (location) {
+      const patchUrl = location.startsWith("http")
+        ? location
+        : new URL(location, "https://uploads.buffer.com").toString();
+
+      const patchRes = await fetch(patchUrl, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Tus-Resumable": "1.0.0",
+          "Content-Type": "application/offset+octet-stream",
+          "Upload-Offset": "0",
+        },
+        body: fileBuffer,
+      });
+
+      const patchText = await patchRes.text();
+      if (!patchRes.ok) {
+        throw new Error(`Buffer tus PATCH hatası (${patchRes.status}): ${patchText.slice(0, 300)}`);
+      }
+      try {
+        const parsed = JSON.parse(patchText) as { id?: string; asset?: { id?: string } };
+        const assetId = parsed.id || parsed.asset?.id;
+        if (assetId) {
+          console.log(`[buffer-upload] Yükleme başarılı (PATCH)! Asset ID: ${assetId}`);
+          return assetId;
+        }
+      } catch {
+        // Fallback: extract trailing segment from Location URL
+        const trailing = location.split("/").filter(Boolean).pop();
+        if (trailing) {
+          console.log(`[buffer-upload] Asset ID Location'dan alındı: ${trailing}`);
+          return trailing;
+        }
+      }
+    }
+  }
+
+  throw new Error(
+    `Buffer video yükleme başarısız (HTTP ${postRes.status}): ${postBodyText.slice(0, 300)}`
+  );
+}
+
 async function createBufferVideoPost(
   apiKey: string,
   channelId: string,
   service: "tiktok" | "instagram" | "youtube",
   text: string,
-  videoUrl: string,
+  videoTitle: string,
+  assetId: string,
   dueAtIsoUtc: string
 ): Promise<BufferScheduleResult> {
   // YouTube on Buffer Free plan requires notification scheduling; TikTok & IG support automatic
   const schedulingType = service === "youtube" ? "notification" : "automatic";
+
+  const metadata =
+    service === "instagram"
+      ? {
+          instagram: {
+            type: "reel",
+            shouldShareToFeed: true,
+          },
+        }
+      : service === "youtube"
+      ? {
+          youtube: {
+            type: "short",
+            title: videoTitle.slice(0, 95),
+          },
+        }
+      : {
+          tiktok: {
+            title: videoTitle.slice(0, 90),
+          },
+        };
 
   const mutation = `
     mutation CreateDiFiVideoPost($input: CreatePostInput!) {
@@ -40,9 +181,12 @@ async function createBufferVideoPost(
             status
           }
         }
-        ... on MutationError {
-          message
-        }
+        ... on NotFoundError { message }
+        ... on UnauthorizedError { message }
+        ... on UnexpectedError { message }
+        ... on RestProxyError { message }
+        ... on LimitReachedError { message }
+        ... on InvalidInputError { message }
       }
     }
   `;
@@ -54,9 +198,19 @@ async function createBufferVideoPost(
       schedulingType,
       mode: "customScheduled",
       dueAt: dueAtIsoUtc,
-      assets: {
-        videos: [{ url: videoUrl }],
-      },
+      needsApproval: false,
+      assets: [
+        {
+          video: {
+            id: assetId,
+            metadata: {
+              thumbnailOffset: 2000,
+              title: videoTitle.slice(0, 90),
+            },
+          },
+        },
+      ],
+      metadata,
     },
   };
 
@@ -111,6 +265,31 @@ async function createBufferVideoPost(
   }
 }
 
+async function resolveLocalVideoPath(videoUrl?: string): Promise<string> {
+  const studioMediaPath = path.join(ROOT_DIR, "studio", "media", "latest-video.mp4");
+  if (fs.existsSync(studioMediaPath) && fs.statSync(studioMediaPath).size > 10_000) {
+    return studioMediaPath;
+  }
+
+  const latestOutputPath = path.join(ROOT_DIR, "output", "latest", "final-9x16.mp4");
+  if (fs.existsSync(latestOutputPath) && fs.statSync(latestOutputPath).size > 10_000) {
+    return latestOutputPath;
+  }
+
+  if (videoUrl) {
+    const dlPath = path.join(ROOT_DIR, "output", "latest", "downloaded-buffer-video.mp4");
+    fs.mkdirSync(path.dirname(dlPath), { recursive: true });
+    const res = await fetch(videoUrl);
+    if (!res.ok) throw new Error(`Video indirilemedi (${res.status}): ${videoUrl}`);
+    fs.writeFileSync(dlPath, Buffer.from(await res.arrayBuffer()));
+    return dlPath;
+  }
+
+  throw new Error(
+    "Paylaşılacak MP4 video bulunamadı (studio/media/latest-video.mp4 yok). Önce günlük video üretimi çalışmalı."
+  );
+}
+
 async function main() {
   const apiKey = getOptionalEnv("BUFFER_API_KEY");
   if (!apiKey) {
@@ -122,22 +301,30 @@ async function main() {
   const pending = state.pendingVideo;
 
   const videoUrl = getArgValue("--video-url") || pending?.videoUrl;
-  if (!videoUrl) {
-    throw new Error(
-      "Paylaşılacak public video URL'si bulunamadı. Önce günlük video üretimi çalışmalı veya --video-url verilmelidir."
-    );
-  }
+  const localVideoPath = await resolveLocalVideoPath(videoUrl);
 
-  const customCaption = getArgValue("--caption");
-  const baseCaption = customCaption || pending?.socialCaptionTr || "Di-Fi ile bu akşam ne izleyeceğini saniyeler içinde bul!";
+  const customCaption = getArgValue("--caption") || process.env.CUSTOM_CAPTION?.trim();
+  const baseCaption =
+    customCaption ||
+    pending?.socialCaptionTr ||
+    "Di-Fi ile bu akşam ne izleyeceğini saniyeler içinde bul!";
   const hashtags = (pending?.hashtags ?? ["#DiFi", "#FilmÖnerisi", "#Neİzlesek"])
     .map((h) => (h.startsWith("#") ? h : `#${h}`))
     .join(" ");
-  const fullText = `${baseCaption}\n\n${hashtags}`;
+  // Avoid duplicating hashtags if user kept them in customCaption
+  const fullText = baseCaption.includes("#DiFi") ? baseCaption : `${baseCaption}\n\n${hashtags}`;
+  const videoTitle = pending?.hookTitle || "Di-Fi — Akşam Ne İzlesek?";
 
   const primeSlot = computeTurkeyPrimeTimeSlot();
-  const dueAtIso = getArgValue("--due-at") || pending?.recommendedScheduleUtc || primeSlot.isoUtc;
+  const dueAtIso =
+    getArgValue("--due-at") ||
+    process.env.CUSTOM_DUE_AT?.trim() ||
+    pending?.recommendedScheduleUtc ||
+    primeSlot.isoUtc;
   const dueAtLabelTr = pending?.recommendedScheduleTr || primeSlot.labelTr;
+
+  const orgId = await resolveBufferOrgId(apiKey);
+  const assetId = await uploadVideoToBuffer(apiKey, orgId, localVideoPath);
 
   const channels: Array<{ service: "tiktok" | "instagram" | "youtube"; id?: string }> = [
     { service: "tiktok", id: getOptionalEnv("BUFFER_TIKTOK_CHANNEL_ID") },
@@ -152,14 +339,28 @@ async function main() {
       continue;
     }
     console.log(`[buffer-publish] ${ch.service.toUpperCase()} zamanlanıyor (${dueAtLabelTr})...`);
-    const r = await createBufferVideoPost(apiKey, ch.id, ch.service, fullText, videoUrl, dueAtIso);
+    const r = await createBufferVideoPost(
+      apiKey,
+      ch.id,
+      ch.service,
+      fullText,
+      videoTitle,
+      assetId,
+      dueAtIso
+    );
     results.push(r);
     console.log(`[buffer-publish] ${ch.service}: ${r.status}${r.message ? ` (${r.message})` : ""}`);
   }
 
+  const anySuccess = results.some(
+    (r) => r.status === "scheduled" || r.status === "notify_scheduled"
+  );
+
   // Update studio state
   if (pending) {
-    pending.status = "published";
+    if (anySuccess) {
+      pending.status = "published";
+    }
     state.publishedHistory.unshift({
       id: pending.id,
       publishedAt: new Date().toISOString(),
@@ -191,7 +392,7 @@ async function main() {
   await sendTelegramMessage(
     `🚀 <b>Di-Fi Video Planlama Raporu</b>\n\n` +
       `📅 <b>Hedef Saat (TR):</b> ${dueAtLabelTr}\n` +
-      `🎬 <b>Başlık:</b> ${pending?.hookTitle || "Di-Fi Reel"}\n\n` +
+      `🎬 <b>Başlık:</b> ${videoTitle}\n\n` +
       `${lines.join("\n")}`,
     { parseMode: "HTML" }
   );
