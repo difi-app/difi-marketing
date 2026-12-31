@@ -136,11 +136,23 @@ export interface MicroDmLead {
   whyFitTr: string;
 }
 
+export interface RedditDiscussionPost {
+  id: string;
+  subreddit: string;
+  titleEn: string;
+  bodyEn: string;
+  translationTr: string;
+  whyWorksTr: string;
+  submitUrl: string;
+  foundAt: string;
+}
+
 export interface StudioState {
   lastUpdated: string;
   pendingVideo: PendingVideoState | null;
   publishedHistory: PublishedHistoryEntry[];
   redditOpportunities: RedditOpportunity[];
+  redditDiscussionPosts: RedditDiscussionPost[];
   gmailReplies: GmailReplyItem[];
   processedGmailIds: string[];
   aiBrain: AiBrainState | null;
@@ -162,6 +174,7 @@ export function readStudioState(): StudioState {
       pendingVideo: null,
       publishedHistory: [],
       redditOpportunities: [],
+      redditDiscussionPosts: [],
       gmailReplies: [],
       processedGmailIds: [],
       aiBrain: null,
@@ -179,6 +192,7 @@ export function readStudioState(): StudioState {
       pendingVideo: parsed.pendingVideo ?? null,
       publishedHistory: parsed.publishedHistory ?? [],
       redditOpportunities: parsed.redditOpportunities ?? [],
+      redditDiscussionPosts: parsed.redditDiscussionPosts ?? [],
       gmailReplies: parsed.gmailReplies ?? [],
       processedGmailIds: parsed.processedGmailIds ?? [],
       aiBrain: parsed.aiBrain ?? null,
@@ -193,6 +207,7 @@ export function readStudioState(): StudioState {
       pendingVideo: null,
       publishedHistory: [],
       redditOpportunities: [],
+      redditDiscussionPosts: [],
       gmailReplies: [],
       processedGmailIds: [],
       aiBrain: null,

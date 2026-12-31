@@ -423,6 +423,102 @@
     }
     .section-head p { font-size: 13px; color: var(--text-secondary); }
 
+    /* HOME OVERVIEW DASHBOARD */
+    .home-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    .home-greeting {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+    .home-subtitle {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+    }
+    .home-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .home-kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    .home-kpi:hover {
+      border-color: var(--gold-border);
+      background: var(--surface-2);
+    }
+    .home-kpi-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-tertiary);
+      margin-bottom: 8px;
+    }
+    .home-kpi-val {
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 400;
+      line-height: 1.05;
+      color: var(--text);
+    }
+    .home-kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      line-height: 1.4;
+    }
+    .queue-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .queue-row:first-of-type { padding-top: 2px; }
+    .queue-row:last-of-type { border-bottom: none; padding-bottom: 0; }
+    .queue-title { font-size: 13.5px; font-weight: 500; color: var(--text); }
+    .queue-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+    .bot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .bot-tile {
+      background: #0D0D10;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bot-name { font-size: 12.5px; font-weight: 500; color: var(--text); }
+    .bot-sched { font-family: var(--mono); font-size: 10.5px; color: var(--text-tertiary); margin-top: 2px; }
+
     /* REDDIT READINESS & RULES TRACKER */
     .reddit-profile-bar {
       background: var(--surface);
@@ -630,9 +726,10 @@
       main.workspace { margin-left: 0; padding: 18px 16px 86px; }
       .topbar { margin-bottom: 18px; padding-bottom: 14px; }
       .page-title { font-size: 23px; }
-      .video-workbench, .generator-bar, .kpi-grid, .two-col, .directive-grid, .readiness-grid, .reddit-profile-bar {
+      .video-workbench, .generator-bar, .kpi-grid, .two-col, .directive-grid, .readiness-grid, .reddit-profile-bar, .bot-grid {
         grid-template-columns: 1fr;
       }
+      .home-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .phone-frame { max-width: 280px; margin: 0 auto; width: 100%; }
       .toast { left: 16px; right: 16px; bottom: 76px; justify-content: center; }
     }
@@ -674,7 +771,14 @@
       </div>
 
       <nav class="side-nav">
-        <button class="nav-item active" data-tab="video" onclick="switchTab('video')">
+        <button class="nav-item active" data-tab="home" onclick="switchTab('home')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/></svg>
+            Ana Sayfa
+          </span>
+        </button>
+
+        <button class="nav-item" data-tab="video" onclick="switchTab('video')">
           <span class="nav-item-left">
             <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
             Video Yayını
@@ -739,7 +843,7 @@
       <div class="container">
         <div class="topbar">
           <div>
-            <h1 class="page-title" id="pageTitle">Video Yayını</h1>
+            <h1 class="page-title" id="pageTitle">Genel Bakış</h1>
             <div class="page-meta" id="lastUpdatedText">Veriler yükleniyor...</div>
           </div>
           <div class="topbar-actions">
@@ -750,8 +854,13 @@
           </div>
         </div>
 
+        <!-- TAB 0: HOME OVERVIEW -->
+        <section id="tab-home" class="tab-panel active">
+          <div id="homeContainer"></div>
+        </section>
+
         <!-- TAB 1: VIDEO -->
-        <section id="tab-video" class="tab-panel active">
+        <section id="tab-video" class="tab-panel">
           <div id="pendingVideoContainer"></div>
 
           <div class="panel">
@@ -816,14 +925,27 @@
 
           <div id="subredditReadinessContainer" class="readiness-grid"></div>
 
-          <div class="filter-pills" id="redditFilters">
-            <button class="filter-pill active" onclick="setRedditFilter('all', this)">Tümü</button>
-            <button class="filter-pill" onclick="setRedditFilter('app_community', this)">Uygulama Subredditleri</button>
-            <button class="filter-pill" onclick="setRedditFilter('karma_boost', this)">Hızlı Karma (Film/Dizi)</button>
-            <button class="filter-pill" onclick="setRedditFilter('natural_mention', this)">Doğal Di-Fi Fırsatı</button>
+          <div class="section-head" style="margin-bottom:12px;">
+            <div class="filter-pills" id="redditModeTabs" style="margin-bottom:0;">
+              <button class="filter-pill active" onclick="setRedditMode('comments', this)">Yorum Fırsatları (<span id="subCountRedditComments">0</span>)</button>
+              <button class="filter-pill" onclick="setRedditMode('posts', this)">Hızlı Karma Tartışma Postları (<span id="subCountRedditPosts">0</span>)</button>
+            </div>
           </div>
 
-          <div id="redditContainer"></div>
+          <div id="redditCommentsWrap">
+            <div class="filter-pills" id="redditFilters">
+              <button class="filter-pill active" onclick="setRedditFilter('all', this)">Tümü</button>
+              <button class="filter-pill" onclick="setRedditFilter('app_community', this)">Uygulama Subredditleri</button>
+              <button class="filter-pill" onclick="setRedditFilter('karma_boost', this)">Hızlı Karma (Film/Dizi)</button>
+              <button class="filter-pill" onclick="setRedditFilter('natural_mention', this)">Doğal Di-Fi Fırsatı</button>
+            </div>
+
+            <div id="redditContainer"></div>
+          </div>
+
+          <div id="redditPostsWrap" style="display:none;">
+            <div id="redditPostsContainer"></div>
+          </div>
         </section>
 
         <!-- TAB 3b: MICRO DM (500-30K ACTIVE CREATORS) -->
@@ -908,13 +1030,17 @@
 
   <!-- MOBILE BOTTOM NAV -->
   <nav class="mobile-nav">
-    <button class="active" data-tab="video" onclick="switchTab('video')">
+    <button class="active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1h-5.5v-6.5h-5V21H4a1 1 0 0 1-1-1V9.5z"/></svg>
+      <span>Ana</span>
+    </button>
+    <button data-tab="video" onclick="switchTab('video')">
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
       <span>Video</span>
     </button>
     <button data-tab="brain" onclick="switchTab('brain')">
       <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-      <span>AI Beyin</span>
+      <span>AI</span>
     </button>
     <button data-tab="reddit" onclick="switchTab('reddit')">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
@@ -927,10 +1053,6 @@
     <button data-tab="gmail" onclick="switchTab('gmail')">
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="3 7 12 13 21 7"/></svg>
       <span>Mail</span>
-    </button>
-    <button data-tab="history" onclick="switchTab('history')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
-      <span>Geçmiş</span>
     </button>
   </nav>
 
@@ -966,6 +1088,7 @@
     let mailView = "replies";
 
     const TAB_TITLES = {
+      home: "Genel Bakış",
       video: "Video Yayını",
       brain: "AI Performans Beyni",
       reddit: "Reddit Karma & Aktiflik Radarı",
@@ -1141,7 +1264,10 @@
         ids.push(leadId);
         localStorage.setItem("difi_sent_dm_ids", JSON.stringify(ids.slice(-300)));
       }
-      if (currentState) renderMicroDmList(currentState.microDmLeads || []);
+      if (currentState) {
+        renderMicroDmList(currentState.microDmLeads || []);
+        renderHome(currentState);
+      }
       toast(`${creatorName} için DM atıldı olarak işaretlendi ✓`);
     }
 
@@ -1149,7 +1275,10 @@
       microDmFilter = filter;
       document.querySelectorAll("#microDmFilters .filter-pill").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
-      if (currentState) renderMicroDmList(currentState.microDmLeads || []);
+      if (currentState) {
+        renderMicroDmList(currentState.microDmLeads || []);
+        renderHome(currentState);
+      }
     }
 
     function renderMicroDmList(list) {
@@ -1366,6 +1495,7 @@
       {
         key: "iosapps",
         name: "r/iosapps",
+        stageTr: "2. Kapı",
         minKarma: 30,
         minAgeDays: 14,
         minComments: 5,
@@ -1380,6 +1510,7 @@
       {
         key: "androidapps",
         name: "r/androidapps",
+        stageTr: "3. Kapı",
         minKarma: 50,
         minAgeDays: 30,
         minComments: 5,
@@ -1394,6 +1525,7 @@
       {
         key: "SideProject",
         name: "r/SideProject",
+        stageTr: "1. Kapı",
         minKarma: 20,
         minAgeDays: 7,
         minComments: 3,
@@ -1408,6 +1540,7 @@
       {
         key: "IndieApps",
         name: "r/IndieApps",
+        stageTr: "1. Kapı",
         minKarma: 15,
         minAgeDays: 7,
         minComments: 2,
@@ -1422,6 +1555,7 @@
       {
         key: "AppHookup",
         name: "r/AppHookup",
+        stageTr: "3. Kapı",
         minKarma: 50,
         minAgeDays: 30,
         minComments: 3,
@@ -1459,6 +1593,7 @@
       tr.ageDays = Math.max(0, parseInt(document.getElementById("rpAge").value || "0", 10) || 0);
       saveRedditTracker(tr);
       renderRedditReadiness();
+      if (currentState) renderHome(currentState);
       toast("Reddit hesap durumu güncellendi.");
     }
 
@@ -1561,7 +1696,10 @@
         return `
           <div class="sub-card ${st.ready ? "is-ready" : ""}">
             <div class="sub-card-head">
-              <span class="sub-name">${rule.name}</span>
+              <div style="display:flex; align-items:center; gap:7px;">
+                <span class="sub-name">${rule.name}</span>
+                <span class="tag" style="padding:1px 6px; font-size:10px;">${escapeHtml(rule.stageTr || "")}</span>
+              </div>
               <span class="sub-pct">${st.ready ? "Paylaşıma Hazır ✓" : "%" + st.pct}</span>
             </div>
             <div class="progress-track">
@@ -1593,7 +1731,10 @@
                 ${rule.rulesTr.map(r => `<li>${escapeHtml(r)}</li>`).join("")}
               </ul>
               <div style="font-size:11.5px; color:var(--text-tertiary); margin-bottom:8px;">En iyi zaman: ${escapeHtml(rule.bestTimeTr)}</div>
-              <button class="btn ${st.ready ? "btn-primary" : "btn-ghost"} btn-sm" onclick='copyText(${JSON.stringify(rule.safePostTemplateEn)})'>Güvenli Lansman Post Şablonunu Kopyala</button>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn ${st.ready ? "btn-primary" : "btn-ghost"} btn-sm" onclick='copyText(${JSON.stringify(rule.safePostTemplateEn)})'>Güvenli Post Şablonunu Kopyala</button>
+                <a class="btn btn-gold btn-sm" href="https://www.reddit.com/r/${encodeURIComponent(rule.key)}/submit" target="_blank" rel="noopener">${rule.name}'te Post Aç</a>
+              </div>
             </div>
           </div>
         `;
@@ -1609,8 +1750,222 @@
       }
     }
 
+    function setRedditMode(mode, btnEl) {
+      document.querySelectorAll("#redditModeTabs .filter-pill").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      const cw = document.getElementById("redditCommentsWrap");
+      const pw = document.getElementById("redditPostsWrap");
+      if (cw) cw.style.display = mode === "comments" ? "block" : "none";
+      if (pw) pw.style.display = mode === "posts" ? "block" : "none";
+    }
+
+    function renderRedditDiscussionPosts(posts) {
+      const el = document.getElementById("redditPostsContainer");
+      const cnt = document.getElementById("subCountRedditPosts");
+      if (cnt) cnt.textContent = String(posts.length);
+      if (!el) return;
+
+      if (posts.length === 0) {
+        el.innerHTML = `<div class="empty-state"><h3>Henüz tartışma postu üretilmedi</h3><p>Yukarıdan Şimdi Tara butonuna basarak tek postta 30–150+ karma getiren sıfır-reklam tartışma postları üretebilirsin.</p></div>`;
+        return;
+      }
+
+      el.innerHTML = posts.map(p => `
+        <article class="item-card">
+          <div class="item-top">
+            <span class="tag tag-gold">r/${escapeHtml(p.subreddit)}</span>
+            <span class="tag tag-ok">Hızlı Karma Tartışma Postu · Sıfır Reklam</span>
+          </div>
+          <p class="item-note">${escapeHtml(p.whyWorksTr)}</p>
+          <label class="field-label">Post Başlığı (Title)</label>
+          <div class="quote-block" style="margin-bottom:8px;">${escapeHtml(p.titleEn)}</div>
+          <label class="field-label">Post Metni (Body)</label>
+          <div class="quote-block">${escapeHtml(p.bodyEn)}</div>
+          <div class="translation-line">${escapeHtml(p.translationTr)}</div>
+          <div class="item-actions">
+            <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(p.titleEn)})'>Başlığı Kopyala</button>
+            <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(p.bodyEn)})'>Metni Kopyala</button>
+            <a class="btn btn-gold btn-sm" href="${escapeHtml(p.submitUrl)}" target="_blank" rel="noopener">r/${escapeHtml(p.subreddit)}'te Gönderi Aç</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderHome(data) {
+      const el = document.getElementById("homeContainer");
+      if (!el) return;
+
+      const hr = new Date().getHours();
+      const greeting = hr >= 5 && hr < 12 ? "Günaydın Şerif" : hr >= 12 && hr < 18 ? "İyi günler Şerif" : hr >= 18 && hr < 23 ? "İyi akşamlar Şerif" : "İyi geceler Şerif";
+
+      const brain = data.aiBrain;
+      const stats = brain?.platformStats || [];
+      const totalViews = stats.reduce((acc, s) => acc + (s.totalViews || 0), 0);
+      const ytViews = stats.find(s => s.platform === "youtube")?.totalViews ?? 0;
+      const ttStat = stats.find(s => s.platform === "tiktok");
+      const igStat = stats.find(s => s.platform === "instagram");
+
+      const pv = data.pendingVideo;
+      const rList = data.redditOpportunities || [];
+      const rPosts = data.redditDiscussionPosts || [];
+      const mList = data.microDmLeads || [];
+      const gList = data.gmailReplies || [];
+      const oList = data.outreachDrafts || [];
+      const hList = data.publishedHistory || [];
+
+      const tr = getRedditTracker();
+      const readySubs = SUBREDDIT_RULES.filter(r => calcSubStatus(r, tr).ready).length;
+      const nextSub = SUBREDDIT_RULES
+        .map(r => ({ rule: r, st: calcSubStatus(r, tr) }))
+        .sort((a, b) => b.st.pct - a.st.pct)
+        .find(x => !x.st.ready);
+
+      const sentDms = new Set(getSentDmIds());
+      const pendingDms = mList.filter(x => !sentDms.has(x.id)).length;
+      const pendingReddit = rList.filter(x => !tr.doneIds.includes(x.id)).length;
+      const pendingVideoCount = pv && pv.status !== "published" ? 1 : 0;
+      const totalQueue = pendingVideoCount + pendingDms + pendingReddit + oList.length;
+
+      const videoStatusLine = !pv
+        ? "Şu an bekleyen video yok. Yeni bölüm başlatabilirsin."
+        : pv.status === "published"
+        ? `Son video 3 platformda planlandı (${pv.recommendedScheduleTr}).`
+        : `Onay bekleyen yeni video hazır: "${pv.hookTitle}"`;
+
+      el.innerHTML = `
+        <div class="home-hero">
+          <div>
+            <h2 class="home-greeting">${greeting}</h2>
+            <p class="home-subtitle">${escapeHtml(videoStatusLine)} · ${pendingDms} Mikro DM, ${pendingReddit} Reddit fırsatı ve ${oList.length} Gmail taslağı hazır.</p>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="status-chip" style="padding:6px 11px; border:1px solid var(--border); border-radius:8px; background:#0D0D10;">
+              <span class="dot dot-ok"></span>
+              6 Bulut Robotu Aktif
+            </span>
+            <button class="btn btn-gold" onclick="switchTab('video')">Video Stüdyosu</button>
+          </div>
+        </div>
+
+        <div class="home-kpi-grid">
+          <div class="home-kpi" onclick="switchTab('brain')">
+            <div class="home-kpi-label">3 Platform Toplam İzlenme</div>
+            <div class="home-kpi-val">${totalViews.toLocaleString("tr-TR")}</div>
+            <div class="home-kpi-sub">YT ${ytViews} · TikTok ${ttStat?.totalViews ?? 0} · IG ${igStat?.totalViews ?? 0}</div>
+          </div>
+
+          <div class="home-kpi" onclick="switchTab('brain')">
+            <div class="home-kpi-label">Ort. İzleme Süresi</div>
+            <div class="home-kpi-val">${igStat?.avgWatchSec ? igStat.avgWatchSec + "s" : "—"}</div>
+            <div class="home-kpi-sub">Instagram ${igStat?.avgWatchSec ?? "—"} sn · TikTok ${ttStat?.avgWatchSec ?? "—"} sn</div>
+          </div>
+
+          <div class="home-kpi" onclick="switchTab('microdm')">
+            <div class="home-kpi-label">Bugünkü Aksiyon Kuyruğu</div>
+            <div class="home-kpi-val">${totalQueue}</div>
+            <div class="home-kpi-sub">${pendingDms} Mikro DM · ${pendingReddit} Reddit · ${oList.length} Mail Taslağı</div>
+          </div>
+
+          <div class="home-kpi" onclick="switchTab('reddit')">
+            <div class="home-kpi-label">Reddit Lansman Kapıları</div>
+            <div class="home-kpi-val">${readySubs} / ${SUBREDDIT_RULES.length}</div>
+            <div class="home-kpi-sub">${nextSub ? `En yakın: ${nextSub.rule.name} (%${nextSub.st.pct})` : "Tüm subredditler hazır ✓"}</div>
+          </div>
+        </div>
+
+        <div class="two-col">
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-title">Video &amp; AI Performans Beyni</div>
+            <div class="queue-row">
+              <div>
+                <div class="queue-title">${pv ? escapeHtml(pv.hookTitle) : "Yeni Video Üretimine Hazır"}</div>
+                <div class="queue-meta">${pv ? `${escapeHtml(pv.featureNameTr)} · ${pv.status === "published" ? "Planlandı (" + escapeHtml(pv.recommendedScheduleTr) + ")" : "Onay bekliyor"}` : "Günlük otomatik üretim 11:00 TR"}</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('video')">Aç</button>
+            </div>
+            <div class="queue-row">
+              <div>
+                <div class="queue-title">AI Beyin Ana Teşhisi</div>
+                <div class="queue-meta">${brain ? escapeHtml(brain.headlineInsightTr) : "İlk analiz bekleniyor."}</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('brain')">Analiz</button>
+            </div>
+            ${brain?.nextVideoDirectives ? `
+              <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:#0D0D10; border:1px solid var(--border); font-size:12px; color:var(--text-secondary);">
+                <strong style="color:var(--gold);">Aktif Senaryo Kuralı:</strong> İlk replik max ${brain.nextVideoDirectives.openingMaxWords} kelime · ${escapeHtml(brain.nextVideoDirectives.hookFormulaTr)}
+              </div>
+            ` : ""}
+          </div>
+
+          <div class="panel" style="margin-bottom:0;">
+            <div class="panel-title">Günlük Büyüme Kuyruğu</div>
+            <div class="queue-row">
+              <div>
+                <div class="queue-title">Reddit Karma &amp; Tartışma Postları</div>
+                <div class="queue-meta">${pendingReddit} yorum fırsatı + ${rPosts.length} hızlı karma tartışma postu hazır</div>
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="switchTab('reddit')">Başla</button>
+            </div>
+            <div class="queue-row">
+              <div>
+                <div class="queue-title">Mikro Üretici DM (500–30K)</div>
+                <div class="queue-meta">${pendingDms} aktif film/dizi kanalına özel DM kopyalanmaya hazır</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('microdm')">Aç</button>
+            </div>
+            <div class="queue-row">
+              <div>
+                <div class="queue-title">Gmail Taslakları &amp; Dönüşler</div>
+                <div class="queue-meta">${oList.length} iş birliği taslağı Gmail'de hazır · ${gList.length} gelen dönüş</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('gmail')">Aç</button>
+            </div>
+            <div class="queue-row">
+              <div>
+                <div class="queue-title">Planlanan Yayın Geçmişi</div>
+                <div class="queue-meta">${hList.length} dönem planlama kaydı Buffer'da</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('history')">Geçmiş</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:16px;">
+          <div class="panel-title">Bulut Otomasyon Takvimi (PC Kapalıyken Çalışır)</div>
+          <div class="bot-grid">
+            <div class="bot-tile">
+              <div><div class="bot-name">Günlük 2D Animasyon</div><div class="bot-sched">Her gün · 11:00 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">Reddit Karma &amp; Post</div><div class="bot-sched">Her gün · 13:00 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">Mail &amp; Reddit Yanıt</div><div class="bot-sched">Her 3 saatte bir</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">AI Performans Beyni</div><div class="bot-sched">Pzt &amp; Per · 10:00 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">Influencer Mail Taslak</div><div class="bot-sched">Pzt, Çar, Cum · 10:30 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">Mikro DM (500–30K)</div><div class="bot-sched">Sal, Per, Cmt · 11:30 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function renderRedditList(rList) {
       renderRedditReadiness();
+      const sc = document.getElementById("subCountRedditComments");
+      if (sc) sc.textContent = String(rList.length);
       const tr = getRedditTracker();
       const rEl = document.getElementById("redditContainer");
       const filtered = redditFilter === "all"
@@ -1662,6 +2017,7 @@
 
       const pv = data.pendingVideo;
       const rList = data.redditOpportunities || [];
+      const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
       const oList = data.outreachDrafts || [];
@@ -1669,8 +2025,11 @@
 
       document.getElementById("countVideo").textContent = pv ? (pv.status === "published" ? "✓" : "1") : "0";
       document.getElementById("countBrain").textContent = data.aiBrain ? String(data.aiBrain.postsAnalyzedCount) : "—";
-      document.getElementById("countReddit").textContent = String(rList.length);
+      document.getElementById("countReddit").textContent = String(rList.length + rPosts.length);
       document.getElementById("countMicroDm").textContent = String(mList.length);
+
+      // 0. Home Overview
+      renderHome(data);
       document.getElementById("countGmail").textContent = String(gList.length + oList.length);
       document.getElementById("countHistory").textContent = String(hList.length);
       const srEl = document.getElementById("subCountReplies");
@@ -1755,8 +2114,9 @@
       // 2. AI Brain
       renderBrain(data.aiBrain);
 
-      // 3. Reddit Radar
+      // 3. Reddit Radar & Discussion Posts
       renderRedditList(rList);
+      renderRedditDiscussionPosts(rPosts);
 
       // 3b. Micro DM Leads (500-30K)
       renderMicroDmList(mList);

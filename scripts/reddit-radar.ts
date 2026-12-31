@@ -9,6 +9,7 @@ import {
   readStudioState,
   writeStudioState,
   type RedditCategory,
+  type RedditDiscussionPost,
   type RedditOpportunity,
 } from "./lib/studio-state.js";
 import { sendTelegramMessage } from "./lib/telegram.js";
@@ -157,6 +158,11 @@ STRICT STYLE RULES:
 - NEVER include URLs or spam.
 - Provide a clear Turkish translation ("suggestedReplyTr"), a short Turkish goal label ("goalLabelTr", e.g. "r/iosapps Aktiflik + Karma", "Hızlı Comment Karma", "Doğal Di-Fi Fırsatı"), a 1-sentence Turkish explanation ("whyRelevantTr"), and a 1-sentence Turkish subreddit rule reminder ("ruleTipTr", e.g. "Bu yorumda kesinlikle link veya uygulama adı verme; saf destek yorumu r/iosapps 9:1 kuralını doldurur.").
 
+ALSO GENERATE "discussionPosts" (EXACTLY 2 zero-promo organic discussion post ideas that Serif can post directly to rapidly earn 30–150+ post & comment karma WITHOUT getting removed):
+- Post 1: For a movie/TV subreddit (e.g. "MovieSuggestions", "television", or "movies") — an engaging, relatable question that sparks lots of comments (e.g. movies couples actually agree on, underrated thrillers, comfort rewatch movies). ZERO mention of Di-Fi or any app!
+- Post 2: For an app/indie subreddit (e.g. "iosapps", "SideProject", or "androidapps") — a thoughtful, genuine community discussion question (e.g. what makes users keep vs uninstall a utility app, favorite indie apps with zero ads, solo dev marketing lessons). ZERO mention of Di-Fi or any link!
+- Include "titleEn", short natural "bodyEn" (2–4 casual sentences), full Turkish translation "translationTr", and 1-sentence Turkish note "whyWorksTr" explaining why mods love this post and how it builds karma.
+
 APP_POSTS (for r/iosapps, r/androidapps, r/SideProject, r/IndieApps, r/iphone):
 ${JSON.stringify(appPosts.slice(0, 22), null, 2)}
 
@@ -206,16 +212,37 @@ ${JSON.stringify(filmPosts.slice(0, 22), null, 2)}
                   ],
                 },
               },
+              discussionPosts: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    subreddit: { type: Type.STRING },
+                    titleEn: { type: Type.STRING },
+                    bodyEn: { type: Type.STRING },
+                    translationTr: { type: Type.STRING },
+                    whyWorksTr: { type: Type.STRING },
+                  },
+                  required: [
+                    "subreddit",
+                    "titleEn",
+                    "bodyEn",
+                    "translationTr",
+                    "whyWorksTr",
+                  ],
+                },
+              },
             },
-            required: ["picks"],
+            required: ["picks", "discussionPosts"],
           },
         },
       }),
     buildModelChain(model, DEFAULT_TEXT_MODELS)
   );
 
-  const parsed = JSON.parse(response.text || '{"picks":[]}') as {
+  const parsed = JSON.parse(response.text || '{"picks":[],"discussionPosts":[]}') as {
     picks: Array<Omit<RedditOpportunity, "id" | "foundAt"> & { category: RedditCategory }>;
+    discussionPosts?: Array<Omit<RedditDiscussionPost, "id" | "foundAt" | "submitUrl">>;
   };
 
   const now = new Date().toISOString();
@@ -225,11 +252,27 @@ ${JSON.stringify(filmPosts.slice(0, 22), null, 2)}
     foundAt: now,
   }));
 
+  const discussionPosts: RedditDiscussionPost[] = (parsed.discussionPosts ?? [])
+    .slice(0, 2)
+    .map((dp, idx) => {
+      const cleanSub = String(dp.subreddit || "MovieSuggestions").replace(/^r\//i, "").trim();
+      return {
+        ...dp,
+        subreddit: cleanSub,
+        submitUrl: `https://www.reddit.com/r/${encodeURIComponent(cleanSub)}/submit`,
+        id: `rpost-${Date.now()}-${idx + 1}`,
+        foundAt: now,
+      };
+    });
+
   const state = readStudioState();
   state.redditOpportunities = opportunities;
+  state.redditDiscussionPosts = discussionPosts;
   writeStudioState(state);
 
-  console.log(`[reddit-radar] ${opportunities.length} fırsat kaydedildi.`);
+  console.log(
+    `[reddit-radar] ${opportunities.length} yorum fırsatı + ${discussionPosts.length} hızlı karma tartışma postu kaydedildi.`
+  );
 
   if (opportunities.length > 0) {
     const esc = (s: string) =>
