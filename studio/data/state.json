@@ -1,45 +1,29 @@
-﻿{
-    "lastUpdated":  "2026-12-31T20:37:21.280Z",
-    "pendingVideo":  null,
-    "publishedHistory":  [
-
-                         ],
-    "redditOpportunities":  [
-                                {
-                                    "subreddit":  "MovieSuggestions",
-                                    "title":  "Movies that depict loneliness in a realistic manner.",
-                                    "url":  "https://news.google.com/rss/articles/CBMipwFBVV95cUxQd3l0QnN4cFJNNU5SVXRzYVpXZXJGSWROMzlnX3k1MnN4SDVOZTVZb3dTLTZabVhPMjh4dUpWWlZ4M1M3WTNmeDNBbnh5MDltZjV6M3ZWZndTcVI5dFdiVHZTX3Etam9sQnQ2RXFnRXk0S1YwZGdzRTZORHZCSDQ1ZEo3U2otRGFKT1dwaUdmRHBRUjFNd21xQ1otRmI3dkhsMVNqZ3I0UQ?oc=5",
-                                    "whyRelevantTr":  "YalnÄ±zlÄ±k temalÄ± film Ã¶nerileri arayan bu gÃ¶nderi, derin ve atmosferik film tavsiyelerinde bulunmak iÃ§in harika bir fÄ±rsat.",
-                                    "suggestedReplyEn":  "You should definitely check out \u0027Her\u0027 and \u0027Lost in Translation\u0027 for stunningly realistic takes on isolation in crowded cities. Another incredible option is \u0027First Reformed\u0027, which captures a very quiet, profound kind of personal loneliness. Both handle the emotional weight without feeling overly melodramatic.",
-                                    "suggestedReplyTr":  "KalabalÄ±k ÅŸehirlerdeki izolasyonun Ã§arpÄ±cÄ± derecede gerÃ§ekÃ§i iÅŸleniÅŸi iÃ§in kesinlikle \u0027Her\u0027 ve \u0027Lost in Translation\u0027 filmine gÃ¶z atmalÄ±sÄ±n. Bir diÄŸer inanÄ±lmaz seÃ§enek ise Ã§ok sessiz ve derin bir kiÅŸisel yalnÄ±zlÄ±ÄŸÄ± yansÄ±tan \u0027First Reformed\u0027 olurdu.",
-                                    "id":  "reddit-1798747548711-1",
-                                    "foundAt":  "2026-12-31T20:05:48.711Z"
-                                },
-                                {
-                                    "subreddit":  "MovieSuggestions",
-                                    "title":  "Action movies like Die Hard that involve a â€œnormalâ€ person who becomes an action movie hero?",
-                                    "url":  "https://news.google.com/rss/articles/CBMirgFBVV95cUxNMEFCdy1wOTNzWkFyU3VDMzMwTFp5RHZrRXJPeUNhY2h2UGIwNENqMUt6MExoU2tSQmphV1p2TU9oNzFER1lEdFotZ1NlQURGbUsxSG56dlRZMGFMdjNkLWI1eDFiamtFbUNNVUVBMTR3RzBqVzNXVmVENTdTdHpDYnpESzY1emtMRWQ4ZEVlcURQMjBCRTRVa0c0YS1hSkhaUXdvR0tzTU5ISnd6RGc?oc=5",
-                                    "whyRelevantTr":  "Die Hard tarzÄ± sÄ±radan kahraman temalÄ± aksiyon filmleri arayan kullanÄ±cÄ±ya harika alternatifler sunmak iÃ§in uygun bir gÃ¶nderi.",
-                                    "suggestedReplyEn":  "Check out \u0027Green Room\u0027 for a terrifyingly grounded thriller where ordinary people just try to survive a terrible situation. \u0027Nobody\u0027 starring Bob Odenkirk is also a fantastic choice, featuring a seemingly average suburban dad who is secretly lethal. Both really capture that desperate, underdog survival vibe.",
-                                    "suggestedReplyTr":  "SÄ±radan insanlarÄ±n korkunÃ§ bir durumdan sadece kurtulmaya Ã§alÄ±ÅŸtÄ±ÄŸÄ± inanÄ±lmaz gerÃ§ekÃ§i bir gerilim iÃ§in \u0027Green Room\u0027a gÃ¶z at. Bob Odenkirk\u0027in oynadÄ±ÄŸÄ± \u0027Nobody\u0027 da sÄ±radan gÃ¶rÃ¼nen bir babanÄ±n gizli yeteneklerini ortaya koyduÄŸu harika bir seÃ§enek.",
-                                    "id":  "reddit-1798747548711-2",
-                                    "foundAt":  "2026-12-31T20:05:48.711Z"
-                                },
-                                {
-                                    "subreddit":  "MovieSuggestions",
-                                    "title":  "What movie should I watch on New Year\u0027s Eve?",
-                                    "url":  "https://news.google.com/rss/articles/CBMipAFBVV95cUxQVmNYNmFDMjBSdHoybXZVNG1BRUtxV0dRS3VfM2RlNnBvZkxNUzB6dTN3V1FycnVMYzBLcWVldXNQS2h6bUxXZ0pjSVpNTGFRVTNHWS1lQ29jWkNlbncyR21VQWlhNHgtYjBSWVJFam1aNnJhQUl1aWh0Mms0SFdETVRlOGJrWEoyaEJZWUZEbGdsZWY0azlsaUZlZDh5Z19HZk00RQ?oc=5",
-                                    "whyRelevantTr":  "YÄ±lbaÅŸÄ± gecesi iÃ§in film Ã¶nerisi isteyen bu paylaÅŸÄ±m, sÄ±cak ve eÄŸlenceli film zevklerini paylaÅŸmak iÃ§in birebir.",
-                                    "suggestedReplyEn":  "If you want something cozy and classic, \u0027Knives Out\u0027 is an absolute blast for New Year\u0027s Eve with its brilliant ensemble cast and mystery. For something more nostalgic and heartwarming, \u0027When Harry Met Sally...\u0027 has that iconic New York holiday feeling. Grab some snacks and enjoy the night!",
-                                    "suggestedReplyTr":  "EÄŸer samimi ve klasik bir ÅŸey istiyorsan, yÄ±ldÄ±zlarla dolu kadrosu ve gizemiyle \u0027Knives Out\u0027 yÄ±lbaÅŸÄ± gecesi iÃ§in harika bir eÄŸlencedir. Daha nostaljik ve iÃ§ Ä±sÄ±tan bir ÅŸey iÃ§in ise \u0027When Harry Met Sally...\u0027 o ikonik tatil hissini fazlasÄ±yla verir.",
-                                    "id":  "reddit-1798747548711-3",
-                                    "foundAt":  "2026-12-31T20:05:48.711Z"
-                                }
-                            ],
-    "gmailReplies":  [
-
-                     ],
-    "processedGmailIds":  [
-
-                          ]
+{
+  "lastUpdated": "2026-12-31T21:08:01.892Z",
+  "pendingVideo": {
+    "id": "vid-1798751281891",
+    "createdAt": "2026-12-31T21:08:01.892Z",
+    "featureId": "duo",
+    "featureNameTr": "İki Kişilik Mod",
+    "characters": "Umut & Ceren",
+    "backgroundScene": "bedroom_night",
+    "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
+    "socialCaptionTr": "Cuma akşamı film seçme kavgasına son! Di-Fi İki Kişilik Mod ile saniyeler içinde ortak filmi bulun, yemekleriniz soğumasın.",
+    "hashtags": [
+      "#difi",
+      "#filmönerisi",
+      "#çiftler",
+      "#neizlesek",
+      "#sinema"
+    ],
+    "recommendedScheduleUtc": "2027-01-01T18:00:00.000Z",
+    "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
+    "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
+    "videoUrl": "https://difi-app.github.io/difi-marketing/media/latest-video.mp4?v=1798751281891",
+    "status": "pending_approval"
+  },
+  "publishedHistory": [],
+  "redditOpportunities": [],
+  "gmailReplies": [],
+  "processedGmailIds": []
 }
