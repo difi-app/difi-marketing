@@ -864,11 +864,15 @@
           <div id="pendingVideoContainer"></div>
 
           <div class="panel">
-            <div class="generator-bar">
+            <div class="generator-bar" style="grid-template-columns: 1fr 205px 225px auto;">
               <div>
                 <div class="gen-title">Yeni 9:16 Video Üret</div>
-                <div class="gen-sub">AI Beyin kurallarıyla bulutta yeni bölüm oluşturur ve Telegram'a yollar.</div>
+                <div class="gen-sub">Müzik + SFX + AI Beyin kurallarıyla bulutta yeni bölüm üretir.</div>
               </div>
+              <select id="videoModeSelect" aria-label="Video formatı" onchange="toggleFeatureSelect()">
+                <option value="cartoon">2D Çizgi Diyalog</option>
+                <option value="list">Film Afişli Liste (Kaydettirici)</option>
+              </select>
               <select id="featureSelect" aria-label="Özellik seç">
                 <option value="auto">Otomatik Döngü (Sıradaki)</option>
                 <option value="duo">İki Kişilik Mod (%94 Uyum)</option>
@@ -1001,19 +1005,22 @@
 
           <div class="section-head">
             <div class="filter-pills" id="mailSubTabs" style="margin-bottom:0;">
-              <button class="filter-pill active" onclick="setMailView('replies', this)">Gelen Dönüşler &amp; Reddit Yanıtları (<span id="subCountReplies">0</span>)</button>
-              <button class="filter-pill" onclick="setMailView('outreach', this)">Hazırlanan İş Birliği Taslakları (<span id="subCountOutreach">0</span>)</button>
+              <button class="filter-pill active" onclick="setMailView('replies', this)">Gelen Mail &amp; Reddit (<span id="subCountReplies">0</span>)</button>
+              <button class="filter-pill" onclick="setMailView('comments', this)">Sosyal Yorumlar IG/TT/YT (<span id="subCountComments">0</span>)</button>
+              <button class="filter-pill" onclick="setMailView('outreach', this)">Outreach Taslakları (<span id="subCountOutreach">0</span>)</button>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <a class="btn btn-ghost btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslakları Aç</a>
+              <a class="btn btn-ghost btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslakları</a>
+              <button class="btn btn-ghost btn-sm" onclick="triggerWorkflow('social-comments.yml', {}, this, 'Yorumlar Taranıyor ✓')">Yorumları Tara</button>
               <button class="btn btn-ghost btn-sm" onclick="triggerWorkflow('gmail-watcher.yml', {}, this, 'Kontrol Başlatıldı ✓')">
                 <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                Gelenleri Kontrol Et
+                Mailleri Tara
               </button>
             </div>
           </div>
 
           <div id="gmailContainer"></div>
+          <div id="commentsContainer" style="display:none;"></div>
           <div id="outreachContainer" style="display:none;"></div>
         </section>
 
@@ -1235,9 +1242,31 @@
       }
     }
 
+    function toggleFeatureSelect() {
+      const mode = document.getElementById("videoModeSelect")?.value || "cartoon";
+      const feat = document.getElementById("featureSelect");
+      if (feat) feat.disabled = mode === "list";
+    }
+
     function triggerVideoGeneration(btnEl) {
+      const mode = document.getElementById("videoModeSelect")?.value || "cartoon";
       const feature = document.getElementById("featureSelect").value;
-      triggerWorkflow("daily-video.yml", { feature }, btnEl, "Üretim Başlatıldı ✓ (3-4 dk)");
+      triggerWorkflow("daily-video.yml", { mode, feature }, btnEl, "Üretim Başlatıldı ✓ (3-4 dk)");
+    }
+
+    function sendCommentReply(engagementId, btnEl) {
+      const ta = document.getElementById("comment-reply-" + engagementId);
+      const replyText = ta?.value?.trim() || "";
+      if (!replyText) {
+        toast("Gönderilecek cevap boş olamaz.", true);
+        return;
+      }
+      triggerWorkflow("reply-comment.yml", { engagement_id: engagementId, reply_text: replyText }, btnEl, "Yanıt Gönderiliyor ✓");
+    }
+
+    function copySmartDownloadLink() {
+      const base = window.location.href.split("?")[0].split("#")[0].replace(/\/index\.html$/, "").replace(/\/$/, "");
+      copyText(base + "/go/");
     }
 
     function triggerOutreachDiscovery(btnEl) {
@@ -1345,8 +1374,10 @@
       document.querySelectorAll("#mailSubTabs .filter-pill").forEach(b => b.classList.remove("active"));
       if (btnEl) btnEl.classList.add("active");
       const gEl = document.getElementById("gmailContainer");
+      const cEl = document.getElementById("commentsContainer");
       const oEl = document.getElementById("outreachContainer");
       if (gEl) gEl.style.display = view === "replies" ? "block" : "none";
+      if (cEl) cEl.style.display = view === "comments" ? "block" : "none";
       if (oEl) oEl.style.display = view === "outreach" ? "block" : "none";
     }
 
@@ -1841,8 +1872,9 @@
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span class="status-chip" style="padding:6px 11px; border:1px solid var(--border); border-radius:8px; background:#0D0D10;">
               <span class="dot dot-ok"></span>
-              6 Bulut Robotu Aktif
+              7 Bulut Robotu Aktif
             </span>
+            <button class="btn btn-ghost btn-sm" onclick="copySmartDownloadLink()">Akıllı İndirme Linki (/go)</button>
             <button class="btn btn-gold" onclick="switchTab('video')">Video Stüdyosu</button>
           </div>
         </div>
@@ -1957,6 +1989,10 @@
               <div><div class="bot-name">Mikro DM (500–30K)</div><div class="bot-sched">Sal, Per, Cmt · 11:30 TR</div></div>
               <span class="dot dot-ok"></span>
             </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">Sosyal Yorumlar</div><div class="bot-sched">Her 2 saatte bir (IG/TT/YT)</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
           </div>
         </div>
       `;
@@ -2020,6 +2056,7 @@
       const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
+      const cList = data.socialComments || [];
       const oList = data.outreachDrafts || [];
       const hList = data.publishedHistory || [];
 
@@ -2030,11 +2067,13 @@
 
       // 0. Home Overview
       renderHome(data);
-      document.getElementById("countGmail").textContent = String(gList.length + oList.length);
+      document.getElementById("countGmail").textContent = String(gList.length + cList.length + oList.length);
       document.getElementById("countHistory").textContent = String(hList.length);
       const srEl = document.getElementById("subCountReplies");
+      const scEl = document.getElementById("subCountComments");
       const soEl = document.getElementById("subCountOutreach");
       if (srEl) srEl.textContent = String(gList.length);
+      if (scEl) scEl.textContent = String(cList.length);
       if (soEl) soEl.textContent = String(oList.length);
 
       // 1. Video Workbench
@@ -2149,6 +2188,30 @@
           </article>
         `;
         }).join("");
+
+      // 4a. Social Comments (IG/TT/YT via Buffer)
+      const cEl = document.getElementById("commentsContainer");
+      if (cEl) {
+        cEl.innerHTML = cList.length === 0
+          ? `<div class="empty-state"><h3>Henüz yeni sosyal medya yorumu yok</h3><p>Instagram, TikTok ve YouTube videolarına yorum geldiğinde sistem her 2 saatte bir yakalar ve tek tıkla cevaplaman için buraya getirir.</p></div>`
+          : cList.map(c => `
+            <article class="item-card ${c.status === "replied" ? "is-done" : ""}">
+              <div class="item-top">
+                <span class="tag tag-gold">${escapeHtml(c.service.toUpperCase())}</span>
+                <span class="status-chip"><span class="dot ${c.status === "replied" ? "dot-ok" : "dot-warn"}"></span>${c.status === "replied" ? "Yanıtlandı ✓" : "Yanıt Bekliyor"}</span>
+              </div>
+              <h3 class="item-title">${escapeHtml(c.authorName)} ${c.authorUsername ? `<span style="color:var(--text-tertiary); font-weight:400;">@${escapeHtml(c.authorUsername)}</span>` : ""}</h3>
+              <div class="quote-block">"${escapeHtml(c.text)}"</div>
+              ${c.translationTr ? `<div class="translation-line">${escapeHtml(c.translationTr)}</div>` : ""}
+              <label class="field-label" for="comment-reply-${escapeHtml(c.id)}">Gönderilecek Cevap (Düzenleyebilirsin)</label>
+              <textarea id="comment-reply-${escapeHtml(c.id)}" style="min-height:64px; margin-bottom:10px;">${escapeHtml(c.suggestedReply)}</textarea>
+              <div class="item-actions">
+                <button class="btn btn-primary btn-sm" onclick='sendCommentReply(${JSON.stringify(c.id)}, this)' ${c.status === "replied" ? "disabled" : ""}>${c.status === "replied" ? "Yanıtlandı ✓" : "Cevabı Gönder (Buffer)"}</button>
+                ${c.publicUrl ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(c.publicUrl)}" target="_blank" rel="noopener">Yoruma Git</a>` : ""}
+              </div>
+            </article>
+          `).join("");
+      }
 
       // 4b. Outreach Drafts Log
       const oEl = document.getElementById("outreachContainer");

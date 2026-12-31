@@ -1,0 +1,58 @@
+name: Di-Fi 10 — Sosyal Medya Yorumunu Yanıtla (Buffer)
+
+on:
+  workflow_dispatch:
+    inputs:
+      engagement_id:
+        description: "Buffer Engagement ID"
+        required: true
+      reply_text:
+        description: "Gönderilecek yorum cevabı"
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  send-reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Send Reply via Buffer API
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ENGAGEMENT_ID: ${{ github.event.inputs.engagement_id }}
+          REPLY_TEXT: ${{ github.event.inputs.reply_text }}
+        run: npm run comments:reply
+
+      - name: Commit Updated Comment Status
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json
+          git diff --cached --quiet || git commit -m "chore(comments): sosyal medya yorumu yanıtlandı"
+          git push
+
+  deploy-studio:
+    needs: send-reply
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

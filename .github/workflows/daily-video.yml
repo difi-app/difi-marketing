@@ -6,6 +6,10 @@ on:
     - cron: "0 8 * * *"
   workflow_dispatch:
     inputs:
+      mode:
+        description: "Video Formatı (cartoon | list)"
+        required: false
+        default: "cartoon"
       feature:
         description: "Özellik (auto | duo | finder | roast | pharmacy)"
         required: false
@@ -47,8 +51,11 @@ jobs:
           GEMINI_TTS_VOICE_CHAR1: ${{ vars.GEMINI_TTS_VOICE_CHAR1 || 'Puck' }}
           GEMINI_TTS_VOICE_CHAR2: ${{ vars.GEMINI_TTS_VOICE_CHAR2 || 'Kore' }}
         run: |
+          MODE="${{ github.event.inputs.mode || 'cartoon' }}"
           FEATURE="${{ github.event.inputs.feature || 'auto' }}"
-          if [ "$FEATURE" = "auto" ] || [ -z "$FEATURE" ]; then
+          if [ "$MODE" = "list" ]; then
+            npm run pipeline:list
+          elif [ "$FEATURE" = "auto" ] || [ -z "$FEATURE" ]; then
             npm run pipeline:run -- --mode=cartoon
           else
             npm run pipeline:run -- --mode=cartoon --feature="$FEATURE"

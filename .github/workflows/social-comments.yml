@@ -1,0 +1,57 @@
+name: Di-Fi 09 — Sosyal Medya Yorum Asistanı (IG/TT/YT)
+
+on:
+  schedule:
+    # Her 2 saatte bir yeni yorumları yakalar
+    - cron: "15 */2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  watch-comments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Fetch New Comments & Draft AI Replies
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_TIKTOK_CHANNEL_ID: ${{ secrets.BUFFER_TIKTOK_CHANNEL_ID }}
+          BUFFER_INSTAGRAM_CHANNEL_ID: ${{ secrets.BUFFER_INSTAGRAM_CHANNEL_ID }}
+          BUFFER_YOUTUBE_CHANNEL_ID: ${{ secrets.BUFFER_YOUTUBE_CHANNEL_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
+        run: npm run comments:watch
+
+      - name: Commit Updated Comments
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json
+          git diff --cached --quiet || git commit -m "chore(comments): yeni sosyal medya yorumları güncellendi"
+          git push
+
+  deploy-studio:
+    needs: watch-comments
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

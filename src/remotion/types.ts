@@ -82,6 +82,26 @@ export type DiFiCartoonReelProps = {
   lines: CartoonDialogueLine[];
 };
 
+export type ListReelSlide = {
+  id: string;
+  kind: "hook" | "movie" | "cta";
+  badge?: string;
+  title: string;
+  subtitle?: string;
+  voiceText: string;
+  posterSrc?: string | null;
+  ratingLabel?: string;
+  durationSec: number;
+  audioSrc: string | null;
+};
+
+export type DiFiListReelProps = {
+  topKicker: string;
+  ctaLabel: string;
+  appRecordingSrc: string | null;
+  slides: ListReelSlide[];
+};
+
 export const FPS = 30;
 export const WIDTH = 1080;
 export const HEIGHT = 1920;
@@ -138,6 +158,70 @@ export const defaultDiFiReelProps: DiFiReelProps = {
   ],
   ctaTitle: "Akşamı kurtar, Di-Fi'ı indir",
   ctaSubtitle: "İki Kişilik Mod ile saniyeler içinde ortak film bul",
+};
+
+export const defaultDiFiListReelProps: DiFiListReelProps = {
+  topKicker: "KAYDET · BU AKŞAM LAZIM OLUR",
+  ctaLabel: "DI-FI — APP STORE & GOOGLE PLAY'DE",
+  appRecordingSrc: null,
+  slides: [
+    {
+      id: "slide-01",
+      kind: "hook",
+      badge: "3 FİLM ÖNERİSİ",
+      title: "YEMEK SOĞUMADAN AÇABİLECEĞİN 3 TERS KÖŞE FİLM",
+      subtitle: "Üçüncüsünün finali seni koltuğa kilitleyecek",
+      voiceText: "Yemek soğumadan açabileceğin, finaliyle şok eden üç film — hemen kaydet.",
+      durationSec: 3.4,
+      audioSrc: null,
+    },
+    {
+      id: "slide-02",
+      kind: "movie",
+      badge: "01",
+      title: "Prestij (The Prestige)",
+      subtitle: "2006 · Gizem / Gerilim",
+      ratingLabel: "IMDb 8.5",
+      voiceText: "Bir: Prestij. İki sihirbazın takıntılı savaşı, son sahnede ağzın açık kalacak.",
+      posterSrc: null,
+      durationSec: 4.0,
+      audioSrc: null,
+    },
+    {
+      id: "slide-03",
+      kind: "movie",
+      badge: "02",
+      title: "Zindan Adası (Shutter Island)",
+      subtitle: "2010 · Psikolojik Gerilim",
+      ratingLabel: "IMDb 8.2",
+      voiceText: "İki: Zindan Adası. Her ipucu seni başka bir yere götürüyor, ikinci kez izleyesin geliyor.",
+      posterSrc: null,
+      durationSec: 4.0,
+      audioSrc: null,
+    },
+    {
+      id: "slide-04",
+      kind: "movie",
+      badge: "03",
+      title: "Görünmeyen Misafir (Contratiempo)",
+      subtitle: "2016 · Suç / Gizem",
+      ratingLabel: "IMDb 8.0",
+      voiceText: "Üç: Görünmeyen Misafir. İspanyol geriliminin zirvesi, tek saniye bile sıkmıyor.",
+      posterSrc: null,
+      durationSec: 4.0,
+      audioSrc: null,
+    },
+    {
+      id: "slide-05",
+      kind: "cta",
+      badge: "DI-FI",
+      title: "ZEVKİNE GÖRE DEVAMI DI-FI'DA",
+      subtitle: "İki Kişilik Mod & Sinema Eczanesi — Ücretsiz İndir",
+      voiceText: "Zevkine göre böyle nokta atışı öneriler için Di-Fi'yı profilden ücretsiz indir.",
+      durationSec: 3.8,
+      audioSrc: null,
+    },
+  ],
 };
 
 export const defaultDiFiCartoonReelProps: DiFiCartoonReelProps = {

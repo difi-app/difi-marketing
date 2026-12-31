@@ -2,8 +2,10 @@ import React from "react";
 import { Composition } from "remotion";
 import { DiFiVerticalReel } from "./DiFiVerticalReel";
 import { DiFiCartoonReel } from "./DiFiCartoonReel";
+import { DiFiListReel } from "./DiFiListReel";
 import {
   defaultDiFiCartoonReelProps,
+  defaultDiFiListReelProps,
   defaultDiFiReelProps,
   FPS,
   HEIGHT,
@@ -23,6 +25,24 @@ export const RemotionRoot: React.FC = () => {
         calculateMetadata={({ props }) => {
           const totalSec = (props.lines ?? []).reduce(
             (sum, line) => sum + (line.durationSec || 3.5),
+            0
+          );
+          return {
+            durationInFrames: Math.max(30, Math.round(totalSec * FPS)),
+          };
+        }}
+      />
+
+      <Composition
+        id="DiFiListReel"
+        component={DiFiListReel}
+        fps={FPS}
+        width={WIDTH}
+        height={HEIGHT}
+        defaultProps={defaultDiFiListReelProps}
+        calculateMetadata={({ props }) => {
+          const totalSec = (props.slides ?? []).reduce(
+            (sum, slide) => sum + (slide.durationSec || 3.5),
             0
           );
           return {

@@ -147,6 +147,19 @@ export interface RedditDiscussionPost {
   foundAt: string;
 }
 
+export interface SocialCommentItem {
+  id: string;
+  service: string;
+  authorName: string;
+  authorUsername: string;
+  text: string;
+  publishedAt: string;
+  publicUrl: string;
+  translationTr?: string;
+  suggestedReply: string;
+  status: "pending" | "replied";
+}
+
 export interface StudioState {
   lastUpdated: string;
   pendingVideo: PendingVideoState | null;
@@ -160,6 +173,8 @@ export interface StudioState {
   outreachEmailHashes: string[];
   microDmLeads: MicroDmLead[];
   seenMicroHandles: string[];
+  socialComments: SocialCommentItem[];
+  processedCommentIds: string[];
 }
 
 export const STUDIO_DATA_DIR = path.join(ROOT_DIR, "studio", "data");
@@ -182,6 +197,8 @@ export function readStudioState(): StudioState {
       outreachEmailHashes: [],
       microDmLeads: [],
       seenMicroHandles: [],
+      socialComments: [],
+      processedCommentIds: [],
     };
   }
   try {
@@ -200,6 +217,8 @@ export function readStudioState(): StudioState {
       outreachEmailHashes: parsed.outreachEmailHashes ?? [],
       microDmLeads: parsed.microDmLeads ?? [],
       seenMicroHandles: parsed.seenMicroHandles ?? [],
+      socialComments: parsed.socialComments ?? [],
+      processedCommentIds: parsed.processedCommentIds ?? [],
     };
   } catch {
     return {
@@ -215,6 +234,8 @@ export function readStudioState(): StudioState {
       outreachEmailHashes: [],
       microDmLeads: [],
       seenMicroHandles: [],
+      socialComments: [],
+      processedCommentIds: [],
     };
   }
 }

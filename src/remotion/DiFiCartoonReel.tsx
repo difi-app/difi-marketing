@@ -91,6 +91,14 @@ export const DiFiCartoonReel: React.FC<DiFiCartoonReelProps> = ({
     Math.max(0, (frame / Math.max(1, durationInFrames - 1)) * 100)
   );
 
+  // Active word highlight index inside current spoken dialogue (zero layout shift)
+  const words = activeLine.text.trim().split(/\s+/).filter(Boolean);
+  const speakRatio = Math.min(
+    0.999,
+    Math.max(0, localFrame / Math.max(1, activeLine.durationFrames - Math.round(fps * 0.25)))
+  );
+  const activeWordIdx = Math.floor(speakRatio * words.length);
+
   return (
     <AbsoluteFill
       style={{
@@ -101,18 +109,37 @@ export const DiFiCartoonReel: React.FC<DiFiCartoonReelProps> = ({
       {/* Dynamic Environment Background */}
       <SceneBackground scene={backgroundScene} />
 
-      {/* Synced Audio Tracks */}
-      {timeline.map((item) =>
-        item.audioSrc ? (
-          <Sequence
-            key={item.id}
-            from={item.startFrame}
-            durationInFrames={item.durationFrames}
-          >
-            <Audio src={staticFile(item.audioSrc)} />
-          </Sequence>
-        ) : null
-      )}
+      {/* Subtle Royalty-Free Background Bed (ducked low beneath dialogue) */}
+      <Audio src={staticFile("sfx/bg-lofi-groove.mp3")} volume={0.14} loop />
+
+      {/* Synced Dialogue Audio + Scene Transition SFX */}
+      {timeline.map((item, idx) => {
+        const sfxFile =
+          item.sceneType === "split"
+            ? "sfx/sfx-whoosh.mp3"
+            : item.sceneType === "fullscreen" || item.sceneType === "outro"
+            ? "sfx/sfx-ding.mp3"
+            : idx > 0
+            ? "sfx/sfx-pop.mp3"
+            : null;
+        const sfxVol =
+          item.sceneType === "split" ? 0.3 : item.sceneType === "fullscreen" ? 0.26 : 0.2;
+
+        return (
+          <React.Fragment key={item.id}>
+            {item.audioSrc ? (
+              <Sequence from={item.startFrame} durationInFrames={item.durationFrames}>
+                <Audio src={staticFile(item.audioSrc)} volume={1} />
+              </Sequence>
+            ) : null}
+            {sfxFile ? (
+              <Sequence from={item.startFrame} durationInFrames={Math.min(20, item.durationFrames)}>
+                <Audio src={staticFile(sfxFile)} volume={sfxVol} />
+              </Sequence>
+            ) : null}
+          </React.Fragment>
+        );
+      })}
 
       {/* TOP SAFE-AREA HEADER */}
       <div
@@ -297,7 +324,17 @@ export const DiFiCartoonReel: React.FC<DiFiCartoonReelProps> = ({
               letterSpacing: -0.2,
             }}
           >
-            {activeLine.text}
+            {words.map((word, idx) => (
+              <span
+                key={idx}
+                style={{
+                  color: idx === activeWordIdx ? speakerAccent : idx < activeWordIdx ? "#FFFFFF" : "#CBD5E1",
+                }}
+              >
+                {word}
+                {idx < words.length - 1 ? " " : ""}
+              </span>
+            ))}
           </p>
         </div>
       </div>
