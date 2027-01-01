@@ -266,45 +266,53 @@ async function fetchTrackViaSerper(
   track: "app_community" | "film_karma",
   serperKey: string
 ): Promise<RawRedditPost[]> {
-  try {
-    const subQuery = subs.slice(0, 6).map((s) => `site:reddit.com/r/${s}/comments`).join(" OR ");
-    const res = await fetch("https://google.serper.dev/search", {
-      method: "POST",
-      signal: AbortSignal.timeout(10000),
-      headers: { "X-API-KEY": serperKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ q: subQuery, num: 20, tbs: "qdr:w" }),
-    });
-    if (!res.ok) return [];
-    const data = (await res.json()) as {
-      organic?: Array<{ title?: string; link?: string; snippet?: string }>;
-    };
-    const items: RawRedditPost[] = [];
-    for (const r of data.organic ?? []) {
-      const url = String(r.link || "").trim();
-      if (!isDirectRedditCommentUrl(url)) continue;
-      const subMatch = url.match(/reddit\.com\/r\/([^/]+)\/comments\//i);
-      const sub = subMatch?.[1] || subs[0];
-      const title = String(r.title || "")
-        .replace(/\s*:\s*r\/[a-z0-9_]+$/i, "")
-        .replace(/\s*-\s*Reddit$/i, "")
-        .trim();
-      if (isLowValueTitle(title, sub)) continue;
-      items.push({
-        subreddit: sub,
-        track,
-        title,
-        url,
-        snippet: String(r.snippet || "").replace(/\s+/g, " ").trim().slice(0, 320),
-        source: "tavily",
+  const items: RawRedditPost[] = [];
+  // Split into clean 4-subreddit groups so Google query stays short and returns max live /comments/ hits
+  for (let i = 0; i < subs.length; i += 4) {
+    const group = subs.slice(i, i + 4);
+    const subQuery = group.map((s) => `site:reddit.com/r/${s}/comments`).join(" OR ");
+    try {
+      const res = await fetch("https://google.serper.dev/search", {
+        method: "POST",
+        signal: AbortSignal.timeout(10000),
+        headers: { "X-API-KEY": serperKey, "Content-Type": "application/json" },
+        body: JSON.stringify({ q: subQuery, num: 20, tbs: "qdr:w" }),
       });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        console.warn(`[reddit-radar] Serper HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
+        continue;
+      }
+      const data = (await res.json()) as {
+        organic?: Array<{ title?: string; link?: string; snippet?: string }>;
+      };
+      for (const r of data.organic ?? []) {
+        const url = String(r.link || "").trim();
+        if (!isDirectRedditCommentUrl(url)) continue;
+        const subMatch = url.match(/reddit\.com\/r\/([^/]+)\/comments\//i);
+        const sub = subMatch?.[1] || group[0];
+        const title = String(r.title || "")
+          .replace(/\s*:\s*r\/[a-z0-9_]+$/i, "")
+          .replace(/\s*-\s*Reddit$/i, "")
+          .trim();
+        if (isLowValueTitle(title, sub)) continue;
+        items.push({
+          subreddit: sub,
+          track,
+          title,
+          url,
+          snippet: String(r.snippet || "").replace(/\s+/g, " ").trim().slice(0, 320),
+          source: "tavily",
+        });
+      }
+    } catch (err) {
+      console.warn(`[reddit-radar] Serper ağ hatası: ${String(err).slice(0, 100)}`);
     }
-    if (items.length > 0) {
-      console.log(`[reddit-radar] Serper Google (${track}): ${items.length} direkt canlı gönderi`);
-    }
-    return items;
-  } catch {
-    return [];
   }
+  if (items.length > 0) {
+    console.log(`[reddit-radar] Serper Google (${track}): ${items.length} direkt canlı gönderi`);
+  }
+  return items;
 }
 
 async function fetchSubredditPosts(
@@ -468,11 +476,12 @@ async function main() {
   }
 
   if (appPosts.length === 0 && filmPosts.length === 0) {
-    console.warn("[reddit-radar] Hiç direkt gönderi alınamadı (Pullpush/Arctic Shift geçici yoğun).");
+    console.warn("[reddit-radar] Hiç direkt gönderi alınamadı (Pullpush/Arctic Shift yanıt vermedi).");
     if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
       await sendTelegramMessage(
-        `⚠️ <b>Reddit Arşiv Sunucuları Geçici Olarak Yoğun</b>\n` +
-          `Pullpush ve Arctic Shift şu an yanıt vermediği için mevcut temiz fırsatların korundu. Bir sonraki 2 saatlik taramada otomatik tekrar denenecek.`,
+        `⚠️ <b>Reddit Arşiv Sunucuları Şu An Kapalı/Yoğun</b>\n` +
+          `Pullpush ve Arctic Shift yanıt vermediği için yeni gönderi çekilemedi.\n` +
+          `<i>Kalıcı %100 kesin çözüm: serper.dev (2.500 ücretsiz Google araması, kartsız) anahtarını GitHub Secrets'a <code>SERPER_API_KEY</code> olarak ekle.</i>`,
         { parseMode: "HTML", topic: "reddit" }
       );
     }

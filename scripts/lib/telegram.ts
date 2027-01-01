@@ -1,6 +1,14 @@
+import dns from "node:dns";
 import fs from "node:fs";
 import path from "node:path";
 import { getOptionalEnv, ROOT_DIR, warnOptionalSkipped } from "./env.js";
+
+// Prevent Node.js 22 undici IPv6 stall/ConnectTimeoutError on api.telegram.org
+try {
+  dns.setDefaultResultOrder("ipv4first");
+} catch {
+  // ignore
+}
 
 export type TelegramTopicKey =
   | "video"
