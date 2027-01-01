@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-01T06:48:03.280Z",
+  "lastUpdated": "2027-01-01T08:24:49.543Z",
   "pendingVideo": {
     "id": "vid-1798762639899",
     "createdAt": "2027-01-01T00:17:19.908Z",
@@ -374,6 +374,71 @@
   },
   "outreachDrafts": [
     {
+      "id": "outreach-1798791883403-1",
+      "createdAt": "2027-01-01T08:24:43.403Z",
+      "creatorName": "Ariel",
+      "channelTitle": "Uykumu Kaçıran Filmler",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "tr",
+      "maskedEmail": "hi***@gmail.com",
+      "latestTopic": "Noel'e Özel Korku Önerilerim: Dikkat, Yüksek Zevk(sizlik) İçerir!",
+      "subject": "Sinema tutkunları için reklamsız bir keşif alanı: Di-Fi",
+      "previewTr": "Ariel'in sinema kanalına özel olarak hazırlanan, reklamsız film keşif uygulaması Di-Fi iş birliği ve hediye teklifi.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798791885152-2",
+      "createdAt": "2027-01-01T08:24:45.152Z",
+      "creatorName": "Kevin McCarthy",
+      "channelTitle": "On Film…With Kevin McCarthy",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "tr",
+      "maskedEmail": "ke***@gmail.com",
+      "latestTopic": "Producer Kevin Walsh talks Being Heumann, Steven Spielberg, Ridley Scott, Scott Rudin, Peter Jackson, War of the Worlds,",
+      "subject": "Kevin Walsh ve sinema üzerine enfes sohbetiniz için",
+      "previewTr": "Kevin McCarthy için hazırlanan sıcak, reklamsız sinema uygulaması Di-Fi iş birliği teklifi.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798791886854-3",
+      "createdAt": "2027-01-01T08:24:46.854Z",
+      "creatorName": "No Film School",
+      "channelTitle": "The No Film School Podcast",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "tr",
+      "maskedEmail": "po***@nofilmschool.com",
+      "latestTopic": "Kofi Yeboah on Shooting Vertiscope, the Lumix SHX1, and Making Your Own Opportunities",
+      "subject": "Bağımsız sinemacılar için reklamsız keşif uygulaması",
+      "previewTr": "Bağımsız film ve dizi keşif uygulaması Di-Fi için No Film School ekibine gönderilen iş birliği ve hediye üyelik e-postası.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798791888150-4",
+      "createdAt": "2027-01-01T08:24:48.150Z",
+      "creatorName": "The Night Before Couple",
+      "channelTitle": "The Night Before Movie Podcast",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "en",
+      "maskedEmail": "gr***@gmail.com",
+      "latestTopic": "Twisters (2024) + Alien Romulus (2024), Lisa Frankenstein (2024), Monolith (2022), and Sasquatch Sunset (2024)",
+      "subject": "Di-Fi for The Night Before Couple",
+      "previewTr": "Di-Fi uygulamasını denemeniz için ömür boyu ücretsiz Pro erişimi hediye etmek istiyorum.",
+      "draftCreated": true
+    },
+    {
+      "id": "outreach-1798791889543-5",
+      "createdAt": "2027-01-01T08:24:49.543Z",
+      "creatorName": "Akshay Rajgor",
+      "channelTitle": "Movie Funnel - Movie Recommendation",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "en",
+      "maskedEmail": "ak***@gmail.com",
+      "latestTopic": "Episode One",
+      "subject": "Quick note from the solo creator of Di-Fi",
+      "previewTr": "Di-Fi, reklamsız film ve dizi keşif uygulaması hakkında bağımsız geliştiriciden samimi bir mesaj.",
+      "draftCreated": true
+    },
+    {
       "id": "outreach-1798755659757-1",
       "createdAt": "2026-12-31T22:20:59.757Z",
       "creatorName": "Burak Tarık",
@@ -444,7 +509,12 @@
     "10a952f778f93c3d1883",
     "1e0073b7023c5041608f",
     "ddb4e52f44f12b2cd981",
-    "dc7def92b6b4cb209818"
+    "dc7def92b6b4cb209818",
+    "6af152a0d0123f1b6b02",
+    "ffbcbde718371f9f3415",
+    "e6c04f5d4be3c2a68dc9",
+    "919c51f9ec0eedd70b71",
+    "853fdb033684d78e4c96"
   ],
   "microDmLeads": [
     {
