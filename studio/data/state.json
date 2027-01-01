@@ -1,29 +1,53 @@
 {
-  "lastUpdated": "2027-01-01T15:38:01.122Z",
+  "lastUpdated": "2027-01-01T17:42:52.219Z",
   "pendingVideo": {
-    "id": "vid-1798793411218",
-    "createdAt": "2027-01-01T08:50:11.224Z",
-    "featureId": "duo",
-    "featureNameTr": "İki Kişilik Mod",
-    "characters": "Ege & Yasemin",
-    "backgroundScene": "balcony_evening",
-    "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
-    "socialCaptionTr": "Cuma akşamı yemek soğurken film seçme krizine son! Di-Fi İki Kişilik Mod ile saniyeler içinde zevkinize en uygun filmi bulun.",
+    "id": "vid-1798825371789",
+    "createdAt": "2027-01-01T17:42:52.219Z",
+    "featureId": "roast",
+    "featureNameTr": "İzleme Kimliğim & Beni Yargıla",
+    "characters": "Arda & İrem",
+    "backgroundScene": "cinema_lobby",
+    "hookTitle": "FİLM ZEVKİNİ Dİ-Fİ'A YARGILATTIK",
+    "socialCaptionTr": "Arkadaşınızın film zevki artık canınızı mı sıkıyor? 🙄 Di-Fi 'Beni Yargıla' özelliğiyle ona acı gerçekleri söylemenin tam vakti! Sinema kimliğini keşfet, zevkini yargılat. 🎬✨",
     "hashtags": [
-      "#DiFi",
-      "#FilmÖnerisi",
-      "#ÇiftKrizi",
-      "#İkiKişilikMod",
-      "#SinemaGecesi"
+      "#difi",
+      "#filmönerisi",
+      "#beniyargıla",
+      "#sinemakimliği",
+      "#neizlesem",
+      "#arkadaşroast"
     ],
-    "recommendedReasonTr": "Pazar akşamı izleme karar saati (TR · çakışmasız boş slot)",
-    "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798793411218.mp4",
-    "mediaRelPath": "./media/vid-1798793411218.mp4",
-    "status": "pending_approval",
     "recommendedScheduleUtc": "2027-01-03T16:30:00.000Z",
-    "recommendedScheduleTr": "03.01.2027 19:30 (TR)"
+    "recommendedScheduleTr": "03.01.2027 19:30 (TR)",
+    "recommendedReasonTr": "Pazar akşamı izleme karar saati (TR · çakışmasız boş slot)",
+    "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798825371789.mp4",
+    "mediaRelPath": "./media/vid-1798825371789.mp4",
+    "status": "pending_approval"
   },
   "videoArchive": [
+    {
+      "id": "vid-1798793411218",
+      "createdAt": "2027-01-01T08:50:11.224Z",
+      "featureId": "duo",
+      "featureNameTr": "İki Kişilik Mod",
+      "characters": "Ege & Yasemin",
+      "backgroundScene": "balcony_evening",
+      "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
+      "socialCaptionTr": "Cuma akşamı yemek soğurken film seçme krizine son! Di-Fi İki Kişilik Mod ile saniyeler içinde zevkinize en uygun filmi bulun.",
+      "hashtags": [
+        "#DiFi",
+        "#FilmÖnerisi",
+        "#ÇiftKrizi",
+        "#İkiKişilikMod",
+        "#SinemaGecesi"
+      ],
+      "recommendedReasonTr": "Pazar akşamı izleme karar saati (TR · çakışmasız boş slot)",
+      "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798793411218.mp4",
+      "mediaRelPath": "./media/vid-1798793411218.mp4",
+      "status": "pending_approval",
+      "recommendedScheduleUtc": "2027-01-03T16:30:00.000Z",
+      "recommendedScheduleTr": "03.01.2027 19:30 (TR)"
+    },
     {
       "id": "vid-1798762639899",
       "createdAt": "2027-01-01T00:17:19.908Z",
