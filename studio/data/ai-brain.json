@@ -1,5 +1,5 @@
 {
-  "analyzedAt": "2026-12-31T21:49:28.050Z",
+  "analyzedAt": "2027-01-01T00:04:24.226Z",
   "postsAnalyzedCount": 15,
   "platformStats": [
     {
@@ -33,29 +33,29 @@
       "totalSaves": 0
     }
   ],
-  "headlineInsightTr": "Veriler, ilişki kavgaları ve film arama krizine odaklanan içeriklerin en yüksek izlenmeyi aldığını, ancak TikTok'ta ilk 2 saniyede ciddi bir drop-off yaşandığını net bir şekilde gösteriyor.",
-  "retentionDiagnosisTr": "TikTok ortalama izleme sürelerinin 2.64 saniye olması, açılış cümlelerinin çok uzun tutulduğunu ve izleyicinin ilk 3 saniyede aradığı 'hızlı tatmini' bulamayıp kaydırdığını kanıtlıyor.",
+  "headlineInsightTr": "Veriler, çiftlerin film seçme kavgası ve ekran görüntüsünden film bulma krizlerinin en yüksek etkileşimi (YouTube'da 984 izlenme) getirdiğini, TikTok'ta ise ortalama izleme süresinin 2.64 saniyede kalarak ilk saniyelerde yüksek kaydırma (drop-off) yaşandığını açıkça göstermektedir.",
+  "retentionDiagnosisTr": "TikTok ve Instagram Reels verilerinde ortalama izleme sürelerinin 1.33 ile 5.79 saniye arasında değişmesi, izleyicinin ilk 3 saniye içinde açılış cümlesindeki yavaş girişler veya zayıf kancalar yüzünden videoyu terk ettiğini (swiped away) kanıtlamaktadır. İstisna olarak 40 saniyelik uzun izleme süresi veren 'Beni Yargıla' içeriği, kişiselleştirilmiş ve merak uyandıran mizahi krizlerin izleyiciyi ekran başında tutabildiğini göstermiştir.",
   "winningPatternsTr": [
-    "Çiftlerin film seçme kavgaları ve yemek/mısırın soğuması gibi günlük acı noktalarına parmak basmak",
-    "Ekran görüntüsünden veya tek kareden film bulma vaadiyle net bir pratik fayda sunmak",
-    "YouTube Shorts üzerinde 900+ izlenme alan zıt zevkleri birleştirme temalı ortak film seçme kancaları"
+    "Çiftlerin film seçerken yemeklerinin soğuması veya kavga etmesi gibi günlük ve acı veren somut problemler.",
+    "TikTok ve YouTube Shorts'ta 'Film Seçememe Kavgasına Son' başlığı gibi doğrudan çatışma odaklı kancalar.",
+    "Ekran görüntüsünden veya tek kareden 3 saniyede film bulma vaadi."
   ],
   "dropOffMistakesTr": [
-    "Açılışta 'Bu akşam ne izlesem krizini bitirmek için...' gibi uzun ve klasik girişler yapmak",
-    "Uygulamanın genel tanıtımına girip somut bir krizi (kavga, zaman kaybı) ilk saniyede patlatmamak",
-    "TikTok kullanıcılarının sabırsız yapısına uygun olmayan yavaş tempolu diyalog geçişleri"
+    "Açılış cümlelerinde uygulamanın genel tanıtımına (örn. 'kişisel sinema rehberi Di-Fi 2.0 artık yayında') yer vererek zaman kaybetmek.",
+    "İlk 3 saniyede izleyiciyi doğrudan bir krizle veya soruyla yakalayamayan uzun ve düz anlatımlar.",
+    "Görsel veya diyaloglarda aksiyonun geç başlaması nedeniyle ilk 2-3 saniyede kullanıcıların kaydırması."
   ],
   "nextVideoDirectives": {
     "openingMaxWords": 8,
-    "hookFormulaTr": "Film seçerken yine kavga mı ettiniz? 10 saniyede bitirin.",
-    "pacingRuleTr": "Diyaloglar arasında 0.5 saniyeden fazla boşluk bırakma, split ekran kaydına 3. saniyede mutlaka geç.",
+    "hookFormulaTr": "Yemek soğurken sevgilinle hala film seçemiyorsan, bu video seni kurtaracak.",
+    "pacingRuleTr": "İlk 3 saniyede split ekran kaydına geçilmeli, diyaloglar hızlı ve tempolu ilerlemeli, 5. saniyeden sonra asla durgun plana izin verilmemelidir.",
     "recommendedFeatureId": "duo",
     "avoidListTr": [
-      "Uygulamanın adını ve genel vizyonunu ilk 5 saniyede söylemek",
-      "Sağa sola kaydırma gibi gerçeği yansıtmayan Tinder benzeri mekaniklerden bahsetmek",
-      "10 kelimeden uzun karmaşık açılış cümleleri kurmak"
+      "Uygulamayı genel hatlarıyla tanıtan uzun giriş cümleleri kurmak",
+      "Asla uygulamada olmayan sağa veya sola kaydırma mekaniklerinden bahsetmek",
+      "İlk 3 saniyede somut bir problem veya kriz göstermeden zamana yaymak"
     ],
-    "ctaRuleTr": "Profilden Di-Fi İki Kişilik Mod'u indir, mısırın soğumasın."
+    "ctaRuleTr": "Bio'daki linkten Di-Fi'yi indir, İki Kişilik Mod ile ortak filmi 10 saniyede bul."
   },
   "topPosts": [
     {
