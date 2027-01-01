@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-01T09:39:48.285Z",
+  "lastUpdated": "2027-01-01T10:38:41.428Z",
   "pendingVideo": {
     "id": "vid-1798793411218",
     "createdAt": "2027-01-01T08:50:11.224Z",
@@ -146,85 +146,85 @@
       "ruleTipTr": "Bu yorumda kesinlikle link veya uygulama adı verme; saf destek yorumu r/iosapps 9:1 kuralını doldurur.",
       "title": "iOS Apps",
       "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA3LVRoaDBKbzFOZXBkNHpSOGhwUjluUzVrWFhqUkh0QmpSOEo1NGtYTjJWU1JMTGFvay1ZNlZsVDM1eXZRcENqcDZteTJHUQ?oc=5",
-      "whyRelevantTr": "İndie geliştirici profilini güçlendirmek ve r/iosapps topluluğuna değer katmak için harika bir genel iOS tartışması fırsatı.",
-      "suggestedReplyEn": "honestly just glad to see more indie devs building useful utilities lately. the app store needs less subscription clutter and more focused tools.",
-      "suggestedReplyTr": "açıkçası son zamanlarda faydalı araçlar geliştiren daha fazla indie geliştirici görmek beni mutlu ediyor. app store'un daha az abonelik karmaşasına ve daha odaklı araçlara ihtiyacı var.",
-      "id": "reddit-1798756699909-1",
-      "foundAt": "2026-12-31T22:38:19.909Z"
+      "whyRelevantTr": "Hedef subredditlerden birinde temiz ve saf bir indie geliştirici desteği göstererek topluluk geçmişi oluşturur.",
+      "suggestedReplyEn": "been following this sub for a while and honestly the tool recommendations here have saved me so much time. keep building cool stuff!",
+      "suggestedReplyTr": "bir süredir bu sub'ı takip ediyorum ve buradaki araç önerileri gerçekten çok zaman kazandırdı. harika şeyler üretmeye devam et!",
+      "id": "reddit-1798799921427-1",
+      "foundAt": "2027-01-01T10:38:41.427Z"
     },
     {
       "subreddit": "androidapps",
       "category": "app_community",
-      "goalLabelTr": "r/androidapps Topluluk Katkısı",
-      "ruleTipTr": "Saf kullanıcı deneyimi paylaşımı yap, asla kendi ürününden bahsetme.",
-      "title": "Best truecaller app alternative",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxPbGE2ZUI4TWVfQ1JyMXJyNGx2ajNUWF9jQk80WDFmUTBoOWxUWm05QTJGYUoyc1V3Zmpnd2hJNVNESlRaLVJiZkJKTS1YMVV1c2hXY0J1VnJ1N2E1bFBOOV9CaUR3bXBiaE9ZaTRseHAwUXRiM1ZPWWE4NDk5Rm9kUTVyd0VhZWRIZnFGZUJlRQ?oc=5",
-      "whyRelevantTr": "Android tarafında sıkça aranan gizlilik odaklı alternatifler hakkında samimi bir deneyim paylaşımı sağlar.",
-      "suggestedReplyEn": "it's honestly tough finding a reliable alternative that doesn't hoard your contacts. most open source dialer options are pretty solid if you just want basic protection.",
-      "suggestedReplyTr": "kişilerinizi sömürmeyen güvenilir bir alternatif bulmak gerçekten zor. sadece temel koruma istiyorsanız açık kaynaklı arama seçenekleri oldukça sağlam.",
-      "id": "reddit-1798756699909-2",
-      "foundAt": "2026-12-31T22:38:19.909Z"
+      "goalLabelTr": "r/androidapps Topluluk Bağlantısı",
+      "ruleTipTr": "Uygulama adı veya tanıtım yapmadan tamamen dostane bir geliştirici perspektifi paylaş.",
+      "title": "Media Info gallery/file manager like app",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPQlR2M05LLXBtUWxReHUzUkZiMUxwdEFraFRhSTV0eXdVeU04U0lUVGlidXFqVElKRlVhcWhTMHJjWWVGbVpDZjJDY2V3TFBtSmJaUGNZMzdIb3lDVzFDVk9JaXhuQy1tUGpkb3lkR1JuWXpTVzBISmlxd0RyTDJCTFoxTzhFUTJVVzE1NHh1b2pyMGctaVlwem1B?oc=5",
+      "whyRelevantTr": "Android tarafında samimi bir yorum yaparak modların gözünde güvenilir bir hesap profili yaratır.",
+      "suggestedReplyEn": "file management on mobile can be such a pain sometimes. hope you find a clean alternative that does exactly what you need without bloating your phone.",
+      "suggestedReplyTr": "mobilde dosya yönetimi bazen gerçekten baş belası olabiliyor. telefonunu şişirmeden tam olarak ihtiyacını karşılayan temiz bir alternatif bulursun umarım.",
+      "id": "reddit-1798799921427-2",
+      "foundAt": "2027-01-01T10:38:41.427Z"
     },
     {
       "subreddit": "MovieSuggestions",
       "category": "karma_boost",
-      "goalLabelTr": "Hızlı Comment Karma",
-      "ruleTipTr": "Film önerisi soranlara direkt ve samimi tavsiyeler ver, asla uygulama reklamı yapma.",
+      "goalLabelTr": "Hızlı Film Önerisi Karması",
+      "ruleTipTr": "Film önerisi sorusuna direkt, net ve samimi bir film adı ver; asla reklam yapma.",
+      "title": "Feel good movies to begin the new year with?",
+      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOM201aUk1NmVQa2lVU0hIRms3QnVFUlRydlBVNEpLYTFFb2pzVVlGSkRGUFVEQXJuYldCN0xndTJKYmp2MDNpRzZJMFM4MkFtYUJFTnAzUlRYNWQ4SmJEV05zYlVMQ3h6ZlVTOU9EcWI0cnAyTkFhYzRrRC1hSkpOcm54cGJxOWJ6dldCR2cyYzYzZ1ZtQ3VKX09OZU9XN0dqbTd5M1d3?oc=5",
+      "whyRelevantTr": "Popüler bir film önerisi başlığında yüksek upvote potansiyeli olan hızlı bir etkileşim sağlar.",
+      "suggestedReplyEn": "definitely check out the secret life of walter mitty. it has such an uplifting soundtrack and gorgeous scenery that just puts you in the best mood.",
+      "suggestedReplyTr": "kesinlikle 'the secret life of walter mitty' filmine göz at. i̇nsana kendini çok iyi hissettiren müzikleri ve muhteşem manzaraları var.",
+      "id": "reddit-1798799921427-3",
+      "foundAt": "2027-01-01T10:38:41.427Z"
+    },
+    {
+      "subreddit": "MovieSuggestions",
+      "category": "karma_boost",
+      "goalLabelTr": "Film Öneri Karma Artışı",
+      "ruleTipTr": "Yalnızlık temalı film isteğine nokta atışı bir öneriyle karşılık ver.",
       "title": "Movies that depict loneliness in a realistic manner.",
       "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQd3l0QnN4cFJNNU5SVXRzYVpXZXJGSWROMzlnX3k1MnN4SDVOZTVZb3dTLTZabVhPMjh4dUpWWlZ4M1M3WTNmeDNBbnh5MDltZjV6M3ZWZndTcVI5dFdiVHZTX3Etam9sQnQ2RXFnRXk0S1YwZGdzRTZORHZCSDQ1ZEo3U2otRGFKT1dwaUdmRHBRUjFNd21xQ1otRmI3dkhsMVNqZ3I0UQ?oc=5",
-      "whyRelevantTr": "Yalnızlık temalı derin filmler üzerine konuşarak sinema altredditlerinde kaliteli karma kasma fırsatı sunar.",
-      "suggestedReplyEn": "check out 'her' or 'lost in translation' if you haven't yet. they capture that specific kind of crowded urban isolation better than almost anything else.",
-      "suggestedReplyTr": "henüz izlemediyseniz 'her' veya 'lost in translation' göz atın. o kalabalık şehir içindeki yalnızlık hissini neredeyse her şeyden daha iyi yansıtıyorlar.",
-      "id": "reddit-1798756699909-3",
-      "foundAt": "2026-12-31T22:38:19.909Z"
+      "whyRelevantTr": "Derin ve niş bir sinema başlığında kaliteli içerik sunarak topluluktan hızlıca upvote toplar.",
+      "suggestedReplyEn": "lost in translation captures that specific feeling of being completely surrounded by people yet totally isolated so well.",
+      "suggestedReplyTr": "'lost in translation', etrafının tamamen insanlarla sarılı olup yine de tamamen izole ol hissedildiği o spesifik duyguyu çok iyi yansıtıyor.",
+      "id": "reddit-1798799921427-4",
+      "foundAt": "2027-01-01T10:38:41.427Z"
     },
     {
       "subreddit": "ifyoulikeblank",
-      "category": "karma_boost",
-      "goalLabelTr": "Film Zevki Eşleşmesi",
-      "ruleTipTr": "Benzer yapımlar hakkında bilgilendirici ve kısa bir yorum bırak.",
-      "title": "[IIL] The Menu (2022)",
-      "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNbmRJbGZGY0lRaFEyVFgwdUNtRWR5dG9XdHlvb19wOVR1LUd4ZDlTVDVSb2Q1a2NJS2djTVFXZ19GR2xrYkNDa3RTeTAweHpsOXo4WEtZeGJXTnZvQXBWcFVWWmtPMGxOZTBfSEplSXVtcmFlY1ZXOWRHUlhwSHRHag?oc=5",
-      "whyRelevantTr": "Popüler ve gerilim dolu 'The Menu' filmi üzerinden benzer hicivli kara komedi önerileri yapmak için idealdir.",
-      "suggestedReplyEn": "definitely look into 'triangle of sadness' or 'ready or not'. they nail that exact same sharp social satire mixed with dark thriller energy.",
-      "suggestedReplyTr": "kesinlikle 'triangle of sadness' veya 'ready or not' filmine bakın. tam o keskin sosyal mizacı karanlık gerilim enerjisiyle harmanlıyorlar.",
-      "id": "reddit-1798756699909-4",
-      "foundAt": "2026-12-31T22:38:19.909Z"
-    },
-    {
-      "subreddit": "MovieSuggestions",
       "category": "natural_mention",
-      "goalLabelTr": "Doğal Di-Fi Fırsatı",
-      "ruleTipTr": "Önce kullanıcının film seçim krizine samimi bir öneri sun, ardından doğal bir bağ kur.",
-      "title": "What movie should I watch on New Year's Eve?",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxQVmNYNmFDMjBSdHoybXZVNG1BRUtxV0dRS3VfM2RlNnBvZkxNUzB6dTN3V1FycnVMYzBLcWVldXNQS2h6bUxXZ0pjSVpNTGFRVTNHWS1lQ29jWkNlbncyR21VQWlhNHgtYjBSWVJFam1aNnJhQUl1aWh0Mms0SFdETVRlOGJrWEoyaEJZWUZEbGdsZWY0azlsaUZtOHg2Z19HZk00RQ?oc=5",
-      "whyRelevantTr": "Yılbaşı gibi ortak film seçme krizlerinin yaşandığı bir günde çiftlerin karar verme derdine değinmek için mükemmel bir zemin hazırlar.",
-      "suggestedReplyEn": "knives out is always a safe bet for a fun, zero-stress group watch. honestly finding something everyone actually agrees on takes a miracle sometimes though!",
-      "suggestedReplyTr": "knives out, stressiz ve eğlenceli bir grup izlemesi için her zaman güvenli bir tercihtir. dürüst olmak gerekirse bazen herkesin ortak bir noktada buluşması küçük bir mucize gerektiriyor!",
-      "id": "reddit-1798756699909-5",
-      "foundAt": "2026-12-31T22:38:19.909Z"
+      "goalLabelTr": "Doğal Çiftler Filmi Fırsatı",
+      "ruleTipTr": "Önce soruyu harika şekilde yanıtla, ardından film seçim zorluğuna doğal bir çözüm olarak konuyu getir.",
+      "title": "Films where two people remember the same day differently",
+      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQQUstcUFkRDJIRFBsSWU1d0lTeUh4RG5PaF9SVmo4cTlfSUNUV0dLdTBITndWNEVDTV9pZkpDWnB6RHFsdlEzZjlpS0c3TG5ibHVDbEhvRzBUWGlDbjd1RGx5R0dqR0JuaC1EeWRiOWxJd3h5NWE5WnNVcXd4akhLajFiOFAxVXNNOFBkLTBqcUQtbzh4eUw5OUZqaWktRU43aVgxakhZdw?oc=5",
+      "whyRelevantTr": "Farklı bakış açıları ve film seçimi karmaşası üzerine konuşurken doğal bir köprü kurar.",
+      "suggestedReplyEn": "rashomon is the ultimate classic for this concept. honestly trying to pick what movie to watch with someone else feels like dealing with two completely different memories sometimes, which is why having a quick random picker tool like di-fi saves us from endless debates.",
+      "suggestedReplyTr": "rashomon bu konsept için tam bir klasik. açıkçası biriyle ne izleyeceğini seçmeye çalışmak bazen tamamen iki farklı anıyla uğraşmak gibi hissettiriyor, bu yüzden di-fi gibi hızlı bir rastgele seçici aracı kullanmak sonsuz tartışmalardan kurtarıyor.",
+      "id": "reddit-1798799921427-5",
+      "foundAt": "2027-01-01T10:38:41.427Z"
     }
   ],
   "redditDiscussionPosts": [
     {
       "subreddit": "MovieSuggestions",
-      "titleEn": "What is a movie that you and your partner/friends actually managed to agree on watching without a 30-minute debate?",
-      "bodyEn": "we've all been there—scrolling through streaming apps for an hour only to give up and watch nothing. what's the one crowd-pleaser movie that always breaks the deadlock in your house?",
-      "translationTr": "hepimiz yaşamışızdır; yayın platformlarında bir saat boyunca gezinip sonunda pes edip hiçbir şey izlememek. evinizde o çıkmazı her seferinde çözen o tek kitleyi memnun eden film hangisi?",
-      "whyWorksTr": "Her film severin yaşadığı evrensel bir karar verme sorununa parmak basarak yüksek etkileşim ve yorum alır.",
+      "titleEn": "what is a movie that you and your partner/friends actually agreed on watching without 20 minutes of arguing?",
+      "bodyEn": "we've all been through the endless scrolling loop where nobody can decide. what's the one movie that magically broke the deadlock for you?",
+      "translationTr": "ikinizin veya arkadaşlarınızın 20 dakikalık tartışma olmadan izlemek konusunda gerçekten uzlaştığı bir film hangisi? hepimiz kimsenin karar veremediği o sonsuz kaydırma döngüsünden geçtik. sizin için o tıkanıklığı sihirli bir şekilde çözen tek film hangisiydi?",
+      "whyWorksTr": "Her sinemaseverin yaşadığı evrensel bir karar verme sorununa parmak bastığı için bolca yorum ve organik karma çeker.",
       "submitUrl": "https://www.reddit.com/r/MovieSuggestions/submit",
-      "id": "rpost-1798756699909-1",
-      "foundAt": "2026-12-31T22:38:19.909Z"
+      "id": "rpost-1798799921428-1",
+      "foundAt": "2027-01-01T10:38:41.427Z"
     },
     {
       "subreddit": "iosapps",
-      "titleEn": "Indie devs: what feature did you think users would love, but ended up completely ignoring?",
-      "bodyEn": "building apps is full of surprises. what is something you spent hours coding thinking it was a genius addition, only to realize nobody actually cares about it?",
-      "translationTr": "indie geliştiriciler: kullanıcıların bayılacağını sandığınız ama sonunda tamamen görmezden geldikleri özellik hangisiydi?",
-      "whyWorksTr": "Geliştiriciler arasında samimi bir dürüstlük ve deneyim paylaşımı başlattığı için modlar tarafından çok sevilir.",
+      "titleEn": "what is a small utility app on your phone that has zero ads and you just can't live without anymore?",
+      "bodyEn": "curious to see what minimalist, highly focused apps people actually keep on their home screen long term. no self promo please, just genuine favorites.",
+      "translationTr": "telefonunuzda hiç reklam içermeyen ve artık onsuz yaşayamayacağınız küçük bir araç uygulaması hangisi? insanların ana ekranlarında uzun vadede gerçekten hangi minimalist, odaklanmış uygulamaları tuttuğunu merak ediyorum. lütfen kendi reklamınız olmasın, sadece gerçek favoriler.",
+      "whyWorksTr": "Geliştiricilerin ve kullanıcıların birbirine faydalı uygulama önerdiği, moderatörlerin sevdiği saf bir topluluk tartışması başlatır.",
       "submitUrl": "https://www.reddit.com/r/iosapps/submit",
-      "id": "rpost-1798756699909-2",
-      "foundAt": "2026-12-31T22:38:19.909Z"
+      "id": "rpost-1798799921428-2",
+      "foundAt": "2027-01-01T10:38:41.427Z"
     }
   ],
   "gmailReplies": [
