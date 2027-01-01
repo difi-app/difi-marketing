@@ -2,8 +2,8 @@ name: Di-Fi 08 — Mikro Üretici Keşif & Özel DM (500–30K)
 
 on:
   schedule:
-    # Salı, Perşembe, Cumartesi 11:30 Türkiye saati (08:30 UTC)
-    - cron: "30 8 * * 2,4,6"
+    # Her gün 11:30 Türkiye saati (08:30 UTC) — 6 yeni 500-30K aktif mikro üretici
+    - cron: "30 8 * * *"
   workflow_dispatch:
     inputs:
       lang:

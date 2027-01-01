@@ -2,8 +2,8 @@ name: Di-Fi 07 — Influencer Keşif & Gmail Taslak Üretici
 
 on:
   schedule:
-    # Pazartesi, Çarşamba, Cuma 10:30 Türkiye saati (07:30 UTC)
-    - cron: "30 7 * * 1,3,5"
+    # Her gün 10:30 Türkiye saati (07:30 UTC) — 5 yeni kişiselleştirilmiş Gmail taslağı
+    - cron: "30 7 * * *"
   workflow_dispatch:
     inputs:
       lang:

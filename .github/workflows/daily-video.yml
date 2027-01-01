@@ -1,9 +1,11 @@
-name: Di-Fi 01 — Günlük 2D Animasyon Video Üretimi
+name: Di-Fi 01 — Günlük Çift Video Üretimi (10:30 Liste + 16:00 Animasyon)
 
 on:
   schedule:
-    # Her gün 11:00 Türkiye saati (08:00 UTC)
-    - cron: "0 8 * * *"
+    # Her gün 10:30 Türkiye saati (07:30 UTC) -> Film Afişli 5'li Liste (15:30 slotu)
+    - cron: "30 7 * * *"
+    # Her gün 16:00 Türkiye saati (13:00 UTC) -> 2D Çizgi Diyalog Animasyonu (akşam slotu)
+    - cron: "0 13 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -51,8 +53,13 @@ jobs:
           GEMINI_TTS_VOICE_CHAR1: ${{ vars.GEMINI_TTS_VOICE_CHAR1 || 'Puck' }}
           GEMINI_TTS_VOICE_CHAR2: ${{ vars.GEMINI_TTS_VOICE_CHAR2 || 'Kore' }}
         run: |
-          MODE="${{ github.event.inputs.mode || 'cartoon' }}"
+          if [ "${{ github.event.schedule }}" = "30 7 * * *" ]; then
+            MODE="list"
+          else
+            MODE="${{ github.event.inputs.mode || 'cartoon' }}"
+          fi
           FEATURE="${{ github.event.inputs.feature || 'auto' }}"
+          echo "Seçilen video formatı: $MODE | Özellik: $FEATURE"
           if [ "$MODE" = "list" ]; then
             npm run pipeline:list
           elif [ "$FEATURE" = "auto" ] || [ -z "$FEATURE" ]; then

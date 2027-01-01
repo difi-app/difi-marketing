@@ -451,10 +451,65 @@
     }
     .home-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
       margin-bottom: 16px;
     }
+    .reminder-panel {
+      background: var(--surface);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .reminder-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .reminder-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .reminder-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: #0D0D10;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .reminder-item.is-urgent {
+      border-color: rgba(201, 166, 107, 0.35);
+      background: rgba(201, 166, 107, 0.05);
+    }
+    .reminder-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 220px;
+      flex: 1;
+    }
+    .reminder-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+      background: var(--gold);
+    }
+    .reminder-dot.ok { background: var(--ok); }
+    .reminder-dot.warn { background: var(--warn); }
+    .reminder-title { font-size: 13.5px; font-weight: 500; color: var(--text); }
+    .reminder-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4; }
+    .reminder-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .home-kpi {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -1892,6 +1947,32 @@
       `).join("");
     }
 
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function getDailyCheckedReminders() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("difi_daily_reminders_v1") || "{}");
+        if (parsed.date !== getTodayKey()) return [];
+        return Array.isArray(parsed.done) ? parsed.done : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function markDailyReminderDone(key) {
+      const done = new Set(getDailyCheckedReminders());
+      done.add(key);
+      localStorage.setItem(
+        "difi_daily_reminders_v1",
+        JSON.stringify({ date: getTodayKey(), done: [...done] })
+      );
+      if (currentState) renderHome(currentState);
+      toast("Bugün için tamamlandı ✓");
+    }
+
     function renderHome(data) {
       const el = document.getElementById("homeContainer");
       if (!el) return;
@@ -1916,6 +1997,7 @@
       const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
+      const cList = (data.socialComments || []).filter(c => c.status !== "replied");
       const oList = data.outreachDrafts || [];
       const hList = data.publishedHistory || [];
 
@@ -1928,20 +2010,106 @@
       const sentDms = new Set(getSentDmIds());
       const pendingDms = mList.filter(x => !sentDms.has(x.id)).length;
       const pendingReddit = rList.filter(x => !tr.doneIds.includes(x.id)).length;
-      const pendingVideoCount = pv && pv.status !== "published" ? 1 : 0;
-      const totalQueue = pendingVideoCount + pendingDms + pendingReddit + oList.length;
+      const unapprovedArchive = vArch.filter(v => v.status === "pending_approval");
+      const checkedToday = new Set(getDailyCheckedReminders());
 
-      const videoStatusLine = !pv
-        ? "Şu an bekleyen video yok. Yeni bölüm başlatabilirsin."
-        : pv.status === "published"
-        ? `Son video 3 platformda planlandı (${pv.recommendedScheduleTr}).`
-        : `Onay bekleyen yeni video hazır: "${pv.hookTitle}"`;
+      // Build smart reminders for unfinished / potentially forgotten items
+      const reminders = [];
+
+      if (pv && pv.status !== "published") {
+        reminders.push({
+          key: "video-pending",
+          urgent: true,
+          dot: "warn",
+          title: `Onay bekleyen video hazır: "${pv.hookTitle}"`,
+          sub: `${pv.featureNameTr} · Hedef saat: ${pv.recommendedScheduleTr}. Onaylamazsan planlanmaz.`,
+          actionLabel: "Videoyu Onayla",
+          actionHtml: `<button class="btn btn-gold btn-sm" onclick="switchTab('video')">Videoyu Onayla</button>`,
+          dismissible: false,
+        });
+      } else if (unapprovedArchive.length > 0 && !checkedToday.has("archive-pending")) {
+        reminders.push({
+          key: "archive-pending",
+          urgent: true,
+          dot: "warn",
+          title: `Arşivde onaylanmamış ${unapprovedArchive.length} video bekliyor`,
+          sub: `Örn: "${unapprovedArchive[0].hookTitle}" — Video Yayını altındaki arşivden kontrol edebilirsin.`,
+          actionHtml: `<button class="btn btn-ghost btn-sm" onclick="switchTab('video')">Arşive Bak</button>`,
+          dismissible: true,
+        });
+      }
+
+      if (gList.length > 0 && !checkedToday.has("gmail-replies")) {
+        reminders.push({
+          key: "gmail-replies",
+          urgent: true,
+          dot: "warn",
+          title: `Gelen mail dönüşü var (${gList.length} adet · son: ${gList[0].from})`,
+          sub: `Cevap taslağın Gmail Taslaklar'da hazır — sıcak dönüşü bekletmeden yanıtla.`,
+          actionHtml: `<button class="btn btn-primary btn-sm" onclick="switchTab('gmail')">Maillere Git</button>`,
+          dismissible: true,
+        });
+      }
+
+      if (cList.length > 0) {
+        reminders.push({
+          key: "social-comments",
+          urgent: true,
+          dot: "warn",
+          title: `Yanıt bekleyen ${cList.length} sosyal medya yorumu (IG / TikTok / YT)`,
+          sub: `İlk 1 saatte yanıtlanan yorumlar videonun erişimini artırır.`,
+          actionHtml: `<button class="btn btn-primary btn-sm" onclick="switchTab('gmail')">Yorumlara Git</button>`,
+          dismissible: false,
+        });
+      }
+
+      if (pendingReddit > 0 && !checkedToday.has("reddit-daily")) {
+        const devCount = rList.filter(o => o.category === "app_community" && !tr.doneIds.includes(o.id)).length;
+        reminders.push({
+          key: "reddit-daily",
+          urgent: false,
+          dot: "gold",
+          title: `Reddit günlük hedefi: ${devCount} geliştirici + ${pendingReddit - devCount} film fırsatı hazır`,
+          sub: `Bugün 8–10 temiz yorum atarak r/iosapps ve r/SideProject lansman kapısını aç.`,
+          actionHtml: `<button class="btn btn-ghost btn-sm" onclick="switchTab('reddit')">Reddit'e Git</button>`,
+          dismissible: true,
+        });
+      }
+
+      if (oList.length > 0 && !checkedToday.has("outreach-daily")) {
+        reminders.push({
+          key: "outreach-daily",
+          urgent: false,
+          dot: "gold",
+          title: `Gmail Taslaklar'da gönderilmeyi bekleyen iş birliği mailleri (${oList.length})`,
+          sub: `Her gün 10:30'da 5 yeni taslak düşer; Gmail'den göz atıp gönder tuşuna basman yeterli.`,
+          actionHtml: `<a class="btn btn-ghost btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Taslakları Aç</a>`,
+          dismissible: true,
+        });
+      }
+
+      if (pendingDms > 0 && !checkedToday.has("microdm-daily")) {
+        reminders.push({
+          key: "microdm-daily",
+          urgent: false,
+          dot: "gold",
+          title: `${pendingDms} mikro içerik üreticisine henüz DM gönderilmedi`,
+          sub: `500–30K arası aktif sinema kanalları için kısa özel mesajlar kopyalamaya hazır.`,
+          actionHtml: `<button class="btn btn-ghost btn-sm" onclick="switchTab('microdm')">Mikro DM Aç</button>`,
+          dismissible: true,
+        });
+      }
+
+      const heroSub =
+        reminders.length === 0
+          ? "Bugünkü tüm rutin işler tamam görünüyor · Bulut botların arka planda çalışmaya devam ediyor."
+          : `Bugün ilgilenmen gereken ${reminders.length} hatırlatma var · Günde 15 dakikalık rutinle sistem tam güçte akar.`;
 
       el.innerHTML = `
         <div class="home-hero">
           <div>
             <h2 class="home-greeting">${greeting}</h2>
-            <p class="home-subtitle">${escapeHtml(videoStatusLine)} · ${pendingDms} Mikro DM, ${pendingReddit} Reddit fırsatı ve ${oList.length} Gmail taslağı hazır.</p>
+            <p class="home-subtitle">${escapeHtml(heroSub)}</p>
           </div>
           <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
             <span class="status-chip" style="padding:6px 11px; border:1px solid var(--border); border-radius:8px; background:#0D0D10;">
@@ -1960,16 +2128,10 @@
             <div class="home-kpi-sub">YT ${ytViews} · TikTok ${ttStat?.totalViews ?? 0} · IG ${igStat?.totalViews ?? 0}</div>
           </div>
 
-          <div class="home-kpi" onclick="switchTab('brain')">
-            <div class="home-kpi-label">Ort. İzleme Süresi</div>
-            <div class="home-kpi-val">${igStat?.avgWatchSec ? igStat.avgWatchSec + "s" : "—"}</div>
-            <div class="home-kpi-sub">Instagram ${igStat?.avgWatchSec ?? "—"} sn · TikTok ${ttStat?.avgWatchSec ?? "—"} sn</div>
-          </div>
-
-          <div class="home-kpi" onclick="switchTab('microdm')">
-            <div class="home-kpi-label">Bugünkü Aksiyon Kuyruğu</div>
-            <div class="home-kpi-val">${totalQueue}</div>
-            <div class="home-kpi-sub">${pendingDms} Mikro DM · ${pendingReddit} Reddit · ${oList.length} Mail Taslağı</div>
+          <div class="home-kpi" onclick="switchTab('video')">
+            <div class="home-kpi-label">Bugünkü Hatırlatmalar</div>
+            <div class="home-kpi-val">${reminders.length}</div>
+            <div class="home-kpi-sub">${reminders.length === 0 ? "Hepsi tamamlandı ✓" : `${pendingReddit} Reddit · ${pendingDms} DM · ${oList.length} Taslak`}</div>
           </div>
 
           <div class="home-kpi" onclick="switchTab('reddit')">
@@ -1979,59 +2141,76 @@
           </div>
         </div>
 
+        <div class="reminder-panel">
+          <div class="reminder-head">
+            <div class="panel-title" style="margin-bottom:0;">Unutmaman Gerekenler · Bugünkü Hatırlatmalar</div>
+            <span class="page-meta" style="margin:0;">${reminders.length === 0 ? "Tüm kritik işler tamam ✓" : `${reminders.length} açık hatırlatma`}</span>
+          </div>
+          ${reminders.length === 0
+            ? `<div class="reminder-item"><div class="reminder-left"><span class="reminder-dot ok"></span><div><div class="reminder-title">Harika! Bugünkü tüm hatırlatmaları tamamladın.</div><div class="reminder-sub">Yeni videolar 10:30 (Film Listesi) ve 16:00 (2D Animasyon) saatlerinde otomatik hazırlanacak.</div></div></div></div>`
+            : `<div class="reminder-list">
+                ${reminders.map(r => `
+                  <div class="reminder-item ${r.urgent ? "is-urgent" : ""}">
+                    <div class="reminder-left">
+                      <span class="reminder-dot ${r.dot}"></span>
+                      <div>
+                        <div class="reminder-title">${escapeHtml(r.title)}</div>
+                        <div class="reminder-sub">${escapeHtml(r.sub)}</div>
+                      </div>
+                    </div>
+                    <div class="reminder-actions">
+                      ${r.actionHtml}
+                      ${r.dismissible ? `<button class="btn btn-ghost btn-sm" onclick="markDailyReminderDone('${escapeHtml(r.key)}')" title="Bugün yaptım, yarın tekrar hatırlat">Yaptım ✓</button>` : ""}
+                    </div>
+                  </div>
+                `).join("")}
+              </div>`
+          }
+        </div>
+
         <div class="two-col">
           <div class="panel" style="margin-bottom:0;">
-            <div class="panel-title">Video &amp; AI Performans Beyni</div>
+            <div class="panel-title">Son Video &amp; Planlama</div>
             <div class="queue-row">
               <div>
-                <div class="queue-title">${pv ? escapeHtml(pv.hookTitle) : "Yeni Video Üretimine Hazır"}</div>
-                <div class="queue-meta">${pv ? `${escapeHtml(pv.featureNameTr)} · ${pv.status === "published" ? "Planlandı (" + escapeHtml(pv.recommendedScheduleTr) + ")" : "Onay bekliyor"}` : "Günlük otomatik üretim 11:00 TR"}</div>
+                <div class="queue-title">${pv ? escapeHtml(pv.hookTitle) : (hList[0] ? escapeHtml(hList[0].hookTitle) : "Yeni Video Üretimine Hazır")}</div>
+                <div class="queue-meta">${pv ? `${escapeHtml(pv.featureNameTr)} · Onay bekliyor (${escapeHtml(pv.recommendedScheduleTr)})` : (hList[0] ? `Son planlanan: ${escapeHtml(hList[0].scheduledForTr)} · ${hList.length} toplam yayın` : "10:30 Liste + 16:00 Animasyon")}</div>
               </div>
-              <button class="btn btn-ghost btn-sm" onclick="switchTab('video')">Aç</button>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('${pv ? "video" : "history"}')">${pv ? "Aç" : "Geçmiş"}</button>
             </div>
-            <div class="queue-row">
-              <div>
-                <div class="queue-title">AI Beyin Ana Teşhisi</div>
-                <div class="queue-meta">${brain ? escapeHtml(brain.headlineInsightTr) : "İlk analiz bekleniyor."}</div>
-              </div>
-              <button class="btn btn-ghost btn-sm" onclick="switchTab('brain')">Analiz</button>
-            </div>
-            ${brain?.nextVideoDirectives ? `
-              <div style="margin-top:12px; padding:10px 12px; border-radius:8px; background:#0D0D10; border:1px solid var(--border); font-size:12px; color:var(--text-secondary);">
-                <strong style="color:var(--gold);">Aktif Senaryo Kuralı:</strong> İlk replik max ${brain.nextVideoDirectives.openingMaxWords} kelime · ${escapeHtml(brain.nextVideoDirectives.hookFormulaTr)}
+            ${brain ? `
+              <div class="queue-row">
+                <div>
+                  <div class="queue-title">AI Beyin Ana Teşhisi</div>
+                  <div class="queue-meta">${escapeHtml(brain.headlineInsightTr)}</div>
+                </div>
+                <button class="btn btn-ghost btn-sm" onclick="switchTab('brain')">Analiz</button>
               </div>
             ` : ""}
           </div>
 
           <div class="panel" style="margin-bottom:0;">
-            <div class="panel-title">Günlük Büyüme Kuyruğu</div>
+            <div class="panel-title">Hızlı Geçiş</div>
             <div class="queue-row">
               <div>
-                <div class="queue-title">Reddit Karma &amp; Tartışma Postları</div>
-                <div class="queue-meta">${pendingReddit} yorum fırsatı + ${rPosts.length} hızlı karma tartışma postu hazır</div>
+                <div class="queue-title">Reddit Geliştirici &amp; Karma Radarı</div>
+                <div class="queue-meta">${pendingReddit} canlı yorum + ${rPosts.length} hızlı karma tartışma postu</div>
               </div>
-              <button class="btn btn-primary btn-sm" onclick="switchTab('reddit')">Başla</button>
+              <button class="btn btn-primary btn-sm" onclick="switchTab('reddit')">Aç</button>
             </div>
             <div class="queue-row">
               <div>
                 <div class="queue-title">Mikro Üretici DM (500–30K)</div>
-                <div class="queue-meta">${pendingDms} aktif film/dizi kanalına özel DM kopyalanmaya hazır</div>
+                <div class="queue-meta">${pendingDms} bekleyen kanal · Her gün 11:30'da yenilenir</div>
               </div>
               <button class="btn btn-ghost btn-sm" onclick="switchTab('microdm')">Aç</button>
             </div>
             <div class="queue-row">
               <div>
-                <div class="queue-title">Gmail Taslakları &amp; Dönüşler</div>
-                <div class="queue-meta">${oList.length} iş birliği taslağı Gmail'de hazır · ${gList.length} gelen dönüş</div>
+                <div class="queue-title">Mailler, Taslaklar &amp; Yorumlar</div>
+                <div class="queue-meta">${gList.length} dönüş · ${oList.length} taslak · ${cList.length} sosyal yorum</div>
               </div>
               <button class="btn btn-ghost btn-sm" onclick="switchTab('gmail')">Aç</button>
-            </div>
-            <div class="queue-row">
-              <div>
-                <div class="queue-title">Planlanan Yayın Geçmişi</div>
-                <div class="queue-meta">${hList.length} dönem planlama kaydı Buffer'da</div>
-              </div>
-              <button class="btn btn-ghost btn-sm" onclick="switchTab('history')">Geçmiş</button>
             </div>
           </div>
         </div>
@@ -2040,7 +2219,19 @@
           <div class="panel-title">Bulut Otomasyon Takvimi (PC Kapalıyken Çalışır)</div>
           <div class="bot-grid">
             <div class="bot-tile">
-              <div><div class="bot-name">Günlük 2D Animasyon</div><div class="bot-sched">Her gün · 11:00 TR</div></div>
+              <div><div class="bot-name">Film Afişli 5'li Liste</div><div class="bot-sched">Her gün · 10:30 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">2D Çizgi Animasyon</div><div class="bot-sched">Her gün · 16:00 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">Influencer Mail Taslak</div><div class="bot-sched">Her gün · 10:30 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">Mikro DM (500–30K)</div><div class="bot-sched">Her gün · 11:30 TR</div></div>
               <span class="dot dot-ok"></span>
             </div>
             <div class="bot-tile">
@@ -2052,19 +2243,11 @@
               <span class="dot dot-ok"></span>
             </div>
             <div class="bot-tile">
-              <div><div class="bot-name">AI Performans Beyni</div><div class="bot-sched">Pzt &amp; Per · 10:00 TR</div></div>
-              <span class="dot dot-ok"></span>
-            </div>
-            <div class="bot-tile">
-              <div><div class="bot-name">Influencer Mail Taslak</div><div class="bot-sched">Pzt, Çar, Cum · 10:30 TR</div></div>
-              <span class="dot dot-ok"></span>
-            </div>
-            <div class="bot-tile">
-              <div><div class="bot-name">Mikro DM (500–30K)</div><div class="bot-sched">Sal, Per, Cmt · 11:30 TR</div></div>
-              <span class="dot dot-ok"></span>
-            </div>
-            <div class="bot-tile">
               <div><div class="bot-name">Sosyal Yorumlar</div><div class="bot-sched">Her 2 saatte bir (IG/TT/YT)</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">AI Performans Beyni</div><div class="bot-sched">Pzt &amp; Per · 10:00 TR</div></div>
               <span class="dot dot-ok"></span>
             </div>
           </div>
