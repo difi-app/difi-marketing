@@ -137,7 +137,7 @@ async function synthesizeSlideAudio(
 }
 
 /**
- * Fetches a genuine movie poster (TMDB API if key is set, else iTunes Movies public API — zero key!).
+ * Fetches a genuine high-res movie poster (1. TMDB if key set -> 2. IMDb public suggestion CDN -> 3. iTunes US).
  */
 async function downloadMoviePoster(
   englishTitle: string,
@@ -166,23 +166,55 @@ async function downloadMoviePoster(
         }
       }
     } catch {
-      // fall through to iTunes
+      // fall through
     }
   }
 
-  // 2. Fallback: Apple iTunes Movie Search API (100% free, zero API key, crisp high-res posters!)
+  // 2. Zero-key IMDb public suggestion API (fast, official high-res movie posters)
+  try {
+    const cleanQ = englishTitle.replace(/\([^)]*\)/g, "").trim().toLowerCase();
+    const imdbUrl = `https://v3.sg.media-imdb.com/suggestion/x/${encodeURIComponent(cleanQ)}.json`;
+    const res = await fetch(imdbUrl, { signal: AbortSignal.timeout(8000) });
+    if (res.ok) {
+      const data = (await res.json()) as {
+        d?: Array<{
+          l?: string;
+          y?: number;
+          q?: string;
+          qid?: string;
+          i?: { imageUrl?: string };
+        }>;
+      };
+      const movies = (data.d ?? []).filter(
+        (m) => Boolean(m.i?.imageUrl) && (m.qid === "movie" || m.q === "feature" || !m.qid)
+      );
+      const exactYear = movies.find((m) => String(m.y || "") === String(year).trim());
+      const hit = exactYear || movies[0];
+      if (hit?.i?.imageUrl) {
+        const hiResUrl = hit.i.imageUrl.replace(/\._V1_\..*$/, "._V1_UX780_.jpg");
+        const imgRes = await fetch(hiResUrl, { signal: AbortSignal.timeout(10000) });
+        if (imgRes.ok) {
+          fs.writeFileSync(targetPath, Buffer.from(await imgRes.arrayBuffer()));
+          return true;
+        }
+      }
+    }
+  } catch {
+    // fall through
+  }
+
+  // 3. Fallback: Apple iTunes US Movie Search API
   try {
     const itunesUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(
       englishTitle
-    )}&media=movie&limit=5`;
+    )}&country=US&media=movie&entity=movie&limit=5`;
     const res = await fetch(itunesUrl, { signal: AbortSignal.timeout(8000) });
     if (res.ok) {
       const data = (await res.json()) as {
-        results?: Array<{ artworkUrl100?: string; trackName?: string }>;
+        results?: Array<{ artworkUrl100?: string }>;
       };
       const art = data.results?.find((r) => r.artworkUrl100)?.artworkUrl100;
       if (art) {
-        // Request high-resolution poster (600x900)
         const hiRes = art.replace(/100x100bb/i, "600x900bb");
         const imgRes = await fetch(hiRes, { signal: AbortSignal.timeout(10000) });
         if (imgRes.ok) {
@@ -192,7 +224,7 @@ async function downloadMoviePoster(
       }
     }
   } catch {
-    // fallback typography card will render cleanly
+    // typography fallback card will render cleanly
   }
 
   return false;

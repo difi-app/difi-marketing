@@ -8,6 +8,7 @@ export const DEFAULT_TEXT_MODELS = [
 export const DEFAULT_TTS_MODELS = [
   "gemini-3.1-flash-tts-preview",
   "gemini-3.8-flash-lite-tts",
+  "gemini-3.8-flash-tts",
   "gemini-2.5-flash-preview-tts",
 ];
 
@@ -84,6 +85,13 @@ export async function withGeminiRetry<T>(
           throw err;
         }
         const suggestedSec = parseRetryDelaySec(err);
+        // If Google asks to wait > 90s (daily quota exhausted), immediately switch to next fallback model!
+        if (suggestedSec !== null && suggestedSec > 90) {
+          console.warn(
+            `[gemini-retry] ${label} (${modelName}) günlük kota doldu (${suggestedSec} sn istendi), beklemeden yedek modele geçiliyor...`
+          );
+          break;
+        }
         const waitSec = suggestedSec ?? Math.min(20, 3 * attempt);
         console.warn(
           `[gemini-retry] ${label} (${modelName}) kota/yoğunluk (deneme ${attempt}/${maxAttemptsPerModel}). ${waitSec} sn bekleniyor...`
