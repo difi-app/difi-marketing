@@ -2,8 +2,8 @@ name: Di-Fi 03 — Reddit Geliştirici & Film Radarı (2 Saatte Bir · Salt-Okun
 
 on:
   schedule:
-    # Her gün 10:00, 14:00, 18:00, 22:00 TR (07,11,15,19 UTC) — günde 4 taze tarama
-    - cron: "0 7,11,15,19 * * *"
+    # Her gün 11:00, 16:00, 21:00 TR (08,13,18 UTC) — günde 3 taze tarama (~4 ay bedava Serper)
+    - cron: "0 8,13,18 * * *"
   workflow_dispatch:
 
 permissions:

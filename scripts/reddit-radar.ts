@@ -258,60 +258,67 @@ async function fetchFromArcticShift(
 }
 
 /**
- * Optional Serper.dev Google Search (2,500 FREE searches) — Google has exclusive real-time Reddit indexing,
- * so this returns 100% live, unremoved direct reddit.com/r/.../comments/... links in 0.5s!
+ * Serper.dev Google Search (2,500 FREE searches) — Google has exclusive real-time Reddit indexing,
+ * so clean per-subreddit keyword queries return 100% live, unremoved direct reddit.com/r/.../comments/... links in ~0.4s!
  */
 async function fetchTrackViaSerper(
   subs: string[],
   track: "app_community" | "film_karma",
   serperKey: string
 ): Promise<RawRedditPost[]> {
+  const targetSubs = track === "app_community" ? subs.slice(0, 5) : subs.slice(0, 2);
+  const keyword = track === "app_community" ? "app" : "movie";
   const items: RawRedditPost[] = [];
-  // Split into clean 4-subreddit groups so Google query stays short and returns max live /comments/ hits
-  for (let i = 0; i < subs.length; i += 4) {
-    const group = subs.slice(i, i + 4);
-    const subQuery = group.map((s) => `site:reddit.com/r/${s}/comments`).join(" OR ");
-    try {
-      const res = await fetch("https://google.serper.dev/search", {
-        method: "POST",
-        signal: AbortSignal.timeout(10000),
-        headers: { "X-API-KEY": serperKey, "Content-Type": "application/json" },
-        body: JSON.stringify({ q: subQuery, num: 20, tbs: "qdr:w" }),
-      });
-      if (!res.ok) {
-        const errTxt = await res.text();
-        console.warn(`[reddit-radar] Serper HTTP ${res.status}: ${errTxt.slice(0, 140)}`);
-        continue;
+
+  await Promise.all(
+    targetSubs.map(async (sub) => {
+      const q = `${keyword} site:reddit.com/r/${sub}/comments`;
+      for (const tbs of ["qdr:w", "qdr:m"]) {
+        try {
+          const res = await fetch("https://google.serper.dev/search", {
+            method: "POST",
+            signal: AbortSignal.timeout(10000),
+            headers: { "X-API-KEY": serperKey, "Content-Type": "application/json" },
+            body: JSON.stringify({ q, num: 10, tbs }),
+          });
+          if (!res.ok) {
+            const errTxt = await res.text();
+            console.warn(`[reddit-radar] Serper HTTP ${res.status} (r/${sub}): ${errTxt.slice(0, 140)}`);
+            return;
+          }
+          const data = (await res.json()) as {
+            organic?: Array<{ title?: string; link?: string; snippet?: string }>;
+          };
+          const organic = data.organic ?? [];
+          let added = 0;
+          for (const r of organic) {
+            const url = String(r.link || "").trim();
+            if (!isDirectRedditCommentUrl(url)) continue;
+            const title = String(r.title || "")
+              .replace(/\s*:\s*r\/[a-z0-9_]+$/i, "")
+              .replace(/\s*-\s*Reddit$/i, "")
+              .trim();
+            if (isLowValueTitle(title, sub)) continue;
+            items.push({
+              subreddit: sub,
+              track,
+              title,
+              url,
+              snippet: String(r.snippet || "").replace(/\s+/g, " ").trim().slice(0, 320),
+              source: "tavily",
+            });
+            added++;
+          }
+          console.log(`[reddit-radar] Serper r/${sub} (${tbs}): organic=${organic.length}, uygun=${added}`);
+          if (added > 0) return;
+        } catch (err) {
+          console.warn(`[reddit-radar] Serper ağ hatası (r/${sub}): ${String(err).slice(0, 100)}`);
+          return;
+        }
       }
-      const data = (await res.json()) as {
-        organic?: Array<{ title?: string; link?: string; snippet?: string }>;
-      };
-      for (const r of data.organic ?? []) {
-        const url = String(r.link || "").trim();
-        if (!isDirectRedditCommentUrl(url)) continue;
-        const subMatch = url.match(/reddit\.com\/r\/([^/]+)\/comments\//i);
-        const sub = subMatch?.[1] || group[0];
-        const title = String(r.title || "")
-          .replace(/\s*:\s*r\/[a-z0-9_]+$/i, "")
-          .replace(/\s*-\s*Reddit$/i, "")
-          .trim();
-        if (isLowValueTitle(title, sub)) continue;
-        items.push({
-          subreddit: sub,
-          track,
-          title,
-          url,
-          snippet: String(r.snippet || "").replace(/\s+/g, " ").trim().slice(0, 320),
-          source: "tavily",
-        });
-      }
-    } catch (err) {
-      console.warn(`[reddit-radar] Serper ağ hatası: ${String(err).slice(0, 100)}`);
-    }
-  }
-  if (items.length > 0) {
-    console.log(`[reddit-radar] Serper Google (${track}): ${items.length} direkt canlı gönderi`);
-  }
+    })
+  );
+
   return items;
 }
 
@@ -451,7 +458,9 @@ async function main() {
   const serperKey = getOptionalEnv("SERPER_API_KEY");
 
   console.log(
-    "[reddit-radar] Geliştirici öncelikli + silinmemiş canlı Reddit taraması başlıyor..."
+    `[reddit-radar] Geliştirici öncelikli + silinmemiş canlı Reddit taraması başlıyor (Serper: ${
+      serperKey ? `AKTİF (${serperKey.length} krk)` : "TANIMSIZ"
+    })...`
   );
 
   let appPosts: RawRedditPost[] = [];
@@ -466,6 +475,7 @@ async function main() {
     filmPosts = sFilm;
   }
 
+  // Only fall back to Pullpush if Serper wasn't configured or returned too few
   if (appPosts.length < 10) {
     const extraApp = await fetchBatch(APP_SUBREDDITS, "app_community");
     appPosts = [...appPosts, ...extraApp];
@@ -476,12 +486,12 @@ async function main() {
   }
 
   if (appPosts.length === 0 && filmPosts.length === 0) {
-    console.warn("[reddit-radar] Hiç direkt gönderi alınamadı (Pullpush/Arctic Shift yanıt vermedi).");
+    console.warn("[reddit-radar] Hiç direkt gönderi alınamadı.");
     if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
       await sendTelegramMessage(
-        `⚠️ <b>Reddit Arşiv Sunucuları Şu An Kapalı/Yoğun</b>\n` +
-          `Pullpush ve Arctic Shift yanıt vermediği için yeni gönderi çekilemedi.\n` +
-          `<i>Kalıcı %100 kesin çözüm: serper.dev (2.500 ücretsiz Google araması, kartsız) anahtarını GitHub Secrets'a <code>SERPER_API_KEY</code> olarak ekle.</i>`,
+        `⚠️ <b>Reddit Taraması Gönderi Alınamadı</b>\n` +
+          `Serper durumu: <b>${serperKey ? "Anahtar okundu ama 0 sonuç döndü (Actions loguna bak)" : "SERPER_API_KEY bulunamadı (Secrets adını kontrol et)"}</b>\n` +
+          `Pullpush / Arctic Shift: geçici yanıt vermedi.`,
         { parseMode: "HTML", topic: "reddit" }
       );
     }
