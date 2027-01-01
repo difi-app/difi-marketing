@@ -152,15 +152,20 @@ MARKA & GERÇEK ÖZELLİK KILAVUZU:
 ${brandGuide}
 ${antiRepeatBlock}
 ${brainPromptBlock}
-KRİTİK GERÇEKLİK & EKRAN UYUMU KURALLARI:
+KRİTİK GERÇEKLİK & BİREBİR EKRAN SENKRON KİLİDİ (ASLA İHLAL ETME):
 - Di-Fi'da Tinder gibi "sağa kaydır / sola kaydır" özelliği KESİNLİKLE YOKTUR!
-- EKRAN KAYDI BİREBİR UYUMU: ${feature.screenContextPromptTr}
 - Sadece kılavuzdaki GERÇEK Di-Fi özelliklerinden bahset.
+- EKRANDA O SANİYEDE GERÇEKTE NE GÖRÜNÜYORSA ONU SÖYLE! Asla ekranda yazmayan bir kart başlığı, sahte tırnak içi alıntı, uydurma film adı veya farklı yüzde/puan uydurma!
+  • 3. replik (sceneType: "split") oynarken ekranda birebir şu görünür:
+    ${feature.splitScreenExactTr}
+  • 4. replik (sceneType: "fullscreen") oynarken ekranda birebir şu görünür:
+    ${feature.fullscreenExactTr}
+  • ÖZET KİLİT KURAL: ${feature.screenContextPromptTr}
 
 SAHNE AKIŞI KURALLARI (5 kısa replik üret):
-1. İlk 2 replik -> sceneType: "dialogue" (Açılış çatışması/sohbeti: ortama uygun doğal muhabbet)
-2. 3. replik -> sceneType: "split" (Bölünmüş ekran: Üstte Di-Fi "${feature.nameTr}" ekran kaydı açılırken altta karakterin tepkisi)
-3. 4. replik -> sceneType: "fullscreen" (Tam ekran Di-Fi ekran kaydı: sonuç ekranına şaşkın/eğlenceli tepki — ekrandaki içerikle %100 tutarlı!)
+1. İlk 2 replik -> sceneType: "dialogue" (Açılış çatışması/sohbeti: konuya doğrudan giriş, 1. replik çok kısa ve vurucu!)
+2. 3. replik -> sceneType: "split" (Bölünmüş ekran: üstte tam olarak yukarıdaki split ekran görünürken karakter buna birebir uyumlu tepki verir — ekranda yazan başlığı/işlemi aynen söyler!)
+3. 4. replik -> sceneType: "fullscreen" (Tam ekran sonuç: üstteki fullscreen ekran görünürken karakter ekranda gerçekten yazan birebir cümleyi, film adını veya %94 uyum sonucunu okuyup komik/şaşkın tepki verir!)
 4. Son replik (5.) -> sceneType: "outro" (Kapanış: komik, doğal son replik + CTA)
 
 DİĞER KURALLAR:

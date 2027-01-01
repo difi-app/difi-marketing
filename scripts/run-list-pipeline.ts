@@ -16,6 +16,11 @@ import {
   DEFAULT_TTS_MODELS,
   withGeminiRetry,
 } from "./lib/gemini-retry.js";
+import {
+  probeAudioDurationSec,
+  synthesizeBatchedTtsToMp3s,
+  type BatchedTtsSegment,
+} from "./lib/batched-tts.js";
 import { computeSmartScheduleSlot } from "./lib/feature-rotation.js";
 import { readAiBrain } from "./lib/studio-state.js";
 import type { DiFiListReelProps, ListReelSlide } from "../src/remotion/types.js";
@@ -53,93 +58,7 @@ const LIST_THEMES = [
   },
 ];
 
-function probeDurationSec(mediaPath: string): number {
-  const out = execFileSync(
-    "ffprobe",
-    [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "default=noprint_wrappers=1:nokey=1",
-      mediaPath,
-    ],
-    { encoding: "utf-8" }
-  ).trim();
-  const parsed = Number.parseFloat(out);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 3.5;
-}
-
-async function synthesizeSlideAudio(
-  ai: GoogleGenAI,
-  ttsModel: string,
-  voiceName: string,
-  text: string,
-  mp3OutputPath: string
-): Promise<number> {
-  const audioPart = await withGeminiRetry(
-    `list-tts-${voiceName}`,
-    async (activeModel) => {
-      const response = await ai.models.generateContent({
-        model: activeModel,
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `Aşağıdaki kısa sinema öneri cümlesini enerjik, net ve samimi İstanbul Türkçesiyle seslendir. Sadece metni oku:\n\n${text}`,
-              },
-            ],
-          },
-        ],
-        config: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: { prebuiltVoiceConfig: { voiceName } },
-          },
-        },
-      });
-      const parts = response.candidates?.[0]?.content?.parts ?? [];
-      const found = parts.find((p) => p.inlineData?.data);
-      if (!found?.inlineData?.data) {
-        throw new Error(`Gemini TTS yanıtında ses verisi bulunamadı (${activeModel}).`);
-      }
-      return {
-        data: found.inlineData.data,
-        mimeType: found.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000",
-      };
-    },
-    buildModelChain(ttsModel, DEFAULT_TTS_MODELS),
-    3
-  );
-
-  const audioBuffer = Buffer.from(audioPart.data, "base64");
-  const baseNoExt = mp3OutputPath.replace(/\.mp3$/i, "");
-
-  if (audioPart.mimeType.toLowerCase().includes("pcm") || audioPart.mimeType.toLowerCase().includes("l16")) {
-    const pcmPath = `${baseNoExt}-raw.pcm`;
-    fs.writeFileSync(pcmPath, audioBuffer);
-    execFileSync(
-      "ffmpeg",
-      ["-y", "-f", "s16le", "-ar", "24000", "-ac", "1", "-i", pcmPath, "-ar", "44100", "-ac", "2", "-b:a", "192k", mp3OutputPath],
-      { stdio: "ignore" }
-    );
-    fs.unlinkSync(pcmPath);
-  } else {
-    const ext = audioPart.mimeType.includes("wav") ? "wav" : "bin";
-    const rawPath = `${baseNoExt}-raw.${ext}`;
-    fs.writeFileSync(rawPath, audioBuffer);
-    execFileSync(
-      "ffmpeg",
-      ["-y", "-i", rawPath, "-ar", "44100", "-ac", "2", "-b:a", "192k", mp3OutputPath],
-      { stdio: "ignore" }
-    );
-    fs.unlinkSync(rawPath);
-  }
-
-  return probeDurationSec(mp3OutputPath);
-}
+// Audio synthesis for all 7 slides now runs in 1 SINGLE batched TTS call via scripts/lib/batched-tts.ts!
 
 /**
  * Fetches a genuine high-res movie poster (1. TMDB if key set -> 2. IMDb public suggestion CDN -> 3. iTunes US).
@@ -386,11 +305,61 @@ KURALLAR:
   };
 
   const slides: ListReelSlide[] = [];
+  const movies = (parsed.movies ?? []).slice(0, 5);
+
+  // Download all 5 posters first (fast, parallel-safe)
+  const posterFlags: boolean[] = [];
+  for (let i = 0; i < movies.length; i++) {
+    const mv = movies[i];
+    const posterFile = `list-poster-${i + 1}.jpg`;
+    const posterAbs = path.join(PUBLIC_RUNTIME_DIR, posterFile);
+    const gotPoster = await downloadMoviePoster(mv.englishTitle, mv.year, posterAbs);
+    posterFlags.push(gotPoster);
+    console.log(
+      `[list-pipeline] Film #${i + 1}: ${mv.titleTr} (${mv.year}) | Poster: ${
+        gotPoster ? "OK" : "Tipografi Yedeği"
+      }`
+    );
+  }
+
+  // Synthesize ALL 7 slides (1 hook + 5 movies + 1 CTA) in 1 SINGLE Gemini TTS API call (7x quota savings!)
+  const ctaIdxStr = String(movies.length + 2).padStart(2, "0");
+  const ttsSegments: BatchedTtsSegment[] = [
+    {
+      id: "slide-01",
+      text: parsed.hookVoiceText,
+      outputMp3Path: path.join(LATEST_OUTPUT_DIR, "list-slide-01.mp3"),
+    },
+    ...movies.map((mv, i) => {
+      const idxStr = String(i + 2).padStart(2, "0");
+      return {
+        id: `slide-${idxStr}`,
+        text: mv.voiceText,
+        outputMp3Path: path.join(LATEST_OUTPUT_DIR, `list-slide-${idxStr}.mp3`),
+      };
+    }),
+    {
+      id: `slide-${ctaIdxStr}`,
+      text: parsed.ctaVoiceText,
+      outputMp3Path: path.join(LATEST_OUTPUT_DIR, `list-slide-${ctaIdxStr}.mp3`),
+    },
+  ];
+
+  const durMap = await synthesizeBatchedTtsToMp3s(
+    ai,
+    ttsModel,
+    voiceName,
+    ttsSegments,
+    "enerjik, net ve samimi İstanbul Türkçesi sinema anlatıcısı tonuyla"
+  );
+
+  // Copy all generated slide MP3s into public/runtime/
+  for (const seg of ttsSegments) {
+    fs.copyFileSync(seg.outputMp3Path, path.join(PUBLIC_RUNTIME_DIR, path.basename(seg.outputMp3Path)));
+  }
 
   // Slide 1: Hook
-  const hookMp3 = path.join(LATEST_OUTPUT_DIR, "list-slide-01.mp3");
-  const hookDur = await synthesizeSlideAudio(ai, ttsModel, voiceName, parsed.hookVoiceText, hookMp3);
-  fs.copyFileSync(hookMp3, path.join(PUBLIC_RUNTIME_DIR, "list-slide-01.mp3"));
+  const hookDur = durMap.get("slide-01") ?? probeAudioDurationSec(ttsSegments[0].outputMp3Path);
   slides.push({
     id: "slide-01",
     kind: "hook",
@@ -403,54 +372,43 @@ KURALLAR:
   });
 
   // Slides 2–6: 5 Movies with real downloaded IMDb/TMDB posters
-  const movies = (parsed.movies ?? []).slice(0, 5);
   for (let i = 0; i < movies.length; i++) {
     const mv = movies[i];
     const idxStr = String(i + 2).padStart(2, "0");
-    const posterFile = `list-poster-${i + 1}.jpg`;
-    const posterAbs = path.join(PUBLIC_RUNTIME_DIR, posterFile);
-    const gotPoster = await downloadMoviePoster(mv.englishTitle, mv.year, posterAbs);
-    console.log(
-      `[list-pipeline] Film #${i + 1}: ${mv.titleTr} (${mv.year}) | Poster: ${
-        gotPoster ? "OK" : "Tipografi Yedeği"
-      }`
-    );
-
+    const slideId = `slide-${idxStr}`;
     const mp3Name = `list-slide-${idxStr}.mp3`;
-    const mp3Abs = path.join(LATEST_OUTPUT_DIR, mp3Name);
-    const dur = await synthesizeSlideAudio(ai, ttsModel, voiceName, mv.voiceText, mp3Abs);
-    fs.copyFileSync(mp3Abs, path.join(PUBLIC_RUNTIME_DIR, mp3Name));
+    const dur = durMap.get(slideId) ?? probeAudioDurationSec(path.join(LATEST_OUTPUT_DIR, mp3Name));
 
     slides.push({
-      id: `slide-${idxStr}`,
+      id: slideId,
       kind: "movie",
       badge: `0${i + 1}`,
       title: mv.titleTr,
       subtitle: `${mv.year} · ${mv.genreTr}`,
       ratingLabel: mv.imdb,
       voiceText: mv.voiceText,
-      posterSrc: gotPoster ? `runtime/${posterFile}` : null,
+      posterSrc: posterFlags[i] ? `runtime/list-poster-${i + 1}.jpg` : null,
       durationSec: Number((dur + 0.22).toFixed(2)),
       audioSrc: `runtime/${mp3Name}`,
     });
   }
 
   // Slide 7: Theme-matched Real Di-Fi App Recording + CTA
-  const ctaIdxStr = String(movies.length + 2).padStart(2, "0");
-  const ctaMp3 = path.join(LATEST_OUTPUT_DIR, `list-slide-${ctaIdxStr}.mp3`);
-  const ctaDur = await synthesizeSlideAudio(ai, ttsModel, voiceName, parsed.ctaVoiceText, ctaMp3);
-  fs.copyFileSync(ctaMp3, path.join(PUBLIC_RUNTIME_DIR, `list-slide-${ctaIdxStr}.mp3`));
+  const ctaSlideId = `slide-${ctaIdxStr}`;
+  const ctaMp3Name = `list-slide-${ctaIdxStr}.mp3`;
+  const ctaDur =
+    durMap.get(ctaSlideId) ?? probeAudioDurationSec(path.join(LATEST_OUTPUT_DIR, ctaMp3Name));
   const appRecordingSrc = stageThemeAppRecording(chosenTheme.recordingRel);
 
   slides.push({
-    id: `slide-${ctaIdxStr}`,
+    id: ctaSlideId,
     kind: "cta",
     badge: "DI-FI",
     title: "ZEVKİNE GÖRE DEVAMI DI-FI'DA",
     subtitle: "İki Kişilik Mod & Sinema Eczanesi — Ücretsiz İndir",
     voiceText: parsed.ctaVoiceText,
     durationSec: Number((ctaDur + 0.35).toFixed(2)),
-    audioSrc: `runtime/list-slide-${ctaIdxStr}.mp3`,
+    audioSrc: `runtime/${ctaMp3Name}`,
   });
 
   const renderProps: DiFiListReelProps = {

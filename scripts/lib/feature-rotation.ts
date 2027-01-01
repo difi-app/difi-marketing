@@ -8,6 +8,8 @@ export interface FeatureSpec {
   id: DiFiFeatureId;
   nameTr: string;
   recordingRelativePath: string;
+  splitScreenExactTr: string;
+  fullscreenExactTr: string;
   screenContextPromptTr: string;
   defaultTopicsTr: string[];
   hashtags: string[];
@@ -18,10 +20,14 @@ export const DIFI_FEATURES: Record<DiFiFeatureId, FeatureSpec> = {
     id: "duo",
     nameTr: "İki Kişilik Mod",
     recordingRelativePath: path.join("screens", "02-iki-kisilik-mod.mp4"),
+    splitScreenExactTr:
+      '0-5 sn (Bölünmüş Ekran): "İki Kişilik Mod" ekranında "Aynı Telefondan" ve "Film" seçiliyor; nota "Bilimkurgu, aksiyonu bol olsun" yazılıp sevilen filmler giriliyor, ekranda "İki farklı izleme listesi karşılaştırılıyor..." yazıyor.',
+    fullscreenExactTr:
+      '5-11 sn (Tam Ekran): Sonuç ekranında büyük puntolarla "ZEVK UYUMU %94" ve "İkiniz de temposu yüksek, akıl oyunlu bilimkurgu ve aksiyon filmlerinde buluşuyorsunuz." çıkıyor. Altında 3 FİLM listeleniyor: "Yıldızlararası" (8.5), "Dune: Çöl Gezegeni Bölüm İki" (8.3) ve "Başlangıç" (8.4).',
     screenContextPromptTr:
-      'Ekrandaki gerçek Di-Fi kaydında "İki Kişilik Mod" (Aynı Telefondan sekmesi) açılır, FİLM seçilir, sevilen filmler yazılır ve sonuçta %94 Zevk Uyumu ile Yıldızlararası, Dune: Çöl Gezegeni Bölüm İki ve Başlangıç FİLMLERİ önerilir. Diyalogda ASLA "dizi önerdi" veya "sağa/sola kaydır" deme; tutarlı olarak "film" ve "Zevk Uyumu %94" vurgula.',
+      'Ekrandaki gerçek kayıtta SADECE FİLM seçilir, Zevk Uyumu "%94" çıkar ve çıkan filmler birebir "Yıldızlararası", "Dune: Çöl Gezegeni Bölüm İki" ve "Başlangıç"tır. ASLA başka film adı, farklı yüzde veya "dizi önerdi / sağa-sola kaydır" uydurma!',
     defaultTopicsTr: [
-      "Biri bilimkurgu diğeri dram isteyen zıt zevkli ikilinin Di-Fi İki Kişilik Mod ile %94 zevk uyumu yakalaması",
+      "Biri bilimkurgu diğeri aksiyon-gerilim isteyen ikilinin Di-Fi İki Kişilik Mod ile %94 zevk uyumu yakalaması",
       "Pazar akşamı 45 dakika fragman izleyip uykusu gelen arkadaşların 10 saniyede ortak film bulması",
       "İlk kez film gecesi yapan ikilinin zevklerini karşılaştırıp %94 uyum çıkmasına şaşırması",
       "Ev arkadaşlarının kumanda kavgasını Di-Fi İki Kişilik Mod ile bitirmesi",
@@ -32,12 +38,16 @@ export const DIFI_FEATURES: Record<DiFiFeatureId, FeatureSpec> = {
     id: "finder",
     nameTr: "Akıllı Bulucu (Neydi O Film? / Kareden Bul)",
     recordingRelativePath: path.join("screens", "05-akilli-bulucu.mp4"),
+    splitScreenExactTr:
+      '0-5 sn (Bölünmüş Ekran): "Akıllı Bulucu" açılıyor, "Neydi O Film?" sekmesinde arama kutusuna birebir "Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var" yazılıyor ve "Anlattığın sahne ayrıntıları ayrıştırılıyor..." görünüyor.',
+    fullscreenExactTr:
+      '5-10 sn (Tam Ekran): "Yüksek Eşleşme Güveni" kutusu çıkıyor ve altında 2 FİLM listeleniyor: 1) "Başlangıç" (Inception, 2010 · 8.4), 2) "Zindan Adası" (2010 · 8.2).',
     screenContextPromptTr:
-      'Ekrandaki gerçek Di-Fi kaydında "Akıllı Bulucu" açılır, "Neydi O Film?" sekmesinde hatırlanan sahne ("Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var") yazılır ve saniyeler içinde Başlangıç (Inception) ve Zindan Adası filmleri bulunur. Diyalogda adını unuttukları filmi sahnesini yazarak anında bulmalarına (ve isterlerse Kareden Bul ile ekran görüntüsünden de bulabileceklerine) odaklan.',
+      'Ekrandaki gerçek kayıtta yazılan sahne birebir "Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var"dır ve çıkan filmler birebir "Başlangıç" (Inception) ile "Zindan Adası"dır. Diyalogda mutlaka bu dönen topaç / rüya içinde rüya sahnesinden ve Başlangıç / Zindan Adası sonuçlarından bahset; asla başka film/sahne uydurma!',
     defaultTopicsTr: [
-      "Reels'te gördüğü veya yıllar önce izlediği filmin adını bir türlü hatırlayamayan arkadaşın Di-Fi Akıllı Bulucu ile 3 saniyede bulması",
-      "Yorumlarda saatlerce 'bu filmin adı ne?' diye sormak yerine sahneyi yazıp filmi anında bulmak",
-      "Aklında sadece tek bir dönen topaç sahnesi kalan filmi arkadaşa anlatamayıp Di-Fi'a yazarak saniyede çözmek",
+      "Aklında sadece rüya içinde rüya ve dönen topaç sahnesi kalan filmin adını hatırlayamayan arkadaşın Di-Fi Akıllı Bulucu ile 3 saniyede Başlangıç'ı bulması",
+      "Yorumlarda saatlerce 'bu filmin adı ne?' diye sormak yerine sahneyi yazıp saniyede Başlangıç'ı bulmak",
+      "Gece yarısı adını unuttuğu o topaçlı filmi arkadaşına anlatamayıp Di-Fi Neydi O Film ile anında çözmek",
     ],
     hashtags: ["#DiFi", "#NeydiOFilm", "#KaredenBul", "#FilmÖnerisi", "#Sinema"],
   },
@@ -45,12 +55,16 @@ export const DIFI_FEATURES: Record<DiFiFeatureId, FeatureSpec> = {
     id: "roast",
     nameTr: "İzleme Kimliğim & Beni Yargıla",
     recordingRelativePath: path.join("screens", "08-izleme-kimligi-ve-beni-yargila.mp4"),
+    splitScreenExactTr:
+      '0-3.5 sn (Bölünmüş Ekran): "İzleme Kimliğim" kartı görünüyor. Kartta birebir şu başlık yazıyor: "Gece Yarısı Kurgu Avcısı". Altındaki maddeler: "Ters Köşe Tutkunu", "Atmosferik Bilimkurgu", "Nolan & Villeneuve Hayranı" ve Baskın Tür: "Bilimkurgu".',
+    fullscreenExactTr:
+      '3.5-12 sn (Tam Ekran): "Beni Yargıla" (Zevk Eleştirisi) ekranı görünüyor. Kart başlığı birebir: "Her Filmde Zaman Yolculuğu Olmasa Uyuyamayanlar Derneği Başkanı". Altındaki 3 eleştiri maddesi birebir: 1) "Listede Christopher Nolan neredeyse kira ödüyor", 2) "Hafif komedi açıp 12. dakikada gerilime kaçıyorsun", 3) "Finali açıklamalı YouTube videosu izlemeden rahat edemiyorsun".',
     screenContextPromptTr:
-      'Ekrandaki gerçek Di-Fi kaydında önce "İzleme Kimliğim" kartı ("Gece Yarısı Kurgu Avcısı" — Bilimkurgu/Gerilim baskın tür), ardından "Beni Yargıla" (Zevk Eleştirisi) sekmesi ("Her Filmde Zaman Yolculuğu Olmasa Uyuyamayanlar Derneği Başkanı" ve eğlenceli tespitler) açılır. Diyalogda karakterlerden birinin izleme listesini uygulamaya yargılatıp komik şekilde rezil olması / eğlenmesi üzerine git.',
+      'ÇOK KRİTİK — ASLA SAHTE ALINTI UYDURMA! Split sahnede (3. replik) SADECE ekranda gerçekten yazan "Gece Yarısı Kurgu Avcısı" veya "Nolan & Villeneuve Hayranı" ifadesini oku. Fullscreen sahnede (4. replik) SADECE ekranda gerçekten yazan "Listede Christopher Nolan neredeyse kira ödüyor", "Hafif komedi açıp 12. dakikada gerilime kaçıyorsun", "Finali açıklamalı YouTube videosu izlemeden rahat edemiyorsun" veya "Her Filmde Zaman Yolculuğu Olmasa Uyuyamayanlar Derneği Başkanı" cümlelerinden birini birebir tırnak içinde veya doğal şekilde oku!',
     defaultTopicsTr: [
-      "Kendini büyük sinema gurmesi sanan arkadaşın Di-Fi Beni Yargıla kartında komik şekilde yargılanması",
-      "İzleme geçmişini arkadaşlarına göstermeye cesaret eden kişinin Gece Yarısı Kurgu Avcısı çıkması",
-      "Hep aynı tarz filmleri izleyen arkadaşa Di-Fi'ın zevk eleştirisiyle laf sokması",
+      "Kendini büyük sinema gurmesi sanan arkadaşa Di-Fi Beni Yargıla'nın 'Listede Christopher Nolan neredeyse kira ödüyor' diye laf sokması",
+      "İzleme Kimliği kartında 'Gece Yarısı Kurgu Avcısı' çıkıp Beni Yargıla'da fena rezil olmak",
+      "Hafif komedi açıp 12. dakikada gerilime kaçan arkadaşın Di-Fi'da tüm foyasının ortaya çıkması",
     ],
     hashtags: ["#DiFi", "#BeniYargıla", "#SinemaKimliği", "#FilmZevki", "#Sinema"],
   },
@@ -58,12 +72,16 @@ export const DIFI_FEATURES: Record<DiFiFeatureId, FeatureSpec> = {
     id: "pharmacy",
     nameTr: "Sinema Eczanesi & Ortam Kalkanı",
     recordingRelativePath: path.join("screens", "03-durumuma-gore-sinema-eczanesi.mp4"),
+    splitScreenExactTr:
+      '0-6 sn (Bölünmüş Ekran): "Durumuma Göre" ekranında "Film", "Sinema Eczanesi Modu" ve Ortam Kalkanı olarak "Yemeklik" seçiliyor. Kutuya birebir "Bugün iş yerinde çok yoruldum, kafamı dağıtacak zeki bir film lazım" yazılıyor ve "Ruh haliniz analiz ediliyor..." görünüyor.',
+    fullscreenExactTr:
+      '6-12 sn (Tam Ekran): "BUGÜNÜN SİNEMA REÇETESİ" başlığı çıkıyor. Altında 3 FİLM reçete ediliyor: 1) "Yıldızlararası" (8.5), 2) "Büyük Budapeşte Oteli" (8.1), 3) "Geliş" (7.6).',
     screenContextPromptTr:
-      'Ekrandaki gerçek Di-Fi kaydında "Durumuma Göre" ekranında FİLM seçilir, "Sinema Eczanesi Modu" ve "Yemeklik" Ortam Kalkanı açılır, günün yorgunluğu yazılır ve sonuçta Büyük Budapeşte Oteli, Geliş ve Yıldızlararası filmlerinden oluşan kişisel Sinema Reçetesi çıkar. Diyalogda yorgun bir günün ardından kafayı dağıtacak film ararken Sinema Eczanesi + Ortam Kalkanı kullanmalarına odaklan.',
+      'Ekrandaki gerçek kayıtta "Sinema Eczanesi Modu" + "Yemeklik" Ortam Kalkanı seçiliyor, iş/gün yorgunluğu yazılıyor ve çıkan reçete filmleri birebir "Yıldızlararası", "Büyük Budapeşte Oteli" ve "Geliş"tir. Diyalogda SADECE bu gerçek reçete filmlerinden ve Sinema Eczanesi + Yemeklik Ortam Kalkanı seçiminden bahset; asla başka film adı uydurma!',
     defaultTopicsTr: [
-      "Çok yorucu bir iş/okul gününden sonra kafayı yormayacak film ararken Di-Fi Sinema Eczanesi'nden kişisel reçete almak",
-      "Aileyle veya yemek yerken garip sahne çıkmasın diye Ortam Kalkanı + Sinema Eczanesi açmak",
-      "Modu düşük olan arkadaşına ilaç gibi gelecek sinema reçetesini 10 saniyede çıkarmak",
+      "İş yerinde çok yorulup kafasını dağıtacak zeki bir film arayan arkadaşın Sinema Eczanesi + Yemeklik kalkanıyla Büyük Budapeşte Oteli reçetesi alması",
+      "Yorgun akşamda hem yemeklik hem zeki film ararken Di-Fi Sinema Eczanesi'nin Yıldızlararası ve Büyük Budapeşte Oteli çıkarması",
+      "Modu düşük arkadaşa Di-Fi Sinema Eczanesi'nden 10 saniyede Bugünün Sinema Reçetesi yazmak",
     ],
     hashtags: ["#DiFi", "#SinemaEczanesi", "#FilmÖnerisi", "#Neİzlesek", "#YemeklikFilm"],
   },

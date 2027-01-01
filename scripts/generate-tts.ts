@@ -10,10 +10,14 @@ import {
   requireGeminiApiKey,
 } from "./lib/env.js";
 import {
-  buildModelChain,
   DEFAULT_TTS_MODELS,
-  withGeminiRetry,
 } from "./lib/gemini-retry.js";
+import {
+  probeAudioDurationSec,
+  synthesizeBatchedTtsToMp3s,
+  synthesizeSingleTtsToMp3,
+  type BatchedTtsSegment,
+} from "./lib/batched-tts.js";
 import type {
   GeneratedCartoonScript,
   GeneratedVideoScript,
@@ -52,21 +56,7 @@ function getArgValue(flag: string): string | undefined {
 }
 
 function probeDurationSec(mediaPath: string): number {
-  const out = execFileSync(
-    "ffprobe",
-    [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration",
-      "-of",
-      "default=noprint_wrappers=1:nokey=1",
-      mediaPath,
-    ],
-    { encoding: "utf-8" }
-  ).trim();
-  const parsed = Number.parseFloat(out);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 3.5;
+  return probeAudioDurationSec(mediaPath);
 }
 
 async function synthesizeToMp3(
@@ -77,91 +67,7 @@ async function synthesizeToMp3(
   mp3OutputPath: string,
   toneHint = "samimi, doğal günlük İstanbul Türkçesiyle, akıcı bir tempoda"
 ): Promise<number> {
-  const audioPart = await withGeminiRetry(
-    `tts-${voiceName}`,
-    async (activeModel) => {
-      const response = await ai.models.generateContent({
-        model: activeModel,
-        contents: [
-          {
-            role: "user",
-            parts: [
-              {
-                text: `Aşağıdaki repliği ${toneHint} seslendir. Sadece metni oku, ek açıklama yapma:\n\n${text}`,
-              },
-            ],
-          },
-        ],
-        config: {
-          responseModalities: ["AUDIO"],
-          speechConfig: {
-            voiceConfig: {
-              prebuiltVoiceConfig: {
-                voiceName,
-              },
-            },
-          },
-        },
-      });
-      const parts = response.candidates?.[0]?.content?.parts ?? [];
-      const found = parts.find((p) => p.inlineData?.data);
-      if (!found?.inlineData?.data) {
-        throw new Error(
-          `Gemini TTS yanıtında ses verisi bulunamadı (model: ${activeModel}, ses: ${voiceName}).`
-        );
-      }
-      return {
-        data: found.inlineData.data,
-        mimeType: found.inlineData.mimeType || "audio/L16;codec=pcm;rate=24000",
-      };
-    },
-    buildModelChain(ttsModel, DEFAULT_TTS_MODELS),
-    3
-  );
-
-  const mimeType = audioPart.mimeType;
-  const audioBuffer = Buffer.from(audioPart.data, "base64");
-  const baseNoExt = mp3OutputPath.replace(/\.mp3$/i, "");
-
-  if (mimeType.toLowerCase().includes("pcm") || mimeType.toLowerCase().includes("l16")) {
-    const pcmPath = `${baseNoExt}-raw.pcm`;
-    fs.writeFileSync(pcmPath, audioBuffer);
-    execFileSync(
-      "ffmpeg",
-      [
-        "-y",
-        "-f",
-        "s16le",
-        "-ar",
-        "24000",
-        "-ac",
-        "1",
-        "-i",
-        pcmPath,
-        "-ar",
-        "44100",
-        "-ac",
-        "2",
-        "-b:a",
-        "192k",
-        mp3OutputPath,
-      ],
-      { stdio: "ignore" }
-    );
-    fs.unlinkSync(pcmPath);
-  } else {
-    const rawExt = mimeType.includes("wav") ? "wav" : "bin";
-    const rawPath = `${baseNoExt}-raw.${rawExt}`;
-    fs.writeFileSync(rawPath, audioBuffer);
-    execFileSync(
-      "ffmpeg",
-      ["-y", "-i", rawPath, "-ar", "44100", "-ac", "2", "-b:a", "192k", mp3OutputPath],
-      { stdio: "ignore" }
-    );
-    fs.unlinkSync(rawPath);
-  }
-
-  return probeDurationSec(mp3OutputPath);
+  return synthesizeSingleTtsToMp3(ai, ttsModel, voiceName, text, mp3OutputPath, toneHint);
 }
 
 export async function generateCartoonTts(
@@ -187,41 +93,58 @@ export async function generateCartoonTts(
   const timedLines: CartoonDialogueLine[] = [];
   let totalDurationSec = 0;
 
-  for (const line of script.lines) {
-    const isChar1 = line.speaker === "char1" || line.speaker === "mert";
-    const voice = isChar1 ? mertVoice : eceVoice;
-    const toneHint =
-      line.expression === "angry"
-        ? "hafif sitemli, enerjik ve doğal Türkçe diyalog tonuyla"
-        : line.expression === "shocked"
-        ? "şaşırmış, heyecanlı ve samimi Türkçe diyalog tonuyla"
-        : line.expression === "happy" || line.expression === "smug"
-        ? "keyifli, gülümseyen ve doğal Türkçe diyalog tonuyla"
-        : "samimi, doğal günlük İstanbul Türkçesiyle";
+  // Group unsynthesized lines by speaker so 5-8 dialogue lines use ONLY 2 TTS API calls total (1 per character)!
+  const char1Batch: BatchedTtsSegment[] = [];
+  const char2Batch: BatchedTtsSegment[] = [];
+  const measuredMap = new Map<string, number>();
 
+  for (const line of script.lines) {
+    const fileName = `${line.id}.mp3`;
+    const latestMp3 = path.join(LATEST_OUTPUT_DIR, fileName);
+    if (options.resume && fs.existsSync(latestMp3) && fs.statSync(latestMp3).size > 1000) {
+      console.log(`[generate-tts] ${line.id} mevcut ses dosyası kullanılıyor (--resume).`);
+      measuredMap.set(line.id, probeDurationSec(latestMp3));
+      continue;
+    }
+    const isChar1 = line.speaker === "char1" || line.speaker === "mert";
+    const seg: BatchedTtsSegment = {
+      id: line.id,
+      text: line.text,
+      outputMp3Path: latestMp3,
+    };
+    if (isChar1) char1Batch.push(seg);
+    else char2Batch.push(seg);
+  }
+
+  if (char1Batch.length > 0) {
+    const char1Durs = await synthesizeBatchedTtsToMp3s(
+      ai,
+      ttsModel,
+      mertVoice,
+      char1Batch,
+      "samimi, enerjik, doğal günlük İstanbul Türkçesi diyalog tonuyla"
+    );
+    for (const [k, v] of char1Durs.entries()) measuredMap.set(k, v);
+  }
+
+  if (char2Batch.length > 0) {
+    const char2Durs = await synthesizeBatchedTtsToMp3s(
+      ai,
+      ttsModel,
+      eceVoice,
+      char2Batch,
+      "samimi, esprili, doğal günlük İstanbul Türkçesi diyalog tonuyla"
+    );
+    for (const [k, v] of char2Durs.entries()) measuredMap.set(k, v);
+  }
+
+  for (const line of script.lines) {
     const fileName = `${line.id}.mp3`;
     const latestMp3 = path.join(LATEST_OUTPUT_DIR, fileName);
     const publicMp3 = path.join(PUBLIC_RUNTIME_DIR, fileName);
-
-    let measuredSec: number;
-    if (options.resume && fs.existsSync(latestMp3) && fs.statSync(latestMp3).size > 1000) {
-      console.log(`[generate-tts] ${line.id} mevcut ses dosyası kullanılıyor (--resume).`);
-      measuredSec = probeDurationSec(latestMp3);
-    } else {
-      console.log(
-        `[generate-tts] ${line.id} (${line.speaker} / ${voice}) seslendiriliyor...`
-      );
-      measuredSec = await synthesizeToMp3(
-        ai,
-        ttsModel,
-        voice,
-        line.text,
-        latestMp3,
-        toneHint
-      );
-    }
     fs.copyFileSync(latestMp3, publicMp3);
 
+    const measuredSec = measuredMap.get(line.id) ?? probeDurationSec(latestMp3);
     // Add 0.25s natural beat after each spoken line
     const paddedSec = Number((measuredSec + 0.25).toFixed(2));
     totalDurationSec += paddedSec;
