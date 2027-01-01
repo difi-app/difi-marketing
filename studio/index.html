@@ -2261,19 +2261,27 @@
       renderRedditReadiness();
       const tr = getRedditTracker();
       const dismissedSet = new Set(tr.dismissedIds || []);
+      const doneSet = new Set(tr.doneIds || []);
       const visibleAll = rList.filter(o => !dismissedSet.has(o.id) && !dismissedSet.has(o.url));
+      const openAll = visibleAll.filter(o => !doneSet.has(o.id));
+      const doneAll = visibleAll.filter(o => doneSet.has(o.id));
       const hiddenCount = rList.length - visibleAll.length;
 
       const sc = document.getElementById("subCountRedditComments");
-      if (sc) sc.textContent = String(visibleAll.length);
+      if (sc) sc.textContent = String(openAll.length);
       const cAll = document.getElementById("rfCountAll");
       const cDev = document.getElementById("rfCountDev");
       const cFilm = document.getElementById("rfCountFilm");
       const cNat = document.getElementById("rfCountNat");
-      if (cAll) cAll.textContent = String(visibleAll.length);
-      if (cDev) cDev.textContent = String(visibleAll.filter(o => o.category === "app_community").length);
-      if (cFilm) cFilm.textContent = String(visibleAll.filter(o => (o.category || "karma_boost") === "karma_boost").length);
-      if (cNat) cNat.textContent = String(visibleAll.filter(o => o.category === "natural_mention").length);
+      if (cAll) cAll.textContent = String(openAll.length);
+      if (cDev) cDev.textContent = String(openAll.filter(o => o.category === "app_community").length);
+      if (cFilm) cFilm.textContent = String(openAll.filter(o => (o.category || "karma_boost") === "karma_boost").length);
+      if (cNat) cNat.textContent = String(openAll.filter(o => o.category === "natural_mention").length);
+
+      const sideReddit = document.getElementById("countReddit");
+      if (sideReddit && currentState) {
+        sideReddit.textContent = String(openAll.length + (currentState.redditDiscussionPosts || []).length);
+      }
 
       const restoreBtn = document.getElementById("redditRestoreDismissedBtn");
       if (restoreBtn) {
@@ -2287,57 +2295,72 @@
 
       const rEl = document.getElementById("redditContainer");
       const filtered = redditFilter === "all"
-        ? visibleAll
-        : visibleAll.filter(o => (o.category || "karma_boost") === redditFilter);
+        ? openAll
+        : openAll.filter(o => (o.category || "karma_boost") === redditFilter);
 
-      if (filtered.length === 0) {
-        rEl.innerHTML = `<div class="empty-state"><h3>Bu kategoride aktif fırsat kalmadı</h3><p>Yukarıdan Tümü filtresini seçebilir veya Şimdi Tara butonuna basabilirsin.</p></div>`;
-        return;
-      }
+      const openHtml = filtered.length === 0
+        ? `<div class="empty-state"><h3>Bu kategoride bekleyen fırsat kalmadı ✓</h3><p>Yeni taze gönderiler 2 saatte bir otomatik gelir veya yukarıdan Şimdi Tara'ya basabilirsin.</p></div>`
+        : filtered.map(o => {
+          const cat = o.category || "karma_boost";
+          const catTagClass = cat === "app_community" ? "tag-ok" : cat === "natural_mention" ? "tag-gold" : "";
+          const catFallback = cat === "app_community" ? "Geliştirici Aktifliği" : cat === "natural_mention" ? "Doğal Fırsat" : "Hızlı Karma";
+          const defaultTip = cat === "app_community"
+            ? "Sildirmeme kuralı: Bu yorumda kesinlikle Di-Fi adı veya link verme; saf geliştirici desteği 9:1 topluluk kuralını doldurur."
+            : cat === "natural_mention"
+            ? "Sildirmeme kuralı: Önce soruyu gerçekten yanıtla, asla direkt URL yapıştırma."
+            : "Sildirmeme kuralı: Sadece faydalı film/dizi önerisi bırak; en hızlı comment karma buradan gelir.";
+          const tipText = o.ruleTipTr || defaultTip;
+          const ageStr = formatPostAgeTr(o.createdUtc);
+          const metaParts = [];
+          if (ageStr) metaParts.push(ageStr);
+          if (typeof o.score === "number") metaParts.push(`▲ ${o.score}`);
+          if (typeof o.numComments === "number") metaParts.push(`💬 ${o.numComments}`);
+          const metaHtml = metaParts.length > 0
+            ? `<span class="page-meta" style="margin:0;">${escapeHtml(metaParts.join(" · "))}</span>`
+            : "";
 
-      rEl.innerHTML = filtered.map(o => {
-        const cat = o.category || "karma_boost";
-        const catTagClass = cat === "app_community" ? "tag-ok" : cat === "natural_mention" ? "tag-gold" : "";
-        const catFallback = cat === "app_community" ? "Geliştirici Aktifliği" : cat === "natural_mention" ? "Doğal Fırsat" : "Hızlı Karma";
-        const isDone = tr.doneIds.includes(o.id);
-        const defaultTip = cat === "app_community"
-          ? "Sildirmeme kuralı: Bu yorumda kesinlikle Di-Fi adı veya link verme; saf geliştirici desteği 9:1 topluluk kuralını doldurur."
-          : cat === "natural_mention"
-          ? "Sildirmeme kuralı: Önce soruyu gerçekten yanıtla, asla direkt URL yapıştırma."
-          : "Sildirmeme kuralı: Sadece faydalı film/dizi önerisi bırak; en hızlı comment karma buradan gelir.";
-        const tipText = o.ruleTipTr || defaultTip;
-        const ageStr = formatPostAgeTr(o.createdUtc);
-        const metaParts = [];
-        if (ageStr) metaParts.push(ageStr);
-        if (typeof o.score === "number") metaParts.push(`▲ ${o.score}`);
-        if (typeof o.numComments === "number") metaParts.push(`💬 ${o.numComments}`);
-        const metaHtml = metaParts.length > 0
-          ? `<span class="page-meta" style="margin:0;">${escapeHtml(metaParts.join(" · "))}</span>`
-          : "";
-
-        return `
-          <article class="item-card ${isDone ? "is-done" : ""}">
-            <div class="item-top">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span class="tag tag-gold">r/${escapeHtml(o.subreddit)}</span>
-                <span class="tag ${isDone ? "tag-ok" : catTagClass}">${isDone ? "Yorum Atıldı ✓" : escapeHtml(o.goalLabelTr || catFallback)}</span>
+          return `
+            <article class="item-card">
+              <div class="item-top">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="tag tag-gold">r/${escapeHtml(o.subreddit)}</span>
+                  <span class="tag ${catTagClass}">${escapeHtml(o.goalLabelTr || catFallback)}</span>
+                </div>
+                ${metaHtml}
               </div>
-              ${metaHtml}
+              <h3 class="item-title">${escapeHtml(o.title)}</h3>
+              <p class="item-note">${escapeHtml(o.whyRelevantTr)}</p>
+              <div class="rule-tip-box">${escapeHtml(tipText)}</div>
+              <div class="quote-block">${escapeHtml(o.suggestedReplyEn)}</div>
+              <div class="translation-line">${escapeHtml(o.suggestedReplyTr)}</div>
+              <div class="item-actions">
+                <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>İngilizce Cevabı Kopyala</button>
+                <a class="btn btn-ghost btn-sm" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Reddit'te Aç</a>
+                <button class="btn btn-gold btn-sm" onclick='markOpportunityDone(${JSON.stringify(o.id)}, ${JSON.stringify(o.subreddit)})'>Yorumu Attım (+1)</button>
+                <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick='dismissRedditOpportunity(${JSON.stringify(o.id)}, ${JSON.stringify(o.url)})' title="Silinmiş veya ilgilenmediğin gönderiyi listeden gizle">✕ Silinmiş / Kaldır</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+      const doneDrawer = doneAll.length > 0
+        ? `<details style="margin-top:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 16px;">
+            <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); font-weight:500;">Yorum Atılan Geçmişi Göster (${doneAll.length})</summary>
+            <div style="margin-top:12px;">
+              ${doneAll.map(o => `
+                <div class="history-row" style="padding:10px 0;">
+                  <div>
+                    <div class="history-title" style="font-size:13px;">r/${escapeHtml(o.subreddit)} · ${escapeHtml(o.title)}</div>
+                    <div class="page-meta" style="margin:2px 0 0;"><a href="${escapeHtml(o.url)}" target="_blank" rel="noopener" style="color:var(--text-tertiary);">Reddit bağlantısı</a></div>
+                  </div>
+                  <span class="status-chip"><span class="dot dot-ok"></span>Yorum Atıldı ✓</span>
+                </div>
+              `).join("")}
             </div>
-            <h3 class="item-title">${escapeHtml(o.title)}</h3>
-            <p class="item-note">${escapeHtml(o.whyRelevantTr)}</p>
-            <div class="rule-tip-box">${escapeHtml(tipText)}</div>
-            <div class="quote-block">${escapeHtml(o.suggestedReplyEn)}</div>
-            <div class="translation-line">${escapeHtml(o.suggestedReplyTr)}</div>
-            <div class="item-actions">
-              <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>İngilizce Cevabı Kopyala</button>
-              <a class="btn btn-ghost btn-sm" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Reddit'te Aç</a>
-              <button class="btn btn-gold btn-sm" onclick='markOpportunityDone(${JSON.stringify(o.id)}, ${JSON.stringify(o.subreddit)})' ${isDone ? "disabled" : ""}>${isDone ? "Kaydedildi ✓" : "Yorumu Attım (+1)"}</button>
-              <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick='dismissRedditOpportunity(${JSON.stringify(o.id)}, ${JSON.stringify(o.url)})' title="Silinmiş veya ilgilenmediğin gönderiyi listeden gizle">✕ Silinmiş / Kaldır</button>
-            </div>
-          </article>
-        `;
-      }).join("");
+          </details>`
+        : "";
+
+      rEl.innerHTML = openHtml + doneDrawer;
     }
 
     function toggleArchivePlayer(vidId) {
