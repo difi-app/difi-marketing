@@ -1,4 +1,10 @@
 {
   "lastFeature": "roast",
-  "updatedAt": "2027-01-01T17:41:18.603Z"
+  "variantCursor": {
+    "duo": 0,
+    "finder": 0,
+    "roast": 0,
+    "pharmacy": 0
+  },
+  "updatedAt": "2027-01-01T19:39:00.000Z"
 }

@@ -39,13 +39,11 @@ async function main() {
 
   if (mode === "cartoon") {
     const feature = pickNextFeature(featureArg);
-    const topic =
-      getArgValue("--topic") ||
-      (feature.id === "duo" ? await pickTrendingTopic() : pickFeatureTopic(feature));
+    const topic = getArgValue("--topic") || pickFeatureTopic(feature);
     const primeSlot = await computeSmartScheduleSlot("cartoon");
 
     console.log(
-      `[pipeline] Mod: cartoon | Özellik: ${feature.nameTr} | Konu: ${topic} | Önerilen Saat: ${primeSlot.labelTr}`
+      `[pipeline] Mod: cartoon | Özellik: ${feature.nameTr} (${feature.variantId || feature.id}) | Kayıt: ${feature.recordingRelativePath} | Önerilen Saat: ${primeSlot.labelTr}`
     );
 
     const script = await generateCartoonScript(topic, feature);

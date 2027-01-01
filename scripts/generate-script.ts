@@ -135,7 +135,7 @@ CANLI 3 PLATFORM PERFORMANS PRENSİPLERİ (${aiBrain.postsAnalyzedCount} gerçek
     : "";
 
   console.log(
-    `[generate-script] Özellik: ${feature.nameTr} (${feature.id}) | İkili: ${variety.character1Name} & ${variety.character2Name} | Ortam: ${variety.backgroundScene} | Aksesuar: ${variety.character1Style.accessory}/${variety.character2Style.accessory}${aiBrain ? " | AI Beyin: AKTİF" : ""}`
+    `[generate-script] Özellik: ${feature.nameTr} (${feature.variantId || feature.id}) | İkili: ${variety.character1Name} & ${variety.character2Name} | Ortam: ${variety.backgroundScene} | Aksesuar: ${variety.character1Style.accessory}/${variety.character2Style.accessory}${aiBrain ? " | AI Beyin: AKTİF" : ""}`
   );
 
   const prompt = `

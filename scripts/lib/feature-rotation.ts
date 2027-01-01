@@ -4,15 +4,26 @@ import { APP_RECORDINGS_DIR, ensureDir, getOptionalEnv, ROOT_DIR } from "./env.j
 
 export type DiFiFeatureId = "duo" | "finder" | "roast" | "pharmacy";
 
+export interface FeatureVariantSpec {
+  variantId: string;
+  recordingRelativePath: string;
+  splitScreenExactTr: string;
+  fullscreenExactTr: string;
+  screenContextPromptTr: string;
+  defaultTopicsTr: string[];
+}
+
 export interface FeatureSpec {
   id: DiFiFeatureId;
   nameTr: string;
+  variantId?: string;
   recordingRelativePath: string;
   splitScreenExactTr: string;
   fullscreenExactTr: string;
   screenContextPromptTr: string;
   defaultTopicsTr: string[];
   hashtags: string[];
+  variants: FeatureVariantSpec[];
 }
 
 export const DIFI_FEATURES: Record<DiFiFeatureId, FeatureSpec> = {
@@ -29,61 +40,220 @@ export const DIFI_FEATURES: Record<DiFiFeatureId, FeatureSpec> = {
     defaultTopicsTr: [
       "Biri bilimkurgu diğeri aksiyon-gerilim isteyen ikilinin Di-Fi İki Kişilik Mod ile %94 zevk uyumu yakalaması",
       "Pazar akşamı 45 dakika fragman izleyip uykusu gelen arkadaşların 10 saniyede ortak film bulması",
-      "İlk kez film gecesi yapan ikilinin zevklerini karşılaştırıp %94 uyum çıkmasına şaşırması",
-      "Ev arkadaşlarının kumanda kavgasını Di-Fi İki Kişilik Mod ile bitirmesi",
     ],
     hashtags: ["#DiFi", "#FilmÖnerisi", "#Neİzlesek", "#İkiKişilikMod", "#Sinema"],
+    variants: [
+      {
+        variantId: "duo-scifi",
+        recordingRelativePath: path.join("screens", "02-iki-kisilik-mod.mp4"),
+        splitScreenExactTr:
+          '0-5 sn (Bölünmüş Ekran): "İki Kişilik Mod" ekranında "Aynı Telefondan" ve "Film" seçiliyor; nota "Bilimkurgu, aksiyonu bol olsun" yazılıp sevilen filmler giriliyor.',
+        fullscreenExactTr:
+          '5-11 sn (Tam Ekran): Sonuç ekranında büyük puntolarla "ZEVK UYUMU %94" çıkıyor. Altında 3 FİLM listeleniyor: "Yıldızlararası" (8.5), "Dune: Çöl Gezegeni Bölüm İki" (8.3) ve "Başlangıç" (8.4).',
+        screenContextPromptTr:
+          'Ekrandaki gerçek kayıtta Zevk Uyumu birebir "%94" çıkar ve önerilen filmler birebir "Yıldızlararası", "Dune: Çöl Gezegeni Bölüm İki" ve "Başlangıç"tır. Başka film/yüzde/dizi uydurma!',
+        defaultTopicsTr: [
+          "Biri bilimkurgu diğeri aksiyon isteyen ikilinin Di-Fi İki Kişilik Mod ile %94 zevk uyumu yakalaması",
+          "Ev arkadaşlarının 40 dakikalık kumanda kavgasını %94 uyum ve Yıldızlararası/Dune ile 10 saniyede bitirmesi",
+        ],
+      },
+      {
+        variantId: "duo-comedy",
+        recordingRelativePath: path.join("screens", "02b-iki-kisilik-komedi.mp4"),
+        splitScreenExactTr:
+          '0-5 sn (Bölünmüş Ekran): "İki Kişilik Mod" ekranında "Aynı Telefondan" seçiliyor; nota "Komedi ve zeki gizem karışımı olsun" yazılıp "Bıçaklar Çekildi, Parazit, Can Dostum" giriliyor.',
+        fullscreenExactTr:
+          '5-11 sn (Tam Ekran): Sonuç ekranında büyük puntolarla "ZEVK UYUMU %91" çıkıyor. Altında 3 FİLM listeleniyor: "Bıçaklar Çekildi" (7.8), "Can Dostum" (8.3) ve "Parazit" (8.5).',
+        screenContextPromptTr:
+          'Ekrandaki gerçek kayıtta Zevk Uyumu birebir "%91" çıkar ve önerilen filmler birebir "Bıçaklar Çekildi", "Can Dostum" ve "Parazit"tir. SADECE bu %91 sonucundan ve bu 3 filmden bahset!',
+        defaultTopicsTr: [
+          "Biri sıcak komedi diğeri zeki polisiye isteyen çiftin Di-Fi İki Kişilik Mod ile %91 uyum yakalayıp Bıçaklar Çekildi ve Can Dostum'da buluşması",
+          "Zıt film zevkine sahip iki arkadaşın %91 uyumla Parazit ve Bıçaklar Çekildi çıkarmasına şaşırması",
+        ],
+      },
+      {
+        variantId: "duo-thriller",
+        recordingRelativePath: path.join("screens", "02c-iki-kisilik-gerilim.mp4"),
+        splitScreenExactTr:
+          '0-5 sn (Bölünmüş Ekran): "İki Kişilik Mod" ekranında "Aynı Telefondan" seçiliyor; nota "Finali ters köşe gerilim olsun" yazılıp "Prestij, Kayıp Kız, Zindan Adası" giriliyor.',
+        fullscreenExactTr:
+          '5-11 sn (Tam Ekran): Sonuç ekranında büyük puntolarla "ZEVK UYUMU %96" çıkıyor. Altında 3 FİLM listeleniyor: "Prestij" (8.2), "Kayıp Kız" (7.9) ve "Görünmeyen Misafir" (8.1).',
+        screenContextPromptTr:
+          'Ekrandaki gerçek kayıtta Zevk Uyumu birebir "%96" çıkar ve önerilen filmler birebir "Prestij", "Kayıp Kız" ve "Görünmeyen Misafir"dir. SADECE bu %96 uyumdan ve bu 3 gerilim filminden bahset!',
+        defaultTopicsTr: [
+          "Ters köşe gerilim gecesi planlayan ikilinin Di-Fi İki Kişilik Mod'da %96 zevk uyumu kırıp Prestij ve Görünmeyen Misafir çıkarması",
+          "Gece yarısı uykuyu kaçıracak gerilim ararken %96 uyumla Kayıp Kız ve Prestij'de anında anlaşmak",
+        ],
+      },
+    ],
   },
   finder: {
     id: "finder",
     nameTr: "Akıllı Bulucu (Neydi O Film? / Kareden Bul)",
     recordingRelativePath: path.join("screens", "05-akilli-bulucu.mp4"),
     splitScreenExactTr:
-      '0-5 sn (Bölünmüş Ekran): "Akıllı Bulucu" açılıyor, "Neydi O Film?" sekmesinde arama kutusuna birebir "Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var" yazılıyor ve "Anlattığın sahne ayrıntıları ayrıştırılıyor..." görünüyor.',
+      '0-5 sn (Bölünmüş Ekran): "Akıllı Bulucu" açılıyor, "Neydi O Film?" sekmesinde arama kutusuna birebir "Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var" yazılıyor.',
     fullscreenExactTr:
       '5-10 sn (Tam Ekran): "Yüksek Eşleşme Güveni" kutusu çıkıyor ve altında 2 FİLM listeleniyor: 1) "Başlangıç" (Inception, 2010 · 8.4), 2) "Zindan Adası" (2010 · 8.2).',
     screenContextPromptTr:
-      'Ekrandaki gerçek kayıtta yazılan sahne birebir "Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var"dır ve çıkan filmler birebir "Başlangıç" (Inception) ile "Zindan Adası"dır. Diyalogda mutlaka bu dönen topaç / rüya içinde rüya sahnesinden ve Başlangıç / Zindan Adası sonuçlarından bahset; asla başka film/sahne uydurma!',
+      'Ekrandaki gerçek kayıtta yazılan sahne birebir "Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var"dır ve çıkan filmler birebir "Başlangıç" ile "Zindan Adası"dır.',
     defaultTopicsTr: [
-      "Aklında sadece rüya içinde rüya ve dönen topaç sahnesi kalan filmin adını hatırlayamayan arkadaşın Di-Fi Akıllı Bulucu ile 3 saniyede Başlangıç'ı bulması",
-      "Yorumlarda saatlerce 'bu filmin adı ne?' diye sormak yerine sahneyi yazıp saniyede Başlangıç'ı bulmak",
-      "Gece yarısı adını unuttuğu o topaçlı filmi arkadaşına anlatamayıp Di-Fi Neydi O Film ile anında çözmek",
+      "Aklında sadece rüya içinde rüya ve dönen topaç sahnesi kalan filmin adını Di-Fi Akıllı Bulucu ile 3 saniyede bulmak",
     ],
     hashtags: ["#DiFi", "#NeydiOFilm", "#KaredenBul", "#FilmÖnerisi", "#Sinema"],
+    variants: [
+      {
+        variantId: "finder-inception",
+        recordingRelativePath: path.join("screens", "05-akilli-bulucu.mp4"),
+        splitScreenExactTr:
+          '0-5 sn (Bölünmüş Ekran): "Akıllı Bulucu" → "Neydi O Film?" sekmesinde kutuya birebir "Rüya içinde rüyaya giriyorlar, finalde dönen topaç sahnesi var" yazılıyor.',
+        fullscreenExactTr:
+          '5-10 sn (Tam Ekran): "Yüksek Eşleşme Güveni" kutusu ve altında birebir "Başlangıç" (8.4) ile "Zindan Adası" (8.2) filmleri çıkıyor.',
+        screenContextPromptTr:
+          'Ekrandaki kayıtta dönen topaç / rüya içinde rüya sahnesi yazılıyor ve birebir "Başlangıç" ile "Zindan Adası" çıkıyor. Sadece bu sahne ve bu filmlerden bahset!',
+        defaultTopicsTr: [
+          "Aklında sadece rüya içinde rüya ve dönen topaç sahnesi kalan filmi 3 saniyede Başlangıç diye bulmak",
+        ],
+      },
+      {
+        variantId: "finder-truman",
+        recordingRelativePath: path.join("screens", "05b-akilli-bulucu-truman.mp4"),
+        splitScreenExactTr:
+          '0-5 sn (Bölünmüş Ekran): "Akıllı Bulucu" → "Neydi O Film?" sekmesinde kutuya birebir "Hayatı gizli kameralarla 24 saat yayınlanan adam gerçeği fark ediyor" yazılıyor.',
+        fullscreenExactTr:
+          '5-10 sn (Tam Ekran): "Yüksek Eşleşme Güveni" kutusu ve altında birebir "Truman Show" (1998 · 8.2) ile "Sil Baştan" (2004 · 8.1) filmleri çıkıyor.',
+        screenContextPromptTr:
+          'Ekrandaki kayıtta gizli kameralarla 24 saat yayınlanan adam sahnesi yazılıyor ve birebir "Truman Show" ile "Sil Baştan" çıkıyor. Sadece bu sahne ve bu 2 filmden bahset!',
+        defaultTopicsTr: [
+          "Hayatı 24 saat gizli kameralarla yayınlanan adamın filmini bir türlü hatırlamayıp Di-Fi Neydi O Film ile saniyede Truman Show diye bulmak",
+        ],
+      },
+      {
+        variantId: "finder-matrix",
+        recordingRelativePath: path.join("screens", "05c-akilli-bulucu-matrix.mp4"),
+        splitScreenExactTr:
+          '0-5 sn (Bölünmüş Ekran): "Akıllı Bulucu" → "Neydi O Film?" sekmesinde kutuya birebir "Kırmızı hap mı mavi hap mı diye soruyorlar, mermilerden eğilerek kaçıyor" yazılıyor.',
+        fullscreenExactTr:
+          '5-10 sn (Tam Ekran): "Yüksek Eşleşme Güveni" kutusu ve altında birebir "Matrix" (1999 · 8.3) ile "Blade Runner 2049: Bıçak Sırtı" (2017 · 7.6) filmleri çıkıyor.',
+        screenContextPromptTr:
+          'Ekrandaki kayıtta kırmızı hap / mavi hap ve mermilerden eğilerek kaçma sahnesi yazılıyor ve birebir "Matrix" ile "Blade Runner 2049" çıkıyor. Sadece bu sahne ve bu filmlerden bahset!',
+        defaultTopicsTr: [
+          "Reels'te gördüğü kırmızı hap ve mermilerden kaçış sahnesini yorumlarda sormak yerine Di-Fi Akıllı Bulucu ile 3 saniyede Matrix diye bulmak",
+        ],
+      },
+    ],
   },
   roast: {
     id: "roast",
     nameTr: "İzleme Kimliğim & Beni Yargıla",
     recordingRelativePath: path.join("screens", "08-izleme-kimligi-ve-beni-yargila.mp4"),
     splitScreenExactTr:
-      '0-3.5 sn (Bölünmüş Ekran): "İzleme Kimliğim" kartı görünüyor. Kartta birebir şu başlık yazıyor: "Gece Yarısı Kurgu Avcısı". Altındaki maddeler: "Ters Köşe Tutkunu", "Atmosferik Bilimkurgu", "Nolan & Villeneuve Hayranı" ve Baskın Tür: "Bilimkurgu".',
+      '0-3.5 sn (Bölünmüş Ekran): "İzleme Kimliğim" kartında birebir "Gece Yarısı Kurgu Avcısı" başlığı ve "Nolan & Villeneuve Hayranı" yazıyor.',
     fullscreenExactTr:
-      '3.5-12 sn (Tam Ekran): "Beni Yargıla" (Zevk Eleştirisi) ekranı görünüyor. Kart başlığı birebir: "Her Filmde Zaman Yolculuğu Olmasa Uyuyamayanlar Derneği Başkanı". Altındaki 3 eleştiri maddesi birebir: 1) "Listede Christopher Nolan neredeyse kira ödüyor", 2) "Hafif komedi açıp 12. dakikada gerilime kaçıyorsun", 3) "Finali açıklamalı YouTube videosu izlemeden rahat edemiyorsun".',
+      '3.5-12 sn (Tam Ekran): "Beni Yargıla" kartında birebir "Her Filmde Zaman Yolculuğu Olmasa Uyuyamayanlar Derneği Başkanı" ve "Listede Christopher Nolan neredeyse kira ödüyor" yazıyor.',
     screenContextPromptTr:
-      'ÇOK KRİTİK — ASLA SAHTE ALINTI UYDURMA! Split sahnede (3. replik) SADECE ekranda gerçekten yazan "Gece Yarısı Kurgu Avcısı" veya "Nolan & Villeneuve Hayranı" ifadesini oku. Fullscreen sahnede (4. replik) SADECE ekranda gerçekten yazan "Listede Christopher Nolan neredeyse kira ödüyor", "Hafif komedi açıp 12. dakikada gerilime kaçıyorsun", "Finali açıklamalı YouTube videosu izlemeden rahat edemiyorsun" veya "Her Filmde Zaman Yolculuğu Olmasa Uyuyamayanlar Derneği Başkanı" cümlelerinden birini birebir tırnak içinde veya doğal şekilde oku!',
+      'ASLA SAHTE ALINTI UYDURMA! Sadece ekranda gerçekten yazan başlık ve maddeleri oku.',
     defaultTopicsTr: [
-      "Kendini büyük sinema gurmesi sanan arkadaşa Di-Fi Beni Yargıla'nın 'Listede Christopher Nolan neredeyse kira ödüyor' diye laf sokması",
-      "İzleme Kimliği kartında 'Gece Yarısı Kurgu Avcısı' çıkıp Beni Yargıla'da fena rezil olmak",
-      "Hafif komedi açıp 12. dakikada gerilime kaçan arkadaşın Di-Fi'da tüm foyasının ortaya çıkması",
+      "Kendini sinema gurmesi sanan arkadaşa Di-Fi Beni Yargıla'nın laf sokması",
     ],
     hashtags: ["#DiFi", "#BeniYargıla", "#SinemaKimliği", "#FilmZevki", "#Sinema"],
+    variants: [
+      {
+        variantId: "roast-nolan",
+        recordingRelativePath: path.join("screens", "08-izleme-kimligi-ve-beni-yargila.mp4"),
+        splitScreenExactTr:
+          '0-3.5 sn (Bölünmüş Ekran): "İzleme Kimliğim" kartında birebir "Gece Yarısı Kurgu Avcısı" başlığı ve "Ters Köşe Tutkunu / Atmosferik Bilimkurgu / Nolan & Villeneuve Hayranı" yazıyor.',
+        fullscreenExactTr:
+          '3.5-12 sn (Tam Ekran): "Beni Yargıla" kartında birebir "Her Filmde Zaman Yolculuğu Olmasa Uyuyamayanlar Derneği Başkanı" başlığı ve şu 3 madde yazıyor: "Listede Christopher Nolan neredeyse kira ödüyor", "Hafif komedi açıp 12. dakikada gerilime kaçıyorsun", "Finali açıklamalı YouTube videosu izlemeden rahat edemiyorsun".',
+        screenContextPromptTr:
+          'ASLA SAHTE ALINTI UYDURMA! Split sahnede SADECE "Gece Yarısı Kurgu Avcısı" veya "Nolan & Villeneuve Hayranı" de. Fullscreen sahnede SADECE "Listede Christopher Nolan neredeyse kira ödüyor", "Hafif komedi açıp 12. dakikada gerilime kaçıyorsun" veya "Finali açıklamalı YouTube videosu izlemeden rahat edemiyorsun" cümlelerinden birini birebir oku!',
+        defaultTopicsTr: [
+          "Kendini büyük sinema gurmesi sanan arkadaşa Di-Fi Beni Yargıla'nın 'Listede Christopher Nolan neredeyse kira ödüyor' diye laf sokması",
+        ],
+      },
+      {
+        variantId: "roast-nostalji",
+        recordingRelativePath: path.join("screens", "08b-beni-yargila-nostalji.mp4"),
+        splitScreenExactTr:
+          '0-3.5 sn (Bölünmüş Ekran): "İzleme Kimliğim" kartında birebir "Konfor Alanı Müptelası" başlığı ve "Klasik Komedi Tutkunu / Tekrar İzleme Ustası" yazıyor.',
+        fullscreenExactTr:
+          '3.5-12 sn (Tam Ekran): "Beni Yargıla" kartında birebir "Aynı 3 Diziyi 7. Kez Açıp Yeni Bir Şey İzledim Sananlar Kulübü" başlığı ve şu 3 madde yazıyor: "Fragman izleme süren film izleme sürenden uzun", "Yeni diziye başlamaya korkup 10 dakikada klasiklere dönüyorsun", "Listende 2015 sonrası yapım görünce hafif panikliyorsun".',
+        screenContextPromptTr:
+          'ASLA SAHTE ALINTI UYDURMA! Split sahnede SADECE "Konfor Alanı Müptelası" ifadesini oku. Fullscreen sahnede SADECE "Aynı 3 Diziyi 7. Kez Açıp Yeni Bir Şey İzledim Sananlar Kulübü" veya "Fragman izleme süren film izleme sürenden uzun" cümlelerinden birini birebir oku!',
+        defaultTopicsTr: [
+          "Yeni diziye başlamaya korkup hep aynı 3 diziyi açan arkadaşın Di-Fi Beni Yargıla'da 'Konfor Alanı Müptelası' çıkıp ifşa olması",
+        ],
+      },
+      {
+        variantId: "roast-gerilim",
+        recordingRelativePath: path.join("screens", "08c-beni-yargila-gerilim.mp4"),
+        splitScreenExactTr:
+          '0-3.5 sn (Bölünmüş Ekran): "İzleme Kimliğim" kartında birebir "Gece 2\'de Işık Açık Gerilimci" başlığı ve "Psikolojik Gerilim Tutkunu / Ters Köşe Dedektifi" yazıyor.',
+        fullscreenExactTr:
+          '3.5-12 sn (Tam Ekran): "Beni Yargıla" kartında birebir "Mutlu Son Görünce Göz Deviren Psikolojik Gerilim Bağımlısı" başlığı ve şu 3 madde yazıyor: "Sıcak bir aile filmi açınca ters köşe bekleyip geriliyorsun", "Finalde herkes hayatta kalırsa filme 4 puan kırıyorsun", "Gece yarısı gerilim izleyip koridor ışığını açık bırakıyorsun".',
+        screenContextPromptTr:
+          'ASLA SAHTE ALINTI UYDURMA! Split sahnede SADECE "Gece 2\'de Işık Açık Gerilimci" ifadesini oku. Fullscreen sahnede SADECE "Finalde herkes hayatta kalırsa filme 4 puan kırıyorsun", "Sıcak bir aile filmi açınca ters köşe bekleyip geriliyorsun" veya "Gece yarısı gerilim izleyip koridor ışığını açık bırakıyorsun" cümlelerinden birini birebir oku!',
+        defaultTopicsTr: [
+          "Hafif bir şey açalım deyip arkadaşlara hep gerilim izleten kişinin Di-Fi'da 'Gece 2'de Işık Açık Gerilimci' çıkması",
+        ],
+      },
+    ],
   },
   pharmacy: {
     id: "pharmacy",
     nameTr: "Sinema Eczanesi & Ortam Kalkanı",
     recordingRelativePath: path.join("screens", "03-durumuma-gore-sinema-eczanesi.mp4"),
     splitScreenExactTr:
-      '0-6 sn (Bölünmüş Ekran): "Durumuma Göre" ekranında "Film", "Sinema Eczanesi Modu" ve Ortam Kalkanı olarak "Yemeklik" seçiliyor. Kutuya birebir "Bugün iş yerinde çok yoruldum, kafamı dağıtacak zeki bir film lazım" yazılıyor ve "Ruh haliniz analiz ediliyor..." görünüyor.',
+      '0-6 sn (Bölünmüş Ekran): "Durumuma Göre" ekranında "Sinema Eczanesi Modu" ve "Yemeklik" Ortam Kalkanı seçilip iş yorgunluğu yazılıyor.',
     fullscreenExactTr:
-      '6-12 sn (Tam Ekran): "BUGÜNÜN SİNEMA REÇETESİ" başlığı çıkıyor. Altında 3 FİLM reçete ediliyor: 1) "Yıldızlararası" (8.5), 2) "Büyük Budapeşte Oteli" (8.1), 3) "Geliş" (7.6).',
+      '6-12 sn (Tam Ekran): "BUGÜNÜN SİNEMA REÇETESİ" altında "Yıldızlararası" (8.5), "Büyük Budapeşte Oteli" (8.1) ve "Geliş" (7.6) çıkıyor.',
     screenContextPromptTr:
-      'Ekrandaki gerçek kayıtta "Sinema Eczanesi Modu" + "Yemeklik" Ortam Kalkanı seçiliyor, iş/gün yorgunluğu yazılıyor ve çıkan reçete filmleri birebir "Yıldızlararası", "Büyük Budapeşte Oteli" ve "Geliş"tir. Diyalogda SADECE bu gerçek reçete filmlerinden ve Sinema Eczanesi + Yemeklik Ortam Kalkanı seçiminden bahset; asla başka film adı uydurma!',
+      'Ekrandaki gerçek kayıtta çıkan reçete filmlerinden ve seçilen Ortam Kalkanı etiketinden bahset; başka film uydurma!',
     defaultTopicsTr: [
-      "İş yerinde çok yorulup kafasını dağıtacak zeki bir film arayan arkadaşın Sinema Eczanesi + Yemeklik kalkanıyla Büyük Budapeşte Oteli reçetesi alması",
-      "Yorgun akşamda hem yemeklik hem zeki film ararken Di-Fi Sinema Eczanesi'nin Yıldızlararası ve Büyük Budapeşte Oteli çıkarması",
-      "Modu düşük arkadaşa Di-Fi Sinema Eczanesi'nden 10 saniyede Bugünün Sinema Reçetesi yazmak",
+      "Yorucu günün ardından Di-Fi Sinema Eczanesi'nden kişisel film reçetesi almak",
     ],
-    hashtags: ["#DiFi", "#SinemaEczanesi", "#FilmÖnerisi", "#Neİzlesek", "#YemeklikFilm"],
+    hashtags: ["#DiFi", "#SinemaEczanesi", "#FilmÖnerisi", "#Neİzlesek", "#OrtamKalkanı"],
+    variants: [
+      {
+        variantId: "pharmacy-yemeklik",
+        recordingRelativePath: path.join("screens", "03-durumuma-gore-sinema-eczanesi.mp4"),
+        splitScreenExactTr:
+          '0-6 sn (Bölünmüş Ekran): "Durumuma Göre" → "Sinema Eczanesi Modu" ve "Yemeklik" Ortam Kalkanı seçiliyor, "Bugün iş yerinde çok yoruldum, kafamı dağıtacak zeki bir film lazım" yazılıyor.',
+        fullscreenExactTr:
+          '6-12 sn (Tam Ekran): "BUGÜNÜN SİNEMA REÇETESİ" altında birebir "Yıldızlararası" (8.5), "Büyük Budapeşte Oteli" (8.1) ve "Geliş" (7.6) çıkıyor.',
+        screenContextPromptTr:
+          'Ekrandaki kayıtta "Sinema Eczanesi Modu" + "Yemeklik" seçiliyor ve birebir "Yıldızlararası", "Büyük Budapeşte Oteli" ve "Geliş" çıkıyor. Sadece bunlardan bahset!',
+        defaultTopicsTr: [
+          "İş yerinde çok yorulup yemek yerken kafasını dağıtacak zeki film ararken Sinema Eczanesi'nden Büyük Budapeşte Oteli reçetesi almak",
+        ],
+      },
+      {
+        variantId: "pharmacy-aile",
+        recordingRelativePath: path.join("screens", "03b-sinema-eczanesi-aile.mp4"),
+        splitScreenExactTr:
+          '0-6 sn (Bölünmüş Ekran): "Durumuma Göre" → "Sinema Eczanesi Modu" ve "Aileyle" Ortam Kalkanı seçiliyor, "Ailece oturduk, garip sahnesi olmayan sıcak ve gülümseten bir film arıyoruz" yazılıyor.',
+        fullscreenExactTr:
+          '6-12 sn (Tam Ekran): "BUGÜNÜN SİNEMA REÇETESİ" altında birebir "Can Dostum" (8.3), "Soul" (8.1) ve "Forrest Gump" (8.5) çıkıyor.',
+        screenContextPromptTr:
+          'Ekrandaki kayıtta "Sinema Eczanesi Modu" + "Aileyle" Ortam Kalkanı seçiliyor ve birebir "Can Dostum", "Soul" ve "Forrest Gump" çıkıyor. Sadece bunlardan ve ailece garip sahne çıkmama güvenliğinden bahset!',
+        defaultTopicsTr: [
+          "Anne-babayla salonda otururken garip sahne çıkmasın diye Di-Fi Aileyle Ortam Kalkanı + Sinema Eczanesi açıp Can Dostum ve Soul reçetesi almak",
+        ],
+      },
+      {
+        variantId: "pharmacy-ilkbulusma",
+        recordingRelativePath: path.join("screens", "03c-sinema-eczanesi-ilkbulusma.mp4"),
+        splitScreenExactTr:
+          '0-6 sn (Bölünmüş Ekran): "Durumuma Göre" → "Sinema Eczanesi Modu" ve "İlk Buluşma" Ortam Kalkanı seçiliyor, "İlk film gecemiz, ortamı germeyen ama zeki ve konuşulacak bir film lazım" yazılıyor.',
+        fullscreenExactTr:
+          '6-12 sn (Tam Ekran): "BUGÜNÜN SİNEMA REÇETESİ" altında birebir "Bıçaklar Çekildi" (7.8), "Aşıklar Şehri" (7.9) ve "Sıkıysa Yakala" (8.0) çıkıyor.',
+        screenContextPromptTr:
+          'Ekrandaki kayıtta "Sinema Eczanesi Modu" + "İlk Buluşma" Ortam Kalkanı seçiliyor ve birebir "Bıçaklar Çekildi", "Aşıklar Şehri" ve "Sıkıysa Yakala" çıkıyor. Sadece bu ilk buluşma senaryosundan ve bu 3 filmden bahset!',
+        defaultTopicsTr: [
+          "İlk film gecesinde ortamı germeyecek zeki bir film seçmek için Di-Fi İlk Buluşma Ortam Kalkanı açıp Bıçaklar Çekildi ve Aşıklar Şehri reçetesi almak",
+        ],
+      },
+    ],
   },
 };
 
@@ -97,27 +267,80 @@ const ROTATION_ORDER: DiFiFeatureId[] = ["duo", "finder", "roast", "pharmacy"];
 const STUDIO_DATA_DIR = path.join(ROOT_DIR, "studio", "data");
 const ROTATION_STATE_FILE = path.join(STUDIO_DATA_DIR, "feature-rotation.json");
 
-export function pickNextFeature(explicitFeature?: string): FeatureSpec {
-  const normalized = explicitFeature?.trim().toLowerCase() as DiFiFeatureId | undefined;
-  if (normalized && normalized in DIFI_FEATURES) {
-    return DIFI_FEATURES[normalized];
-  }
+interface RotationStateFile {
+  lastFeature?: DiFiFeatureId;
+  variantCursor?: Partial<Record<DiFiFeatureId, number>>;
+  updatedAt?: string;
+}
 
+function hydrateFeatureVariant(
+  base: FeatureSpec,
+  variantCursor: Partial<Record<DiFiFeatureId, number>>
+): { hydrated: FeatureSpec; nextCursor: number } {
+  const available = base.variants.filter((v) =>
+    fs.existsSync(path.join(APP_RECORDINGS_DIR, v.recordingRelativePath))
+  );
+  const pool = available.length > 0 ? available : base.variants;
+  const prevIdx = typeof variantCursor[base.id] === "number" ? variantCursor[base.id]! : -1;
+  const nextIdx = (prevIdx + 1) % pool.length;
+  const chosen = pool[nextIdx];
+
+  return {
+    hydrated: {
+      ...base,
+      variantId: chosen.variantId,
+      recordingRelativePath: chosen.recordingRelativePath,
+      splitScreenExactTr: chosen.splitScreenExactTr,
+      fullscreenExactTr: chosen.fullscreenExactTr,
+      screenContextPromptTr: chosen.screenContextPromptTr,
+      defaultTopicsTr: chosen.defaultTopicsTr,
+    },
+    nextCursor: nextIdx,
+  };
+}
+
+export function pickNextFeature(explicitFeature?: string): FeatureSpec {
   ensureDir(STUDIO_DATA_DIR);
-  let lastIndex = -1;
+  let stateData: RotationStateFile = {};
 
   if (fs.existsSync(ROTATION_STATE_FILE)) {
     try {
-      const parsed = JSON.parse(
+      stateData = JSON.parse(
         fs.readFileSync(ROTATION_STATE_FILE, "utf-8").replace(/^\uFEFF/, "")
-      ) as { lastFeature?: DiFiFeatureId };
-      if (parsed.lastFeature) {
-        lastIndex = ROTATION_ORDER.indexOf(parsed.lastFeature);
-      }
+      ) as RotationStateFile;
     } catch {
-      lastIndex = -1;
+      stateData = {};
     }
   }
+
+  const variantCursor: Partial<Record<DiFiFeatureId, number>> = {
+    ...(stateData.variantCursor ?? {}),
+  };
+
+  const normalized = explicitFeature?.trim().toLowerCase() as DiFiFeatureId | undefined;
+  if (normalized && normalized in DIFI_FEATURES) {
+    const { hydrated, nextCursor } = hydrateFeatureVariant(
+      DIFI_FEATURES[normalized],
+      variantCursor
+    );
+    variantCursor[normalized] = nextCursor;
+    fs.writeFileSync(
+      ROTATION_STATE_FILE,
+      JSON.stringify(
+        {
+          lastFeature: stateData.lastFeature ?? normalized,
+          variantCursor,
+          updatedAt: new Date().toISOString(),
+        },
+        null,
+        2
+      ),
+      "utf-8"
+    );
+    return hydrated;
+  }
+
+  let lastIndex = stateData.lastFeature ? ROTATION_ORDER.indexOf(stateData.lastFeature) : -1;
 
   // Fallback: inspect only real cartoon features in state.json (skip "list" so it never resets to duo!)
   if (lastIndex === -1) {
@@ -143,13 +366,24 @@ export function pickNextFeature(explicitFeature?: string): FeatureSpec {
   }
 
   const nextId = ROTATION_ORDER[(lastIndex + 1) % ROTATION_ORDER.length];
+  const { hydrated, nextCursor } = hydrateFeatureVariant(DIFI_FEATURES[nextId], variantCursor);
+  variantCursor[nextId] = nextCursor;
+
   fs.writeFileSync(
     ROTATION_STATE_FILE,
-    JSON.stringify({ lastFeature: nextId, updatedAt: new Date().toISOString() }, null, 2),
+    JSON.stringify(
+      {
+        lastFeature: nextId,
+        variantCursor,
+        updatedAt: new Date().toISOString(),
+      },
+      null,
+      2
+    ),
     "utf-8"
   );
 
-  return DIFI_FEATURES[nextId];
+  return hydrated;
 }
 
 export function resolveFeatureRecordingPath(feature: FeatureSpec): string | null {
