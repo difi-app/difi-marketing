@@ -1,29 +1,52 @@
 {
-  "lastUpdated": "2027-01-01T08:24:49.543Z",
+  "lastUpdated": "2027-01-01T08:50:11.224Z",
   "pendingVideo": {
-    "id": "vid-1798762639899",
-    "createdAt": "2027-01-01T00:17:19.908Z",
-    "featureId": "list",
-    "featureNameTr": "Film Afişli Liste Reels",
-    "characters": "Di-Fi & Liste",
-    "backgroundScene": "cinema_lobby",
-    "hookTitle": "YORGUN GÜNLER İÇİN 3 EFSANE FİLM",
-    "socialCaptionTr": "Yorucu geçen bir günün ardından kafayı tamamen dağıtacak, izlerken zamanın nasıl geçtiğini anlamayacağınız 3 harika film önerisi hazırladık. Arkadaşına göndermeyi ve kaydetmeyi unutma!",
+    "id": "vid-1798793411218",
+    "createdAt": "2027-01-01T08:50:11.224Z",
+    "featureId": "duo",
+    "featureNameTr": "İki Kişilik Mod",
+    "characters": "Ege & Yasemin",
+    "backgroundScene": "balcony_evening",
+    "hookTitle": "YEMEK SOĞUDU HALA FİLM SEÇEMİYORUZ",
+    "socialCaptionTr": "Cuma akşamı yemek soğurken film seçme krizine son! Di-Fi İki Kişilik Mod ile saniyeler içinde zevkinize en uygun filmi bulun.",
     "hashtags": [
       "#DiFi",
-      "#FilmÖnerileri",
-      "#Neİzlesem",
-      "#Sinema",
-      "#FilmKutusu"
+      "#FilmÖnerisi",
+      "#ÇiftKrizi",
+      "#İkiKişilikMod",
+      "#SinemaGecesi"
     ],
     "recommendedScheduleUtc": "2027-01-01T18:00:00.000Z",
     "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
     "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
-    "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798762639899.mp4",
-    "mediaRelPath": "./media/vid-1798762639899.mp4",
+    "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798793411218.mp4",
+    "mediaRelPath": "./media/vid-1798793411218.mp4",
     "status": "pending_approval"
   },
   "videoArchive": [
+    {
+      "id": "vid-1798762639899",
+      "createdAt": "2027-01-01T00:17:19.908Z",
+      "featureId": "list",
+      "featureNameTr": "Film Afişli Liste Reels",
+      "characters": "Di-Fi & Liste",
+      "backgroundScene": "cinema_lobby",
+      "hookTitle": "YORGUN GÜNLER İÇİN 3 EFSANE FİLM",
+      "socialCaptionTr": "Yorucu geçen bir günün ardından kafayı tamamen dağıtacak, izlerken zamanın nasıl geçtiğini anlamayacağınız 3 harika film önerisi hazırladık. Arkadaşına göndermeyi ve kaydetmeyi unutma!",
+      "hashtags": [
+        "#DiFi",
+        "#FilmÖnerileri",
+        "#Neİzlesem",
+        "#Sinema",
+        "#FilmKutusu"
+      ],
+      "recommendedScheduleUtc": "2027-01-01T18:00:00.000Z",
+      "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
+      "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
+      "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798762639899.mp4",
+      "mediaRelPath": "./media/vid-1798762639899.mp4",
+      "status": "pending_approval"
+    },
     {
       "id": "vid-arda-irem-20270101",
       "createdAt": "2026-12-31T23:16:13.989Z",
