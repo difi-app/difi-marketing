@@ -89,25 +89,18 @@ function isLowValueTitle(title: string, subreddit: string): boolean {
   return false;
 }
 
-function normalizeRedditUrl(url: string): string {
-  const clean = String(url || "").trim().toLowerCase();
-  if (clean.includes("/search/")) {
-    return clean;
-  }
-  return clean.replace(/\?.*$/, "").replace(/\/+$/, "");
+function isDirectRedditCommentUrl(url: string): boolean {
+  return /^https:\/\/(www\.|old\.)?reddit\.com\/r\/[^/]+\/comments\/[a-z0-9]+/i.test(
+    String(url || "").trim()
+  );
 }
 
-function buildDirectRedditSearchUrl(subreddit: string, title: string): string {
-  const cleanQuery = title
-    .replace(/\s*[:\-–|]\s*r\/[a-z0-9_]+$/i, "")
-    .replace(/\s*-\s*Reddit$/i, "")
-    .replace(/[^\p{L}\p{N}\s?!']/gu, " ")
-    .replace(/\s+/g, " ")
+function normalizeRedditUrl(url: string): string {
+  return String(url || "")
     .trim()
-    .slice(0, 90);
-  return `https://www.reddit.com/r/${encodeURIComponent(
-    subreddit
-  )}/search/?q=${encodeURIComponent(cleanQuery)}&restrict_sr=1&sort=new`;
+    .toLowerCase()
+    .replace(/\?.*$/, "")
+    .replace(/\/+$/, "");
 }
 
 async function fetchFromPullpush(
@@ -118,95 +111,147 @@ async function fetchFromPullpush(
     subreddit
   )}&size=35&sort=desc&sort_type=created_utc`;
 
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = await fetch(url, {
+        signal: AbortSignal.timeout(12000),
+        headers: {
+          "User-Agent": "DiFiGrowthRadar/4.1 (read-only)",
+          Accept: "application/json",
+        },
+      });
+      if (res.status === 429 && attempt === 1) {
+        console.warn(`[reddit-radar] Pullpush 429 (r/${subreddit}), 4 sn beklenip tekrar deneniyor...`);
+        await sleep(4000);
+        continue;
+      }
+      if (!res.ok) return [];
+
+      const json = (await res.json()) as {
+        data?: Array<{
+          id?: string;
+          title?: string;
+          selftext?: string;
+          permalink?: string;
+          score?: number;
+          num_comments?: number;
+          created_utc?: number;
+          author?: string;
+          stickied?: boolean;
+          over_18?: boolean;
+          locked?: boolean;
+          archived?: boolean;
+          removed_by_category?: string | null;
+          is_robot_indexable?: boolean;
+        }>;
+      };
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const maxAgeSec = 4 * 86400; // last 4 days max
+
+      const items = (json.data ?? [])
+        .filter((d) => {
+          if (!d?.title || !d.id) return false;
+          // STRICT ALIVE CHECK: eliminates the ~60% AutoMod/mod-removed posts!
+          if (d.removed_by_category) return false;
+          if (d.is_robot_indexable === false) return false;
+          if (d.stickied || d.over_18 || d.locked || d.archived) return false;
+          if (!d.author || d.author === "AutoModerator" || d.author === "[deleted]") return false;
+          const body = String(d.selftext || "").trim();
+          if (body === "[removed]" || body === "[deleted]") return false;
+          if (d.created_utc && nowSec - d.created_utc > maxAgeSec) return false;
+          if (isLowValueTitle(d.title, subreddit)) return false;
+          return true;
+        })
+        .map((d) => {
+          const permalink = d.permalink
+            ? `https://www.reddit.com${d.permalink.startsWith("/") ? "" : "/"}${d.permalink}`
+            : `https://www.reddit.com/r/${subreddit}/comments/${d.id}/`;
+          return {
+            subreddit,
+            track,
+            title: String(d.title || "").trim(),
+            url: permalink,
+            snippet: String(d.selftext || "").replace(/\s+/g, " ").trim().slice(0, 320),
+            score: typeof d.score === "number" ? d.score : 1,
+            numComments: typeof d.num_comments === "number" ? d.num_comments : 0,
+            createdUtc: typeof d.created_utc === "number" ? d.created_utc : undefined,
+            source: "pullpush" as const,
+          };
+        })
+        .filter((p) => isDirectRedditCommentUrl(p.url));
+
+      // Strongly prioritize posts that have survived AutoMod (comments >= 1 or score >= 2) and are fresh!
+      items.sort((a, b) => {
+        const ageHoursA = a.createdUtc ? Math.max(0.2, (nowSec - a.createdUtc) / 3600) : 24;
+        const ageHoursB = b.createdUtc ? Math.max(0.2, (nowSec - b.createdUtc) / 3600) : 24;
+        const survivedA = (a.numComments ?? 0) >= 1 || (a.score ?? 0) >= 2 ? 20 : 0;
+        const survivedB = (b.numComments ?? 0) >= 1 || (b.score ?? 0) >= 2 ? 20 : 0;
+        const freshA = ageHoursA <= 6 ? 12 : ageHoursA <= 24 ? 6 : 0;
+        const freshB = ageHoursB <= 6 ? 12 : ageHoursB <= 24 ? 6 : 0;
+        const scoreA =
+          survivedA +
+          freshA +
+          Math.min(15, (a.numComments ?? 0) * 2) +
+          Math.min(12, a.score ?? 0) +
+          (a.title.includes("?") ? 6 : 0) +
+          (a.snippet.length > 40 ? 5 : 0);
+        const scoreB =
+          survivedB +
+          freshB +
+          Math.min(15, (b.numComments ?? 0) * 2) +
+          Math.min(12, b.score ?? 0) +
+          (b.title.includes("?") ? 6 : 0) +
+          (b.snippet.length > 40 ? 5 : 0);
+        return scoreB - scoreA;
+      });
+
+      return items.slice(0, 6);
+    } catch {
+      if (attempt === 1) await sleep(1500);
+    }
+  }
+  return [];
+}
+
+async function fetchFromArcticShift(
+  subreddit: string,
+  track: "app_community" | "film_karma"
+): Promise<RawRedditPost[]> {
   try {
+    const url = `https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=${encodeURIComponent(
+      subreddit
+    )}&limit=30&sort=desc`;
     const res = await fetch(url, {
-      signal: AbortSignal.timeout(9500),
-      headers: {
-        "User-Agent": "DiFiGrowthRadar/4.0 (read-only)",
-        Accept: "application/json",
-      },
+      signal: AbortSignal.timeout(8000),
+      headers: { "User-Agent": "DiFiGrowthRadar/4.1", Accept: "application/json" },
     });
     if (!res.ok) return [];
-
-    const json = (await res.json()) as {
-      data?: Array<{
-        id?: string;
-        title?: string;
-        selftext?: string;
-        permalink?: string;
-        score?: number;
-        num_comments?: number;
-        created_utc?: number;
-        author?: string;
-        stickied?: boolean;
-        over_18?: boolean;
-        locked?: boolean;
-        archived?: boolean;
-        removed_by_category?: string | null;
-        is_robot_indexable?: boolean;
-      }>;
-    };
-
-    const nowSec = Math.floor(Date.now() / 1000);
-    const maxAgeSec = 4 * 86400; // last 4 days max
-
-    const items = (json.data ?? [])
+    const json = (await res.json()) as { data?: Array<any> };
+    return (json.data ?? [])
       .filter((d) => {
         if (!d?.title || !d.id) return false;
-        // STRICT ALIVE CHECK: eliminates the ~60% AutoMod/mod-removed posts!
-        if (d.removed_by_category) return false;
-        if (d.is_robot_indexable === false) return false;
+        if (d.removed_by_category || d.is_robot_indexable === false) return false;
         if (d.stickied || d.over_18 || d.locked || d.archived) return false;
         if (!d.author || d.author === "AutoModerator" || d.author === "[deleted]") return false;
-        const body = String(d.selftext || "").trim();
-        if (body === "[removed]" || body === "[deleted]") return false;
-        if (d.created_utc && nowSec - d.created_utc > maxAgeSec) return false;
         if (isLowValueTitle(d.title, subreddit)) return false;
         return true;
       })
-      .map((d) => {
-        const permalink = d.permalink
+      .map((d) => ({
+        subreddit,
+        track,
+        title: String(d.title || "").trim(),
+        url: d.permalink
           ? `https://www.reddit.com${d.permalink.startsWith("/") ? "" : "/"}${d.permalink}`
-          : `https://www.reddit.com/r/${subreddit}/comments/${d.id}/`;
-        return {
-          subreddit,
-          track,
-          title: String(d.title || "").trim(),
-          url: permalink,
-          snippet: String(d.selftext || "").replace(/\s+/g, " ").trim().slice(0, 320),
-          score: typeof d.score === "number" ? d.score : 1,
-          numComments: typeof d.num_comments === "number" ? d.num_comments : 0,
-          createdUtc: typeof d.created_utc === "number" ? d.created_utc : undefined,
-          source: "pullpush" as const,
-        };
-      });
-
-    // Strongly prioritize posts that have survived AutoMod (comments >= 1 or score >= 2) and are fresh!
-    items.sort((a, b) => {
-      const ageHoursA = a.createdUtc ? Math.max(0.2, (nowSec - a.createdUtc) / 3600) : 24;
-      const ageHoursB = b.createdUtc ? Math.max(0.2, (nowSec - b.createdUtc) / 3600) : 24;
-      const survivedA = (a.numComments ?? 0) >= 1 || (a.score ?? 0) >= 2 ? 20 : 0;
-      const survivedB = (b.numComments ?? 0) >= 1 || (b.score ?? 0) >= 2 ? 20 : 0;
-      const freshA = ageHoursA <= 6 ? 12 : ageHoursA <= 24 ? 6 : 0;
-      const freshB = ageHoursB <= 6 ? 12 : ageHoursB <= 24 ? 6 : 0;
-      const scoreA =
-        survivedA +
-        freshA +
-        Math.min(15, (a.numComments ?? 0) * 2) +
-        Math.min(12, a.score ?? 0) +
-        (a.title.includes("?") ? 6 : 0) +
-        (a.snippet.length > 40 ? 5 : 0);
-      const scoreB =
-        survivedB +
-        freshB +
-        Math.min(15, (b.numComments ?? 0) * 2) +
-        Math.min(12, b.score ?? 0) +
-        (b.title.includes("?") ? 6 : 0) +
-        (b.snippet.length > 40 ? 5 : 0);
-      return scoreB - scoreA;
-    });
-
-    return items.slice(0, 6);
+          : `https://www.reddit.com/r/${subreddit}/comments/${d.id}/`,
+        snippet: String(d.selftext || "").replace(/\s+/g, " ").trim().slice(0, 320),
+        score: typeof d.score === "number" ? d.score : 1,
+        numComments: typeof d.num_comments === "number" ? d.num_comments : 0,
+        createdUtc: typeof d.created_utc === "number" ? d.created_utc : undefined,
+        source: "pullpush" as const,
+      }))
+      .filter((p) => isDirectRedditCommentUrl(p.url))
+      .slice(0, 6);
   } catch {
     return [];
   }
@@ -258,16 +303,16 @@ async function fetchSubredditPosts(
   track: "app_community" | "film_karma",
   tavilyKey?: string
 ): Promise<RawRedditPost[]> {
-  // 1. Primary: Pullpush with strict removed_by_category & is_robot_indexable filtering
+  // 1. Primary: Pullpush with strict removed_by_category & is_robot_indexable filtering (100% direct /comments/ URLs)
   const pullpushItems = await fetchFromPullpush(subreddit, track);
   if (pullpushItems.length > 0) {
     console.log(
-      `[reddit-radar] r/${subreddit}: ${pullpushItems.length} canlı/silinmemiş gönderi (Pullpush)`
+      `[reddit-radar] r/${subreddit}: ${pullpushItems.length} direkt canlı gönderi (Pullpush)`
     );
     return pullpushItems;
   }
 
-  // 2. Optional: Tavily Search if configured
+  // 2. Optional: Tavily Search if configured (100% direct /comments/ URLs, zero 429s)
   if (tavilyKey) {
     const tavilyItems = await fetchFromTavily(subreddit, track, tavilyKey);
     if (tavilyItems.length > 0) {
@@ -276,13 +321,20 @@ async function fetchSubredditPosts(
     }
   }
 
-  // 3. Secondary: Reddit public JSON API
+  // 3. Secondary: Arctic Shift Reddit Archive (100% direct /comments/ URLs)
+  const arcticItems = await fetchFromArcticShift(subreddit, track);
+  if (arcticItems.length > 0) {
+    console.log(`[reddit-radar] r/${subreddit}: ${arcticItems.length} direkt canlı gönderi (Arctic Shift)`);
+    return arcticItems;
+  }
+
+  // 4. Tertiary: Reddit public JSON API (100% direct /comments/ URLs)
   try {
     const jsonUrl = `https://www.reddit.com/r/${subreddit}/hot.json?limit=12`;
     const res = await fetch(jsonUrl, {
       signal: AbortSignal.timeout(6000),
       headers: {
-        "User-Agent": "script:difi-growth-radar:v4.0 (read-only community monitor)",
+        "User-Agent": "script:difi-growth-radar:v4.1 (read-only community monitor)",
         Accept: "application/json",
       },
     });
@@ -330,9 +382,9 @@ async function fetchSubredditPosts(
           createdUtc: d.created_utc,
           source: "reddit_json" as const,
         }))
-        .filter((p) => Boolean(p.url));
+        .filter((p) => isDirectRedditCommentUrl(p.url));
       if (items.length > 0) {
-        console.log(`[reddit-radar] r/${subreddit}: ${items.length} canlı gönderi (Reddit JSON)`);
+        console.log(`[reddit-radar] r/${subreddit}: ${items.length} direkt canlı gönderi (Reddit JSON)`);
         return items;
       }
     }
@@ -340,40 +392,9 @@ async function fetchSubredditPosts(
     // fall through
   }
 
-  // 4. Last-resort fallback: Google News RSS restricted to /comments/ -> direct Reddit search URL
-  try {
-    const rssUrl = `https://news.google.com/rss/search?q=site:reddit.com/r/${encodeURIComponent(
-      subreddit
-    )}/comments+when:14d&hl=en-US&gl=US&ceid=US:en`;
-    const res = await fetch(rssUrl, { signal: AbortSignal.timeout(7000) });
-    if (!res.ok) return [];
-    const xml = await res.text();
-    const items = xml.match(/<item>[\s\S]*?<\/item>/g) ?? [];
-    const cleaned = items
-      .map((item) => {
-        const titleMatch = item.match(/<title>([\s\S]*?)<\/title>/);
-        const title = decodeXml(titleMatch?.[1] ?? "")
-          .replace(/\s*-\s*Reddit$/i, "")
-          .replace(/\s*:\s*r\/[a-z0-9_]+$/i, "")
-          .trim();
-        return {
-          subreddit,
-          track,
-          title,
-          url: buildDirectRedditSearchUrl(subreddit, title),
-          snippet: "",
-          source: "reddit_search_fallback" as const,
-        };
-      })
-      .filter((p) => !isLowValueTitle(p.title, subreddit))
-      .slice(0, 6);
-    if (cleaned.length > 0) {
-      console.log(`[reddit-radar] r/${subreddit}: ${cleaned.length} başlık (direkt Reddit arama linki)`);
-    }
-    return cleaned;
-  } catch {
-    return [];
-  }
+  // NEVER return /search/?q=... fallback URLs — return empty so we only show real direct post links!
+  console.warn(`[reddit-radar] r/${subreddit}: direkt gönderi alınamadı, arama linki üretilmeden atlandı.`);
+  return [];
 }
 
 async function fetchBatch(
@@ -382,15 +403,12 @@ async function fetchBatch(
   tavilyKey?: string
 ): Promise<RawRedditPost[]> {
   const out: RawRedditPost[] = [];
-  const batchSize = 4;
-  for (let i = 0; i < subs.length; i += batchSize) {
-    const slice = subs.slice(i, i + batchSize);
-    const results = await Promise.all(
-      slice.map((sub) => fetchSubredditPosts(sub, track, tavilyKey))
-    );
-    out.push(...results.flat());
-    if (i + batchSize < subs.length) {
-      await sleep(450);
+  // Sequential with 1.4s spacing so Pullpush NEVER returns HTTP 429 on fresh GitHub Actions IPs
+  for (let i = 0; i < subs.length; i++) {
+    const items = await fetchSubredditPosts(subs[i], track, tavilyKey);
+    out.push(...items);
+    if (i + 1 < subs.length) {
+      await sleep(1400);
     }
   }
   return out;
@@ -578,13 +596,9 @@ ${JSON.stringify(candidateFilmPosts.slice(0, 22), null, 2)}
           (raw.subreddit.toLowerCase() === cleanSub.toLowerCase() &&
             raw.title.toLowerCase() === String(p.title || "").trim().toLowerCase())
       );
-      let safeUrl = matchedRaw?.url || String(p.url || "").trim();
-      if (
-        !safeUrl ||
-        /news\.google\.com/i.test(safeUrl) ||
-        !/^https:\/\/(www\.)?reddit\.com\//i.test(safeUrl)
-      ) {
-        safeUrl = buildDirectRedditSearchUrl(cleanSub, p.title || cleanSub);
+      const safeUrl = matchedRaw?.url || String(p.url || "").trim();
+      if (!isDirectRedditCommentUrl(safeUrl)) {
+        return null;
       }
       return {
         ...p,
@@ -596,7 +610,8 @@ ${JSON.stringify(candidateFilmPosts.slice(0, 22), null, 2)}
         id: `reddit-${Date.now()}-${idx + 1}`,
         foundAt: nowIso,
       };
-    });
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null);
 
   // Live oEmbed check on final picks to drop any deleted/banned thread
   const aliveChecks = await Promise.all(
@@ -617,10 +632,9 @@ ${JSON.stringify(candidateFilmPosts.slice(0, 22), null, 2)}
   const mergedOpportunities: RedditOpportunity[] = [];
 
   for (const item of [...newVerified, ...(existingState.redditOpportunities ?? [])]) {
+    if (!isDirectRedditCommentUrl(item.url)) continue;
     const key = normalizeRedditUrl(item.url);
     if (!key || seenUrls.has(key)) continue;
-    // Drop old fallback Google News links if any remained
-    if (/news\.google\.com/i.test(item.url)) continue;
     const foundMs = Date.parse(item.foundAt || "");
     if (Number.isFinite(foundMs) && foundMs < cutoffMs) continue;
     seenUrls.add(key);
