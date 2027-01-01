@@ -145,7 +145,8 @@ async function createBufferVideoPost(
   text: string,
   videoTitle: string,
   assetId: string,
-  dueAtIsoUtc: string
+  dueAtIsoUtc: string,
+  firstComment?: string
 ): Promise<BufferScheduleResult> {
   // YouTube on Buffer Free plan requires notification scheduling; TikTok & IG support automatic
   const schedulingType = service === "youtube" ? "notification" : "automatic";
@@ -156,6 +157,7 @@ async function createBufferVideoPost(
           instagram: {
             type: "reel",
             shouldShareToFeed: true,
+            ...(firstComment?.trim() ? { firstComment: firstComment.trim() } : {}),
           },
         }
       : service === "youtube"
@@ -321,6 +323,11 @@ async function main() {
     .join(" ");
   // Avoid duplicating hashtags if user kept them in customCaption
   const fullText = baseCaption.includes("#DiFi") ? baseCaption : `${baseCaption}\n\n${hashtags}`;
+  const firstComment = pending?.firstCommentTr?.trim() || "";
+  // On TikTok & YouTube (no native firstComment API), include the 5-movie summary right inside the description!
+  const richDescriptionText = firstComment
+    ? `${baseCaption}\n\n${firstComment}\n\n${hashtags}`
+    : fullText;
   const videoTitle = pending?.hookTitle || "Di-Fi — Akşam Ne İzlesek?";
 
   const primeSlot = computeTurkeyPrimeTimeSlot();
@@ -347,14 +354,16 @@ async function main() {
       continue;
     }
     console.log(`[buffer-publish] ${ch.service.toUpperCase()} zamanlanıyor (${dueAtLabelTr})...`);
+    const postText = ch.service === "instagram" ? fullText : richDescriptionText;
     const r = await createBufferVideoPost(
       apiKey,
       ch.id,
       ch.service,
-      fullText,
+      postText,
       videoTitle,
       assetId,
-      dueAtIso
+      dueAtIso,
+      ch.service === "instagram" ? firstComment : undefined
     );
     results.push(r);
     console.log(`[buffer-publish] ${ch.service}: ${r.status}${r.message ? ` (${r.message})` : ""}`);

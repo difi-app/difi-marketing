@@ -871,7 +871,7 @@
               </div>
               <select id="videoModeSelect" aria-label="Video formatı" onchange="toggleFeatureSelect()">
                 <option value="cartoon">2D Çizgi Diyalog</option>
-                <option value="list">Film Afişli Liste (Kaydettirici)</option>
+                <option value="list">Film Afişli 5'li Liste (Kaydettirici)</option>
               </select>
               <select id="featureSelect" aria-label="Özellik seç">
                 <option value="auto">Otomatik Döngü (Sıradaki)</option>
@@ -2198,6 +2198,16 @@
                   <span class="hashtag-text">${escapeHtml(tagsStr)}</span>
                   <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(tagsStr)})'>Kopyala</button>
                 </div>
+
+                ${pv.firstCommentTr ? `
+                  <div style="margin-top:12px;">
+                    <div class="field-header">
+                      <label class="field-label">Otomatik İlk Yorum (IG) &amp; Film Özetleri (TT/YT)</label>
+                      <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(pv.firstCommentTr)})'>Kopyala</button>
+                    </div>
+                    <div class="quote-block" style="margin-bottom:0; font-size:12.5px;">${escapeHtml(pv.firstCommentTr)}</div>
+                  </div>
+                ` : ""}
 
                 <div class="action-bar">
                   <button class="btn btn-primary btn-lg" onclick="approveAndPublish(this)" ${isPublished ? "disabled" : ""}>

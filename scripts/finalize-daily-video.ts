@@ -21,6 +21,7 @@ async function main() {
     backgroundScene?: string;
     hookTitle?: string;
     socialCaptionTr?: string;
+    firstCommentTr?: string;
     hashtags?: string[];
   };
 
@@ -77,6 +78,7 @@ async function main() {
     backgroundScene: meta.backgroundScene || "living_room",
     hookTitle: meta.hookTitle || "Di-Fi 9:16 Video",
     socialCaptionTr: meta.socialCaptionTr || "",
+    firstCommentTr: meta.firstCommentTr || undefined,
     hashtags,
     recommendedScheduleUtc: primeSlot.isoUtc,
     recommendedScheduleTr: primeSlot.labelTr,

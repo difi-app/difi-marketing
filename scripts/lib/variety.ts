@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { ensureDir, OUTPUT_DIR } from "./env.js";
+import { ensureDir, ROOT_DIR } from "./env.js";
 import type {
   AccessoryType,
   BackgroundSceneId,
@@ -25,7 +25,8 @@ interface VarietyHistoryEntry {
   backgroundScene: BackgroundSceneId;
 }
 
-const HISTORY_FILE = path.join(OUTPUT_DIR, "variety-history.json");
+const STUDIO_DATA_DIR = path.join(ROOT_DIR, "studio", "data");
+const HISTORY_FILE = path.join(STUDIO_DATA_DIR, "variety-history.json");
 
 const NAME_PAIRS: Array<[string, string]> = [
   ["Kerem", "Selin"],
@@ -107,7 +108,7 @@ function readHistory(): VarietyHistoryEntry[] {
 }
 
 export function pickNextEpisodeVariety(): EpisodeVariety {
-  ensureDir(OUTPUT_DIR);
+  ensureDir(STUDIO_DATA_DIR);
   const history = readHistory();
   const recentPairs = new Set(history.slice(-4).map((h) => h.pairKey));
   const lastBg = history.length > 0 ? history[history.length - 1].backgroundScene : null;

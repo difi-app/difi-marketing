@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { APP_RECORDINGS_DIR, ensureDir, OUTPUT_DIR } from "./env.js";
+import { APP_RECORDINGS_DIR, ensureDir, ROOT_DIR } from "./env.js";
 
 export type DiFiFeatureId = "duo" | "finder" | "roast" | "pharmacy";
 
@@ -57,7 +57,8 @@ export const DIFI_FEATURES: Record<DiFiFeatureId, FeatureSpec> = {
 };
 
 const ROTATION_ORDER: DiFiFeatureId[] = ["duo", "finder", "roast", "pharmacy"];
-const ROTATION_STATE_FILE = path.join(OUTPUT_DIR, "feature-rotation.json");
+const STUDIO_DATA_DIR = path.join(ROOT_DIR, "studio", "data");
+const ROTATION_STATE_FILE = path.join(STUDIO_DATA_DIR, "feature-rotation.json");
 
 export function pickNextFeature(explicitFeature?: string): FeatureSpec {
   const normalized = explicitFeature?.trim().toLowerCase() as DiFiFeatureId | undefined;
@@ -65,18 +66,35 @@ export function pickNextFeature(explicitFeature?: string): FeatureSpec {
     return DIFI_FEATURES[normalized];
   }
 
-  ensureDir(OUTPUT_DIR);
+  ensureDir(STUDIO_DATA_DIR);
   let lastIndex = -1;
   if (fs.existsSync(ROTATION_STATE_FILE)) {
     try {
-      const parsed = JSON.parse(fs.readFileSync(ROTATION_STATE_FILE, "utf-8")) as {
-        lastFeature?: DiFiFeatureId;
-      };
+      const parsed = JSON.parse(
+        fs.readFileSync(ROTATION_STATE_FILE, "utf-8").replace(/^\uFEFF/, "")
+      ) as { lastFeature?: DiFiFeatureId };
       if (parsed.lastFeature) {
         lastIndex = ROTATION_ORDER.indexOf(parsed.lastFeature);
       }
     } catch {
       lastIndex = -1;
+    }
+  } else {
+    // Seed from existing studio/data/state.json if available
+    const stateFile = path.join(STUDIO_DATA_DIR, "state.json");
+    if (fs.existsSync(stateFile)) {
+      try {
+        const st = JSON.parse(fs.readFileSync(stateFile, "utf-8").replace(/^\uFEFF/, "")) as {
+          pendingVideo?: { featureId?: string };
+          videoArchive?: Array<{ featureId?: string }>;
+        };
+        const lastFeat = (st.pendingVideo?.featureId || st.videoArchive?.[0]?.featureId) as
+          | DiFiFeatureId
+          | undefined;
+        if (lastFeat) lastIndex = ROTATION_ORDER.indexOf(lastFeat);
+      } catch {
+        // ignore
+      }
     }
   }
 

@@ -72,7 +72,7 @@ jobs:
         run: |
           git config user.name "Di-Fi Growth Bot"
           git config user.email "bot@difi.app"
-          git add -A studio/data/state.json studio/media/
+          git add -A studio/data/ studio/media/
           git diff --cached --quiet || git commit -m "chore(studio): yeni günlük 9:16 video hazır"
           for i in 1 2 3; do
             git pull --rebase -X theirs origin main && git push origin main && break

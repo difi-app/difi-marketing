@@ -221,33 +221,33 @@ export const DiFiListReel: React.FC<DiFiListReelProps> = ({
         </div>
       )}
 
-      {/* MOVIE POSTER SLIDE */}
+      {/* MOVIE POSTER SLIDE (LARGE CINEMATIC POSTER) */}
       {active.kind === "movie" && (
         <div
           style={{
             position: "absolute",
-            top: 195,
-            left: 60,
-            right: 60,
-            bottom: 410,
+            top: 168,
+            left: 44,
+            right: 44,
+            bottom: 350,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
             justifyContent: "center",
-            transform: `translateY(${interpolate(enter, [0, 1], [48, 0])}px)`,
+            transform: `translateY(${interpolate(enter, [0, 1], [44, 0])}px)`,
             opacity: interpolate(enter, [0, 1], [0.25, 1]),
           }}
         >
-          {/* Poster Card */}
+          {/* Large Poster Card (780 x 1140) */}
           <div
             style={{
               position: "relative",
-              width: 590,
-              height: 860,
-              borderRadius: 34,
+              width: 780,
+              height: 1140,
+              borderRadius: 36,
               overflow: "hidden",
-              border: `3px solid ${GOLD}88`,
-              boxShadow: "0 32px 90px rgba(0, 0, 0, 0.78)",
+              border: `3.5px solid ${GOLD}99`,
+              boxShadow: "0 36px 96px rgba(0, 0, 0, 0.82)",
               backgroundColor: "#14151B",
             }}
           >
@@ -270,21 +270,21 @@ export const DiFiListReel: React.FC<DiFiListReelProps> = ({
                   flexDirection: "column",
                   alignItems: "center",
                   justifyContent: "center",
-                  padding: 48,
+                  padding: 56,
                   textAlign: "center",
                   background:
                     "linear-gradient(145deg, #1A1B24 0%, #0D0E14 100%)",
                 }}
               >
-                <span style={{ color: GOLD, fontSize: 120, fontWeight: 900 }}>
+                <span style={{ color: GOLD, fontSize: 140, fontWeight: 900 }}>
                   {active.badge || "★"}
                 </span>
                 <span
                   style={{
                     color: "#F8F7F4",
-                    fontSize: 52,
+                    fontSize: 58,
                     fontWeight: 900,
-                    marginTop: 20,
+                    marginTop: 22,
                     lineHeight: 1.15,
                   }}
                 >
@@ -298,19 +298,19 @@ export const DiFiListReel: React.FC<DiFiListReelProps> = ({
               <div
                 style={{
                   position: "absolute",
-                  top: 24,
-                  left: 24,
+                  top: 26,
+                  left: 26,
                   backgroundColor: GOLD,
                   color: "#110E08",
-                  width: 84,
-                  height: 84,
-                  borderRadius: 22,
+                  width: 92,
+                  height: 92,
+                  borderRadius: 24,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
-                  fontSize: 40,
+                  fontSize: 44,
                   fontWeight: 900,
-                  boxShadow: "0 10px 28px rgba(0,0,0,0.5)",
+                  boxShadow: "0 12px 30px rgba(0,0,0,0.55)",
                 }}
               >
                 {active.badge}
@@ -322,47 +322,59 @@ export const DiFiListReel: React.FC<DiFiListReelProps> = ({
               <div
                 style={{
                   position: "absolute",
-                  top: 28,
-                  right: 24,
-                  backgroundColor: "rgba(9, 10, 14, 0.86)",
-                  border: `2px solid ${GOLD}99`,
+                  top: 30,
+                  right: 26,
+                  backgroundColor: "rgba(9, 10, 14, 0.88)",
+                  border: `2px solid ${GOLD}AA`,
                   color: "#F8F7F4",
-                  padding: "10px 22px",
-                  borderRadius: 14,
-                  fontSize: 28,
+                  padding: "12px 24px",
+                  borderRadius: 16,
+                  fontSize: 30,
                   fontWeight: 800,
                 }}
               >
                 {active.ratingLabel}
               </div>
             ) : null}
-          </div>
 
-          {/* Movie Title & Genre Under Poster */}
-          <div style={{ textAlign: "center", marginTop: 28 }}>
+            {/* Sleek Cinematic Title Gradient Overlay at Bottom of Poster */}
             <div
               style={{
-                color: "#FFFFFF",
-                fontSize: 50,
-                fontWeight: 900,
-                letterSpacing: -0.5,
-                lineHeight: 1.15,
+                position: "absolute",
+                left: 0,
+                right: 0,
+                bottom: 0,
+                padding: "96px 34px 32px",
+                background:
+                  "linear-gradient(180deg, rgba(9,10,14,0) 0%, rgba(9,10,14,0.86) 52%, rgba(9,10,14,0.97) 100%)",
+                textAlign: "center",
               }}
             >
-              {active.title}
-            </div>
-            {active.subtitle ? (
               <div
                 style={{
-                  color: GOLD,
-                  fontSize: 28,
-                  fontWeight: 700,
-                  marginTop: 8,
+                  color: "#FFFFFF",
+                  fontSize: 52,
+                  fontWeight: 900,
+                  letterSpacing: -0.6,
+                  lineHeight: 1.12,
+                  textShadow: "0 6px 24px rgba(0,0,0,0.8)",
                 }}
               >
-                {active.subtitle}
+                {active.title}
               </div>
-            ) : null}
+              {active.subtitle ? (
+                <div
+                  style={{
+                    color: GOLD,
+                    fontSize: 28,
+                    fontWeight: 700,
+                    marginTop: 10,
+                  }}
+                >
+                  {active.subtitle}
+                </div>
+              ) : null}
+            </div>
           </div>
         </div>
       )}

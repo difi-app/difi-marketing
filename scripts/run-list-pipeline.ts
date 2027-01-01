@@ -23,28 +23,33 @@ import type { DiFiListReelProps, ListReelSlide } from "../src/remotion/types.js"
 const LIST_THEMES = [
   {
     id: "twist",
-    themeTr: "Finaliyle ağzı açık bırakan 3 ters köşe gerilim filmi",
+    themeTr: "Finaliyle ağzı açık bırakan 5 ters köşe gerilim filmi",
     topKicker: "KAYDET · BU AKŞAM LAZIM OLUR",
+    recordingRel: path.join("screens", "04-bana-gore-oner.mp4"),
   },
   {
     id: "couples",
-    themeTr: "Sevgiliyle ya da arkadaşla 5 saniyede anlaşacağınız 3 akıcı film",
+    themeTr: "Sevgiliyle ya da arkadaşla 5 saniyede anlaşacağınız 5 akıcı film",
     topKicker: "SEVGİLİNE GÖNDER · ORTAK SEÇİM",
+    recordingRel: path.join("screens", "02-iki-kisilik-mod.mp4"),
   },
   {
     id: "dinner",
-    themeTr: "Yemek soğumadan hemen açabileceğin sürükleyici 3 film",
+    themeTr: "Yemek soğumadan hemen açabileceğin sürükleyici 5 film",
     topKicker: "YEMEKLİK FİLM · HEMEN KAYDET",
+    recordingRel: path.join("screens", "03-durumuma-gore-sinema-eczanesi.mp4"),
   },
   {
     id: "scifi",
-    themeTr: "Tek solukta biten, zihin açan 3 bilimkurgu filmi",
+    themeTr: "Tek solukta biten, zihin açan 5 bilimkurgu filmi",
     topKicker: "BİLİMKURGU SEVENLER · KAYDET",
+    recordingRel: path.join("screens", "05-akilli-bulucu.mp4"),
   },
   {
     id: "feelgood",
-    themeTr: "Yorucu bir günün ardından kafayı dağıtan 3 Sinema Eczanesi filmi",
+    themeTr: "Yorucu bir günün ardından kafayı dağıtan 5 Sinema Eczanesi filmi",
     topKicker: "SİNEMA ECZANESİ · KAFA DAĞITAN",
+    recordingRel: path.join("screens", "08-izleme-kimligi-ve-beni-yargila.mp4"),
   },
 ];
 
@@ -230,10 +235,11 @@ async function downloadMoviePoster(
   return false;
 }
 
-function stageDefaultAppRecording(): string | null {
+function stageThemeAppRecording(preferredRel: string): string | null {
   const candidates = [
-    path.join(APP_RECORDINGS_DIR, "screens", "02-iki-kisilik-mod.mp4"),
+    path.join(APP_RECORDINGS_DIR, preferredRel),
     path.join(APP_RECORDINGS_DIR, "screens", "03-durumuma-gore-sinema-eczanesi.mp4"),
+    path.join(APP_RECORDINGS_DIR, "screens", "02-iki-kisilik-mod.mp4"),
     path.join(APP_RECORDINGS_DIR, "iki-kisilik-mod-demo.mp4"),
   ];
   const src = candidates.find((p) => fs.existsSync(p));
@@ -282,24 +288,26 @@ async function main() {
 
   const ai = new GoogleGenAI({ apiKey });
   const prompt = `
-Sen Di-Fi (reklamsız film & dizi keşif mobil uygulaması) için TikTok / Instagram Reels / YouTube Shorts'ta YÜKSEK KAYDETME (Save) ve PAYLAŞMA (Share) getirecek 3 filmlik hızlı sinema listesi videosu yazıyorsun.
+Sen Di-Fi (reklamsız film & dizi keşif mobil uygulaması) için TikTok / Instagram Reels / YouTube Shorts'ta YÜKSEK KAYDETME (Save) ve PAYLAŞMA (Share) getirecek 5 filmlik hızlı sinema listesi videosu yazıyorsun.
 
 TEMA: ${chosenTheme.themeTr}
-${aiBrain ? `AI PERFORMANS NOTU: ${aiBrain.headlineInsightTr} — İlk cümle çok kısa (max 10 kelime) ve merak uyandırıcı olsun!` : ""}
+${aiBrain ? `AI PERFORMANS NOTU: ${aiBrain.headlineInsightTr} — İlk cümle çok kısa (max 9 kelime) ve merak uyandırıcı olsun!` : ""}
 
 KURALLAR:
-1. 3 adet GERÇEK, yüksek kaliteli, izleyicinin "bunu hemen kaydedeyim" diyeceği film seç (her biri farklı yıl/tür olabilir; en güçlü ve şaşırtıcı filmi 3. sıraya koy).
-2. "hookTitle": Ekranda büyük yazılacak BÜYÜK HARFLİ vurucu Türkçe başlık (max 7 kelime).
-3. "hookVoiceText": İlk 2.5 saniyede söylenecek ultra kısa, akıcı Türkçe giriş (max 10 kelime, "Kaydet" çağrılı).
+1. TAM 5 ADET GERÇEK, yüksek kaliteli, izleyicinin "bunu hemen kaydedeyim" diyeceği film seç (en şaşırtıcı ve vurucu filmi 5. sıraya koy).
+2. "hookTitle": Ekranda büyük yazılacak BÜYÜK HARFLİ vurucu Türkçe başlık (max 7 kelime, içinde "5" geçsin).
+3. "hookVoiceText": İlk 2.5 saniyede söylenecek ultra kısa, akıcı Türkçe giriş (max 9 kelime, "Kaydet" çağrılı).
 4. Her film için:
-   - "titleTr": Türkçe + gerekirse parantezde orijinal adı
+   - "titleTr": Kısa Türkçe adı (parantez içine aynı adı tekrar yazma!)
    - "englishTitle": Poster araması için TAM İngilizce orijinal film adı (ör: "The Prestige")
    - "year": "2006" gibi
    - "genreTr": "Gizem / Gerilim" gibi kısa tür
    - "imdb": "IMDb 8.5" gibi
-   - "voiceText": Maksimum 13 kelimelik vurucu, spoiler vermeyen, merak uyandıran günlük Türkçe seslendirme cümlesi!
-5. "ctaVoiceText": Finalde Di-Fi ekranı açılırken söylenecek max 12 kelimelik doğal Türkçe kapanış (asla "sağa kaydır" deme; "Zevkine göre böyle nokta atışı öneriler için Di-Fi'yı profilden ücretsiz indir" tadında).
-6. "socialCaptionTr" ve "hashtags" (5 adet Türkçe etiket, #DiFi dahil).
+   - "voiceText": Maksimum 10 kelimelik hızlı, vurucu, spoiler vermeyen günlük Türkçe seslendirme cümlesi!
+   - "commentNoteTr": İlk yoruma ve açıklamaya yazılacak, o filmi neden izlemesi gerektiğini anlatan 1–2 cümlelik keyifli, spoiler'sız Türkçe özet!
+5. "ctaVoiceText": Finalde Di-Fi ekranı açılırken söylenecek max 11 kelimelik doğal Türkçe kapanış (asla "sağa kaydır" veya "Tinder" deme; "Zevkine göre böyle öneriler için Di-Fi'yı profilden ücretsiz indir" tadında).
+6. "socialCaptionTr": Kısa, merak uyandırıcı ve "Senin favorin hangisi, yorumda yaz 👇" etkileşim sorulu açıklama.
+7. "hashtags": 5 adet Türkçe etiket (#DiFi dahil).
 `;
 
   const scriptRes = await withGeminiRetry(
@@ -327,8 +335,17 @@ KURALLAR:
                     genreTr: { type: Type.STRING },
                     imdb: { type: Type.STRING },
                     voiceText: { type: Type.STRING },
+                    commentNoteTr: { type: Type.STRING },
                   },
-                  required: ["titleTr", "englishTitle", "year", "genreTr", "imdb", "voiceText"],
+                  required: [
+                    "titleTr",
+                    "englishTitle",
+                    "year",
+                    "genreTr",
+                    "imdb",
+                    "voiceText",
+                    "commentNoteTr",
+                  ],
                 },
               },
               ctaVoiceText: { type: Type.STRING },
@@ -361,6 +378,7 @@ KURALLAR:
       genreTr: string;
       imdb: string;
       voiceText: string;
+      commentNoteTr: string;
     }>;
     ctaVoiceText: string;
     socialCaptionTr: string;
@@ -376,16 +394,16 @@ KURALLAR:
   slides.push({
     id: "slide-01",
     kind: "hook",
-    badge: "3 FİLM ÖNERİSİ",
+    badge: "5 FİLM ÖNERİSİ",
     title: parsed.hookTitle.toLocaleUpperCase("tr-TR"),
     subtitle: parsed.hookSubtitle,
     voiceText: parsed.hookVoiceText,
-    durationSec: Number((hookDur + 0.25).toFixed(2)),
+    durationSec: Number((hookDur + 0.2).toFixed(2)),
     audioSrc: "runtime/list-slide-01.mp3",
   });
 
-  // Slides 2–4: Movies with real downloaded posters
-  const movies = (parsed.movies ?? []).slice(0, 3);
+  // Slides 2–6: 5 Movies with real downloaded IMDb/TMDB posters
+  const movies = (parsed.movies ?? []).slice(0, 5);
   for (let i = 0; i < movies.length; i++) {
     const mv = movies[i];
     const idxStr = String(i + 2).padStart(2, "0");
@@ -393,7 +411,7 @@ KURALLAR:
     const posterAbs = path.join(PUBLIC_RUNTIME_DIR, posterFile);
     const gotPoster = await downloadMoviePoster(mv.englishTitle, mv.year, posterAbs);
     console.log(
-      `[list-pipeline] Film #${i + 1}: ${mv.titleTr} (${mv.englishTitle}) | Poster: ${
+      `[list-pipeline] Film #${i + 1}: ${mv.titleTr} (${mv.year}) | Poster: ${
         gotPoster ? "OK" : "Tipografi Yedeği"
       }`
     );
@@ -412,26 +430,27 @@ KURALLAR:
       ratingLabel: mv.imdb,
       voiceText: mv.voiceText,
       posterSrc: gotPoster ? `runtime/${posterFile}` : null,
-      durationSec: Number((dur + 0.3).toFixed(2)),
+      durationSec: Number((dur + 0.22).toFixed(2)),
       audioSrc: `runtime/${mp3Name}`,
     });
   }
 
-  // Slide 5: Real Di-Fi App Recording + CTA
-  const ctaMp3 = path.join(LATEST_OUTPUT_DIR, "list-slide-05.mp3");
+  // Slide 7: Theme-matched Real Di-Fi App Recording + CTA
+  const ctaIdxStr = String(movies.length + 2).padStart(2, "0");
+  const ctaMp3 = path.join(LATEST_OUTPUT_DIR, `list-slide-${ctaIdxStr}.mp3`);
   const ctaDur = await synthesizeSlideAudio(ai, ttsModel, voiceName, parsed.ctaVoiceText, ctaMp3);
-  fs.copyFileSync(ctaMp3, path.join(PUBLIC_RUNTIME_DIR, "list-slide-05.mp3"));
-  const appRecordingSrc = stageDefaultAppRecording();
+  fs.copyFileSync(ctaMp3, path.join(PUBLIC_RUNTIME_DIR, `list-slide-${ctaIdxStr}.mp3`));
+  const appRecordingSrc = stageThemeAppRecording(chosenTheme.recordingRel);
 
   slides.push({
-    id: "slide-05",
+    id: `slide-${ctaIdxStr}`,
     kind: "cta",
     badge: "DI-FI",
     title: "ZEVKİNE GÖRE DEVAMI DI-FI'DA",
     subtitle: "İki Kişilik Mod & Sinema Eczanesi — Ücretsiz İndir",
     voiceText: parsed.ctaVoiceText,
-    durationSec: Number((ctaDur + 0.4).toFixed(2)),
-    audioSrc: "runtime/list-slide-05.mp3",
+    durationSec: Number((ctaDur + 0.35).toFixed(2)),
+    audioSrc: `runtime/list-slide-${ctaIdxStr}.mp3`,
   });
 
   const renderProps: DiFiListReelProps = {
@@ -468,16 +487,25 @@ KURALLAR:
     throw new Error(`Remotion DiFiListReel render başarısız (exit ${render.status}).`);
   }
 
+  // Build rich 5-movie summary block for Instagram Auto First Comment + TikTok/YouTube caption!
+  const movieNotesLines = movies.map(
+    (m, i) => `${i + 1}. ${m.titleTr} (${m.year} · ${m.imdb}) — ${m.commentNoteTr}`
+  );
+  const firstCommentTr =
+    `🎬 Videodaki 5 Film:\n\n${movieNotesLines.join("\n")}\n\n` +
+    `✨ Senin zevkine göre nokta atışı öneriler ve İki Kişilik Mod için Di-Fi'yı profilden ücretsiz indirebilirsin. Aralarından izlediğin var mı?`;
+
   // Write identical publish-metadata.json contract so finalize-daily-video.ts & Buffer work seamlessly!
   const publishMeta = {
     mode: "list",
     featureId: "list",
-    featureNameTr: "Film Afişli Liste Reels",
+    featureNameTr: "Film Afişli 5'li Liste Reels",
     character1Name: "Di-Fi",
-    character2Name: "Liste",
+    character2Name: "5 Film",
     backgroundScene: "cinema_lobby",
     hookTitle: parsed.hookTitle.toLocaleUpperCase("tr-TR"),
     socialCaptionTr: parsed.socialCaptionTr,
+    firstCommentTr,
     hashtags: parsed.hashtags?.length ? parsed.hashtags : ["#DiFi", "#FilmÖnerisi", "#Neİzlesek", "#Sinema", "#Kaydet"],
     recommendedScheduleUtc: primeSlot.isoUtc,
     recommendedScheduleTr: primeSlot.labelTr,

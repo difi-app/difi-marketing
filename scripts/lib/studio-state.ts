@@ -11,6 +11,7 @@ export interface PendingVideoState {
   backgroundScene: string;
   hookTitle: string;
   socialCaptionTr: string;
+  firstCommentTr?: string;
   hashtags: string[];
   recommendedScheduleUtc: string;
   recommendedScheduleTr: string;
