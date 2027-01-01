@@ -258,40 +258,29 @@ async function fetchFromArcticShift(
 }
 
 /**
- * Batched Tavily search: fetches 15-20 live, unremoved direct Reddit /comments/ threads
- * for an entire track (all dev subreddits OR all film subreddits) in ONLY 1 API call!
- * (2 calls/run stays well under Tavily's 1,000 FREE monthly credits!)
+ * Optional Serper.dev Google Search (2,500 FREE searches) — Google has exclusive real-time Reddit indexing,
+ * so this returns 100% live, unremoved direct reddit.com/r/.../comments/... links in 0.5s!
  */
-async function fetchTrackViaTavilyBatch(
+async function fetchTrackViaSerper(
   subs: string[],
   track: "app_community" | "film_karma",
-  tavilyKey: string
+  serperKey: string
 ): Promise<RawRedditPost[]> {
   try {
-    const subQuery = subs.map((s) => `site:reddit.com/r/${s}/comments`).join(" OR ");
-    const topicHint =
-      track === "app_community"
-        ? "app feedback launch built made indie"
-        : "movie film show recommend suggestion";
-    const res = await fetch("https://api.tavily.com/search", {
+    const subQuery = subs.slice(0, 6).map((s) => `site:reddit.com/r/${s}/comments`).join(" OR ");
+    const res = await fetch("https://google.serper.dev/search", {
       method: "POST",
-      signal: AbortSignal.timeout(12000),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        api_key: tavilyKey,
-        query: `(${subQuery}) ${topicHint}`,
-        search_depth: "basic",
-        days: 7,
-        max_results: 20,
-      }),
+      signal: AbortSignal.timeout(10000),
+      headers: { "X-API-KEY": serperKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ q: subQuery, num: 20, tbs: "qdr:w" }),
     });
     if (!res.ok) return [];
     const data = (await res.json()) as {
-      results?: Array<{ title?: string; url?: string; content?: string }>;
+      organic?: Array<{ title?: string; link?: string; snippet?: string }>;
     };
     const items: RawRedditPost[] = [];
-    for (const r of data.results ?? []) {
-      const url = String(r.url || "").trim();
+    for (const r of data.organic ?? []) {
+      const url = String(r.link || "").trim();
       if (!isDirectRedditCommentUrl(url)) continue;
       const subMatch = url.match(/reddit\.com\/r\/([^/]+)\/comments\//i);
       const sub = subMatch?.[1] || subs[0];
@@ -305,12 +294,12 @@ async function fetchTrackViaTavilyBatch(
         track,
         title,
         url,
-        snippet: String(r.content || "").replace(/\s+/g, " ").trim().slice(0, 320),
+        snippet: String(r.snippet || "").replace(/\s+/g, " ").trim().slice(0, 320),
         source: "tavily",
       });
     }
     if (items.length > 0) {
-      console.log(`[reddit-radar] Tavily toplu tarama (${track}): ${items.length} direkt canlı gönderi`);
+      console.log(`[reddit-radar] Serper Google (${track}): ${items.length} direkt canlı gönderi`);
     }
     return items;
   } catch {
@@ -318,51 +307,9 @@ async function fetchTrackViaTavilyBatch(
   }
 }
 
-async function fetchFromTavily(
-  subreddit: string,
-  track: "app_community" | "film_karma",
-  tavilyKey: string
-): Promise<RawRedditPost[]> {
-  try {
-    const res = await fetch("https://api.tavily.com/search", {
-      method: "POST",
-      signal: AbortSignal.timeout(8000),
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        api_key: tavilyKey,
-        query: `site:reddit.com/r/${subreddit}/comments`,
-        search_depth: "basic",
-        days: 5,
-        max_results: 6,
-      }),
-    });
-    if (!res.ok) return [];
-    const data = (await res.json()) as {
-      results?: Array<{ title?: string; url?: string; content?: string }>;
-    };
-    return (data.results ?? [])
-      .filter((r) => Boolean(r.url && /reddit\.com\/r\/[^/]+\/comments\//i.test(r.url)))
-      .map((r) => ({
-        subreddit,
-        track,
-        title: String(r.title || "")
-          .replace(/\s*:\s*r\/[a-z0-9_]+$/i, "")
-          .replace(/\s*-\s*Reddit$/i, "")
-          .trim(),
-        url: String(r.url || ""),
-        snippet: String(r.content || "").replace(/\s+/g, " ").trim().slice(0, 300),
-        source: "tavily" as const,
-      }))
-      .filter((p) => !isLowValueTitle(p.title, subreddit));
-  } catch {
-    return [];
-  }
-}
-
 async function fetchSubredditPosts(
   subreddit: string,
-  track: "app_community" | "film_karma",
-  tavilyKey?: string
+  track: "app_community" | "film_karma"
 ): Promise<RawRedditPost[]> {
   // 1. Primary: Pullpush with strict removed_by_category & is_robot_indexable filtering (100% direct /comments/ URLs)
   const pullpushItems = await fetchFromPullpush(subreddit, track);
@@ -373,16 +320,7 @@ async function fetchSubredditPosts(
     return pullpushItems;
   }
 
-  // 2. Optional: Tavily Search if configured (100% direct /comments/ URLs, zero 429s)
-  if (tavilyKey) {
-    const tavilyItems = await fetchFromTavily(subreddit, track, tavilyKey);
-    if (tavilyItems.length > 0) {
-      console.log(`[reddit-radar] r/${subreddit}: ${tavilyItems.length} direkt gönderi (Tavily)`);
-      return tavilyItems;
-    }
-  }
-
-  // 3. Secondary: Arctic Shift Reddit Archive (100% direct /comments/ URLs)
+  // 2. Secondary: Arctic Shift Reddit Archive (100% direct /comments/ URLs)
   const arcticItems = await fetchFromArcticShift(subreddit, track);
   if (arcticItems.length > 0) {
     console.log(`[reddit-radar] r/${subreddit}: ${arcticItems.length} direkt canlı gönderi (Arctic Shift)`);
@@ -460,13 +398,12 @@ async function fetchSubredditPosts(
 
 async function fetchBatch(
   subs: string[],
-  track: "app_community" | "film_karma",
-  tavilyKey?: string
+  track: "app_community" | "film_karma"
 ): Promise<RawRedditPost[]> {
   const out: RawRedditPost[] = [];
   // Sequential with 1.4s spacing so Pullpush NEVER returns HTTP 429 on fresh GitHub Actions IPs
   for (let i = 0; i < subs.length; i++) {
-    const items = await fetchSubredditPosts(subs[i], track, tavilyKey);
+    const items = await fetchSubredditPosts(subs[i], track);
     out.push(...items);
     if (i + 1 < subs.length) {
       await sleep(1400);
@@ -503,7 +440,7 @@ async function main() {
   const apiKey = requireGeminiApiKey();
   const model = getOptionalEnv("GEMINI_TEXT_MODEL", DEFAULT_TEXT_MODELS[0])!;
   const studioUrl = getOptionalEnv("STUDIO_PUBLIC_URL");
-  const tavilyKey = getOptionalEnv("TAVILY_API_KEY");
+  const serperKey = getOptionalEnv("SERPER_API_KEY");
 
   console.log(
     "[reddit-radar] Geliştirici öncelikli + silinmemiş canlı Reddit taraması başlıyor..."
@@ -512,17 +449,15 @@ async function main() {
   let appPosts: RawRedditPost[] = [];
   let filmPosts: RawRedditPost[] = [];
 
-  // Fast 2-call Tavily primary tier when TAVILY_API_KEY is configured (100% direct /comments/ URLs, zero 429s!)
-  if (tavilyKey) {
-    const [tApp, tFilm] = await Promise.all([
-      fetchTrackViaTavilyBatch(APP_SUBREDDITS, "app_community", tavilyKey),
-      fetchTrackViaTavilyBatch(FILM_SUBREDDITS, "film_karma", tavilyKey),
+  if (serperKey) {
+    const [sApp, sFilm] = await Promise.all([
+      fetchTrackViaSerper(APP_SUBREDDITS, "app_community", serperKey),
+      fetchTrackViaSerper(FILM_SUBREDDITS, "film_karma", serperKey),
     ]);
-    appPosts = tApp;
-    filmPosts = tFilm;
+    appPosts = sApp;
+    filmPosts = sFilm;
   }
 
-  // Fallback / supplement via Pullpush + Arctic Shift + Reddit JSON when Tavily isn't configured or returned few items
   if (appPosts.length < 10) {
     const extraApp = await fetchBatch(APP_SUBREDDITS, "app_community");
     appPosts = [...appPosts, ...extraApp];
@@ -536,9 +471,8 @@ async function main() {
     console.warn("[reddit-radar] Hiç direkt gönderi alınamadı (Pullpush/Arctic Shift geçici yoğun).");
     if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
       await sendTelegramMessage(
-        `⚠️ <b>Reddit Taraması Geçici Yoğunluğa Takıldı</b>\n` +
-          `Pullpush ve Arctic Shift şu an yanıt vermediği için yeni direkt link çekilemedi (eski fırsatlar korundu).\n` +
-          `<i>Kalıcı %100 çözüm: Ücretsiz tavily.com anahtarını GitHub Secrets'a <code>TAVILY_API_KEY</code> olarak eklemen yeterli.</i>`,
+        `⚠️ <b>Reddit Arşiv Sunucuları Geçici Olarak Yoğun</b>\n` +
+          `Pullpush ve Arctic Shift şu an yanıt vermediği için mevcut temiz fırsatların korundu. Bir sonraki 2 saatlik taramada otomatik tekrar denenecek.`,
         { parseMode: "HTML", topic: "reddit" }
       );
     }

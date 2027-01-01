@@ -26,6 +26,7 @@ interface CandidateCreator {
   latestVideoTitle: string;
   latestVideoUrl: string;
   youtubeUrl: string;
+  channelBio?: string;
   instagramHandle?: string;
   tiktokHandle?: string;
 }
@@ -54,6 +55,15 @@ const INVALID_SOCIAL_HANDLES = new Set([
   "discover",
   "login",
   "signup",
+  "netflixturkiye",
+  "netflix",
+  "disneyplustr",
+  "primevideotr",
+  "blutv",
+  "exxen",
+  "mubiturkiye",
+  "tv8",
+  "nowtvturkiye",
 ]);
 
 function getArgValue(flag: string): string | undefined {
@@ -124,6 +134,109 @@ function extractSocialHandles(html: string): {
   return { instagramHandle, tiktokHandle };
 }
 
+/**
+ * Source 1 (PRIMARY when TAVILY_API_KEY is configured):
+ * Directly discovers REAL, active, DM-able Instagram Reels movie & TV creators!
+ */
+async function discoverInstagramReelsCreatorsViaTavily(
+  lang: "tr" | "en",
+  tavilyKey: string,
+  seenHandles: Set<string>,
+  targetCount: number
+): Promise<CandidateCreator[]> {
+  const trQueries = [
+    "film önerisi dizi önerisi sinema reels",
+    "ne izlesem film önerileri netflix reels",
+    "gerilim bilimkurgu film inceleme reels",
+    "izlenmesi gereken filmler sinema sayfası reels",
+  ];
+  const enQueries = [
+    "movie recommendations to watch tonight reels",
+    "underrated thriller sci-fi movie recommendations reels",
+    "hidden gem films cinema review reels",
+  ];
+
+  const pool = lang === "tr" ? trQueries : enQueries;
+  const daySeed = Math.floor(Date.now() / (24 * 60 * 60 * 1000));
+  const rotated = [...pool.slice(daySeed % pool.length), ...pool.slice(0, daySeed % pool.length)];
+
+  const found: CandidateCreator[] = [];
+
+  for (const query of rotated) {
+    if (found.length >= targetCount) break;
+    try {
+      const res = await fetch("https://api.tavily.com/search", {
+        method: "POST",
+        signal: AbortSignal.timeout(12_000),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api_key: tavilyKey,
+          query,
+          include_domains: ["instagram.com"],
+          time_range: "month",
+          search_depth: "basic",
+          max_results: 15,
+        }),
+      });
+      if (!res.ok) continue;
+      const data = (await res.json()) as {
+        results?: Array<{ title?: string; url?: string; content?: string }>;
+      };
+
+      for (const r of data.results ?? []) {
+        if (found.length >= targetCount) break;
+        const url = String(r.url || "").trim();
+        const content = String(r.content || "");
+        const title = String(r.title || "");
+
+        // Tavily Instagram Reels metadata format: "- Author: @handle (Display Name)"
+        const authorMatch = content.match(/-\s*Author:\s*@([a-zA-Z0-9_.]{2,30})\s*(?:\(([^)]+)\))?/i);
+        const igHandle = authorMatch?.[1]?.trim();
+        if (!igHandle || INVALID_SOCIAL_HANDLES.has(igHandle.toLowerCase())) continue;
+
+        const key = `ig:@${igHandle.toLowerCase()}`;
+        if (seenHandles.has(key) || seenHandles.has(igHandle.toLowerCase())) continue;
+
+        // Filter out huge viral/celebrity accounts by Likes (> 2500 likes on a single reel usually means >100K mega account)
+        const likesMatch = content.match(/-\s*Likes:\s*([0-9,]+)/i);
+        const likes = likesMatch ? Number.parseInt(likesMatch[1].replace(/,/g, ""), 10) : 0;
+        if (Number.isFinite(likes) && likes > 2500) continue;
+
+        const displayName = (authorMatch?.[2] || igHandle).trim();
+        // Clean reel caption snippet for latestVideoTitle
+        const quotedTitle = title.match(/on Instagram:\s*"([^"]+)"/i)?.[1] || title;
+        const cleanCaption = quotedTitle.replace(/\s+/g, " ").trim().slice(0, 130);
+        if (!cleanCaption) continue;
+
+        seenHandles.add(key);
+        found.push({
+          creatorName: displayName,
+          handle: `@${igHandle}`,
+          subscriberCount: Math.max(500, likes * 40),
+          subscriberLabel: likes > 0 ? `Instagram Reels · ${likes} beğeni` : "Instagram Reels",
+          language: lang,
+          latestVideoTitle: cleanCaption,
+          latestVideoUrl: url,
+          youtubeUrl: `https://www.instagram.com/${encodeURIComponent(igHandle)}/`,
+          channelBio: content.slice(0, 320),
+          instagramHandle: igHandle,
+        });
+        console.log(
+          `[micro-dm] ✓ Instagram Reels adayı (${lang.toUpperCase()}): @${igHandle} (${displayName}) | Beğeni: ${likes}`
+        );
+      }
+    } catch {
+      continue;
+    }
+  }
+
+  return found;
+}
+
+/**
+ * Source 2: YouTube 500-30K active creators — STRICTLY REQUIRES a verified Instagram or TikTok handle
+ * (zero YouTube-only accounts where DM is impossible!).
+ */
 async function inspectChannel(
   channelPath: string,
   creatorName: string,
@@ -140,7 +253,6 @@ async function inspectChannel(
     if (!res.ok) return null;
     const html = await res.text();
 
-    // Parse exact subscriber count from rendered accessibility / metadata strings
     const subMatch = html.match(
       /"([0-9.,]+\s*(?:thousand|million|billion|K|M|B)?\s*subscribers[^"]{0,30})"/i
     );
@@ -149,6 +261,11 @@ async function inspectChannel(
     if (subCount < MIN_SUBS || subCount > MAX_SUBS) return null;
 
     const { instagramHandle, tiktokHandle } = extractSocialHandles(html);
+    // CRITICAL: Skip YouTube-only channels with NO Instagram or TikTok DM link!
+    if (!instagramHandle && !tiktokHandle) return null;
+
+    const descMatch = html.match(/<meta\s+name="description"\s+content="([^"]{0,300})"/i);
+    const channelBio = descMatch?.[1] || "";
     const cleanHandle = channelPath.replace(/^\/+/, "");
 
     return {
@@ -160,6 +277,7 @@ async function inspectChannel(
       latestVideoTitle,
       latestVideoUrl,
       youtubeUrl,
+      channelBio,
       instagramHandle,
       tiktokHandle,
     };
@@ -168,7 +286,7 @@ async function inspectChannel(
   }
 }
 
-async function searchActiveMovieCreators(
+async function searchActiveYoutubeWithSocials(
   lang: "tr" | "en",
   seenHandles: Set<string>,
   targetCount: number
@@ -197,8 +315,6 @@ async function searchActiveMovieCreators(
 
   const found: CandidateCreator[] = [];
   const checkedPaths = new Set<string>();
-
-  // Try this-week filter (EgIIAw==) first, then this-month (EgIIBA==) if needed
   const timeFilters = ["EgIIAw%3D%3D", "EgIIBA%3D%3D"];
 
   for (const sp of timeFilters) {
@@ -240,7 +356,6 @@ async function searchActiveMovieCreators(
         continue;
       }
 
-      // Extract video owners (both standard videoRenderer and shorts)
       const videoCandidates: Array<{
         channelPath: string;
         creatorName: string;
@@ -271,7 +386,6 @@ async function searchActiveMovieCreators(
         });
       }
 
-      // Inspect in small concurrent batches of 4
       for (let i = 0; i < videoCandidates.length && found.length < targetCount; i += 4) {
         const batch = videoCandidates.slice(i, i + 4);
         const results = await Promise.all(
@@ -280,10 +394,13 @@ async function searchActiveMovieCreators(
           )
         );
         for (const r of results) {
-          if (r && found.length < targetCount) {
+          if (!r) continue;
+          const igKey = r.instagramHandle ? `ig:@${r.instagramHandle.toLowerCase()}` : "";
+          if (igKey && seenHandles.has(igKey)) continue;
+          if (found.length < targetCount) {
             found.push(r);
             console.log(
-              `[micro-dm] ✓ Aday bulundu (${lang.toUpperCase()}): ${r.creatorName} (${r.subscriberLabel})${
+              `[micro-dm] ✓ YouTube+Sosyal adayı (${lang.toUpperCase()}): ${r.creatorName} (${r.subscriberLabel})${
                 r.instagramHandle ? ` · IG:@${r.instagramHandle}` : ""
               }${r.tiktokHandle ? ` · TT:@${r.tiktokHandle}` : ""}`
             );
@@ -300,44 +417,60 @@ async function generateCustomDm(
   ai: GoogleGenAI,
   model: string,
   creator: CandidateCreator
-): Promise<{ suggestedDm: string; suggestedDmTr?: string; whyFitTr: string }> {
+): Promise<{ suggestedDm: string; suggestedDmTr?: string; whyFitTr: string; isRelevant: boolean }> {
   const isTr = creator.language === "tr";
   const prompt = isTr
     ? `
-Sen Di-Fi (bağımsız film/dizi keşif mobil uygulaması, geliştirici: Şerif) için Instagram / TikTok / YouTube DM mesajı yazıyorsun.
+Sen Di-Fi (reklamsız, bağımsız film ve dizi keşif mobil uygulaması, geliştirici: Şerif Demir) adına içerik üreticisine gönderilecek kısa, nazik ve profesyonel bir Instagram / TikTok DM mesajı yazıyorsun.
 
-HEDEF MİKRO ÜRETİCİ (${creator.subscriberLabel}, bu hafta aktif!):
-- Kanal / İsim: ${creator.creatorName} (${creator.handle})
-- Bu haftaki videosu: "${creator.latestVideoTitle}"
+HEDEF İÇERİK ÜRETİCİSİ:
+- Hesap / İsim: ${creator.creatorName} (${creator.handle})
+- Erişim: ${creator.subscriberLabel}
+- Son paylaşımı: "${creator.latestVideoTitle}"
+${creator.channelBio ? `- Hesap özeti / bağlam: "${creator.channelBio.slice(0, 260)}"` : ""}
 
-Dİ-Fİ GERÇEK ÖZELLİKLERİ (ASLA olmayan özellik uydurma, Tinder sağa/sola kaydırma YOK!):
-- Reklamsız, bağımsız yerli film & dizi keşif uygulaması (iOS & Android).
-- İki Kişilik Mod (çiftler/arkadaşlar için % zevk uyumu + ortak film listesi), Kareden Bul (ekran görüntüsünden 3 sn'de film bulma), Sinema Eczanesi, Beni Yargıla kartı.
+Dİ-Fİ GERÇEK ÖZELLİKLERİ (ASLA olmayan özellik uydurma — Tinder veya sağa/sola kaydırma YOK!):
+- Reklamsız, bağımsız film ve dizi keşif mobil uygulaması (iOS & Android).
+- İki Kişilik Mod (ortak zevk uyumu), Akıllı Bulucu (sahne veya ekran görüntüsünden film bulma), Sinema Eczanesi, İzleme Kimliğim & Beni Yargıla.
 
-KURALLAR:
-1. TAM BİR DM MESAJI OLSUN: Kısa, samimi, 3–4 cümle, asla resmi e-posta gibi "Sayın / Merhabalar" veya yapay reklam dili olmasın!
-2. İlk cümlede doğrudan bu haftaki videosuna ("${creator.latestVideoTitle}") sıcak, doğal bir selam/yorum yap.
-3. "Reklamsız yerli bir film keşif uygulaması geliştirdim (Di-Fi), özellikle İki Kişilik Mod ve ekran görüntüsünden film bulma kısmını seveceğini düşündüm. İstersen denemen için ömür boyu ücretsiz Pro tanımlayayım, hiç zorunluluk yok" tadında çok rahat, baskısız bir teklif yaz.
-4. "isRelevantMovieCreator": true ONLY if this channel is genuinely about movies, TV shows, or cinema recommendations (false for politicians, news networks, reaction spam, or unrelated channels).
-5. "whyFitTr": Neden bu kanalın Di-Fi için iyi bir mikro iş birliği adayı olduğunu 1 kısa Türkçe cümleyle yaz.
+ÇOK ÖNEMLİ FİLTRELEME KURALI:
+- "isRelevantMovieCreator": SADECE bu hesap gerçekten düzenli olarak film/dizi önerisi, incelemesi veya sinema içeriği üreten bir içerik üreticisiyse true döndür.
+- Haber/magazin sayfaları, televizyon kanalları, korsan film/dublaj/kısa dizi reklam sayfaları, müzik/oyun/teknoloji/vlog/siyaset veya filmle alakasız hesaplar için KESİNLİKLE false döndür!
+
+SES TONU VE KURUMSALLIK KURALLARI:
+1. Belirli bir kurumsal nezaket ve marka duruşu olsun: "Merhaba ${creator.creatorName} ekibi," veya kişi adı netse "Merhaba [İsim] Bey/Hanım," şeklinde nazik "siz" diliyle hitap et.
+2. ASLA laubali arkadaş/kanka ağzı ("selam bro", "harika olmuş yaa", "kanka", "abi", aşırı emoji) KULLANMA!
+3. Kısa, akıcı ve saygılı olsun (3–4 cümle, tek nefeste okunan DM formatı):
+   - 1. cümle: Son paylaşımına ("${creator.latestVideoTitle}") ölçülü ve samimi bir tebrik/referans.
+   - 2. cümle: "Ben bağımsız ve reklamsız film/dizi keşif uygulaması Di-Fi'ın geliştiricisi Şerif Demir." diyerek kısaca uygulamadan ve hedef kitlelerine uyan 1-2 gerçek özelliğinden bahset.
+   - 3. cümle: Hiçbir tanıtım/paylaşım zorunluluğu olmadan deneyimlemeleri için ömür boyu ücretsiz Di-Fi Pro hesabı tanımlamaktan memnuniyet duyacağını belirt ve ilgilenirlerse dönüş yapmalarını rica et.
+4. Dilbilgisi ve yazım kuralları kusursuz olsun; asla devrik veya çeviri kokan cümle kurma.
+5. "whyFitTr": Bu hesabın Di-Fi için neden doğru bir sinema üreticisi olduğunu 1 kısa Türkçe cümleyle açıkla.
 `
     : `
-You are writing a super casual, genuinely friendly Instagram / TikTok / YouTube DM on behalf of Serif (solo indie dev behind Di-Fi — an ad-free movie & TV picker app).
+You are writing a concise, polite, founder-grade Instagram / TikTok DM on behalf of Serif Demir, creator of Di-Fi (a clean, ad-free iOS & Android movie and TV discovery app).
 
-TARGET MICRO CREATOR (${creator.subscriberLabel}, active this week!):
-- Creator / Channel: ${creator.creatorName} (${creator.handle})
-- Their video this week: "${creator.latestVideoTitle}"
+TARGET CREATOR:
+- Account / Name: ${creator.creatorName} (${creator.handle})
+- Reach: ${creator.subscriberLabel}
+- Recent post: "${creator.latestVideoTitle}"
+${creator.channelBio ? `- Account context: "${creator.channelBio.slice(0, 260)}"` : ""}
 
 REAL DI-FI FEATURES (NEVER invent features — NO Tinder swiping!):
-- Clean, ad-free movie & TV picker app (iOS & Android).
-- Duo Mode (matches two people's tastes in 10s with a compatibility %), Frame Finder (find any movie from a single screenshot), Cinema Pharmacy, playful Roast Me card.
+- Ad-free indie movie & TV discovery app (iOS & Android).
+- Duo Mode (shared movie matching), Frame & Scene Finder, Cinema Pharmacy, Viewing Identity & Roast Me.
 
-RULES:
-1. Write like a REAL DM — short (3–4 casual sentences max), lowercase-friendly, zero corporate fluff or "Hope you're doing well!".
-2. Open with a genuine 1-line nod to their recent video ("${creator.latestVideoTitle}").
-3. Offer a free lifetime Di-Fi Pro pass with zero strings attached ("would love to gift you lifetime Pro just to try it out — zero obligation to post!").
-4. Set "isRelevantMovieCreator": true ONLY if this channel is genuinely about movies, TV shows, or cinema recommendations (false for politicians, news networks, music/gaming, or unrelated channels).
-5. Provide "suggestedDmTr" (natural Turkish translation of the DM) and "whyFitTr" (1 short Turkish sentence explaining why this creator is a great micro fit).
+STRICT RELEVANCE FILTER:
+- Set "isRelevantMovieCreator": true ONLY if this account genuinely creates movie/TV recommendations, reviews, or cinema content.
+- Set false for news networks, pirate/clip spam, music, gaming, tech, celebrities, or unrelated accounts.
+
+BRAND TONE RULES:
+1. Keep a polished, respectful, warm-yet-professional brand voice ("Hello [Name]," — polite founder tone, never overly slangy or buddy-casual, no emoji overload).
+2. Keep it concise for DM (3–4 sentences max):
+   - Reference their recent post specifically.
+   - Briefly introduce yourself as Serif Demir, creator of Di-Fi, and mention 1–2 relevant real features.
+   - Offer complimentary lifetime Di-Fi Pro access with zero posting obligation.
+3. Provide "suggestedDmTr" (natural Turkish translation) and "whyFitTr" (1 short Turkish sentence).
 `;
 
   const res = await withGeminiRetry(
@@ -370,12 +503,13 @@ RULES:
     whyFitTr?: string;
   };
   if (parsed.isRelevantMovieCreator === false) {
-    return { suggestedDm: "", whyFitTr: "" };
+    return { suggestedDm: "", whyFitTr: "", isRelevant: false };
   }
   return {
     suggestedDm: parsed.suggestedDm || "",
     suggestedDmTr: isTr ? undefined : parsed.suggestedDmTr,
-    whyFitTr: parsed.whyFitTr || "Aktif film/dizi öneri paylaşımı yapan yükselen mikro üretici.",
+    whyFitTr: parsed.whyFitTr || "Aktif film ve dizi içeriği üreten sinema hesabı.",
+    isRelevant: true,
   };
 }
 
@@ -383,6 +517,7 @@ async function main() {
   const apiKey = requireGeminiApiKey();
   const model = getOptionalEnv("GEMINI_TEXT_MODEL", DEFAULT_TEXT_MODELS[0])!;
   const studioUrl = getOptionalEnv("STUDIO_PUBLIC_URL");
+  const tavilyKey = getOptionalEnv("TAVILY_API_KEY");
 
   const langArg = (getArgValue("--lang") || process.env.MICRO_DM_LANG || "mixed").toLowerCase();
   const langMode: LangMode = langArg === "tr" ? "tr" : langArg === "en" ? "en" : "mixed";
@@ -394,7 +529,7 @@ async function main() {
   const limit = Number.isFinite(rawLimit) ? Math.min(10, Math.max(1, rawLimit)) : 6;
 
   console.log(
-    `[micro-dm] Aktif ${MIN_SUBS}–${MAX_SUBS} arası mikro film/dizi üreticileri aranıyor (mod: ${langMode}, hedef: ${limit})...`
+    `[micro-dm] Sadece DM atılabilir (IG/TikTok) aktif sinema üreticileri aranıyor (mod: ${langMode}, hedef: ${limit}, Tavily: ${tavilyKey ? "AKTİF" : "YOK"})...`
   );
 
   const state = readStudioState();
@@ -404,30 +539,55 @@ async function main() {
   const enQuota = limit - trQuota;
 
   const candidates: CandidateCreator[] = [];
-  if (trQuota > 0) {
-    const trList = await searchActiveMovieCreators("tr", seenHandles, trQuota);
-    candidates.push(...trList);
+
+  // 1. Primary: Direct Instagram Reels discovery via Tavily (if TAVILY_API_KEY is set)
+  if (tavilyKey) {
+    if (trQuota > 0) {
+      const igTr = await discoverInstagramReelsCreatorsViaTavily("tr", tavilyKey, seenHandles, trQuota);
+      candidates.push(...igTr);
+    }
+    if (enQuota > 0) {
+      const igEn = await discoverInstagramReelsCreatorsViaTavily("en", tavilyKey, seenHandles, enQuota);
+      candidates.push(...igEn);
+    }
   }
-  if (enQuota > 0) {
-    const enList = await searchActiveMovieCreators("en", seenHandles, enQuota);
-    candidates.push(...enList);
+
+  // 2. Supplement via YouTube 500-30K channels that have verified IG/TikTok handles
+  const trRem = Math.max(0, trQuota - candidates.filter((c) => c.language === "tr").length);
+  const enRem = Math.max(0, enQuota - candidates.filter((c) => c.language === "en").length);
+
+  if (trRem > 0) {
+    const ytTr = await searchActiveYoutubeWithSocials("tr", seenHandles, trRem + 2);
+    candidates.push(...ytTr);
+  }
+  if (enRem > 0) {
+    const ytEn = await searchActiveYoutubeWithSocials("en", seenHandles, enRem + 2);
+    candidates.push(...ytEn);
   }
 
   if (candidates.length === 0) {
-    console.warn("[micro-dm] 500–30K aralığında yeni aktif üretici bulunamadı.");
+    console.warn("[micro-dm] Yeni uygun DM adayı bulunamadı.");
     return;
   }
 
-  console.log(`[micro-dm] ${candidates.length} mikro üretici için kişiselleştirilmiş DM yazılıyor...`);
+  console.log(`[micro-dm] ${candidates.length} aday filtrelenip kurumsal-nazik DM yazılıyor...`);
   const ai = new GoogleGenAI({ apiKey });
   const now = new Date().toISOString();
   const newLeads: MicroDmLead[] = [];
 
   for (const c of candidates) {
-    const copy = await generateCustomDm(ai, model, c);
-    if (!copy.suggestedDm.trim()) continue;
-
+    if (newLeads.length >= limit) break;
+    // Always record scanned handle in memory (even if rejected!) so irrelevant channels are NEVER re-checked!
     seenHandles.add(c.handle.toLowerCase());
+    if (c.instagramHandle) seenHandles.add(`ig:@${c.instagramHandle.toLowerCase()}`);
+    if (c.tiktokHandle) seenHandles.add(`tt:@${c.tiktokHandle.toLowerCase()}`);
+
+    const copy = await generateCustomDm(ai, model, c);
+    if (!copy.isRelevant || !copy.suggestedDm.trim()) {
+      console.log(`[micro-dm] ✗ Alakasız hesap elendi ve hafızaya alındı: ${c.creatorName}`);
+      continue;
+    }
+
     newLeads.push({
       id: `dm-${Date.now()}-${newLeads.length + 1}`,
       foundAt: now,
@@ -447,11 +607,17 @@ async function main() {
     });
   }
 
-  state.microDmLeads = [...newLeads, ...(state.microDmLeads ?? [])].slice(0, 40);
-  state.seenMicroHandles = Array.from(seenHandles).slice(-500);
+  // Also purge any old YouTube-only leads (no IG and no TikTok) from existing list
+  const cleanedExisting = (state.microDmLeads ?? []).filter((l) =>
+    Boolean(l.instagramHandle || l.tiktokHandle)
+  );
+  state.microDmLeads = [...newLeads, ...cleanedExisting].slice(0, 40);
+  state.seenMicroHandles = Array.from(seenHandles).slice(-800);
   writeStudioState(state);
 
-  console.log(`[micro-dm] ${newLeads.length} mikro üretici & özel DM kaydedildi.`);
+  console.log(
+    `[micro-dm] ${newLeads.length} doğrulanmış IG/TikTok mikro üretici & profesyonel DM kaydedildi (hafıza: ${state.seenMicroHandles.length} hesap).`
+  );
 
   if (newLeads.length > 0) {
     const blocks = newLeads.slice(0, 5).map((l, i) => {
@@ -464,13 +630,13 @@ async function main() {
       return (
         `<b>${i + 1}) ${escHtml(l.creatorName)}</b> (${escHtml(l.subscriberLabel)})\n` +
         (socials ? `📱 ${escHtml(socials)}\n` : "") +
-        `🎬 Son video: <i>${escHtml(l.latestVideoTitle.slice(0, 80))}</i>\n` +
+        `🎬 Son içerik: <i>${escHtml(l.latestVideoTitle.slice(0, 80))}</i>\n` +
         `💬 <code>${escHtml(l.suggestedDm.slice(0, 320))}</code>`
       );
     });
 
     await sendTelegramMessage(
-      `🎯 <b>${newLeads.length} Yeni Mikro Üretici (500–30K) &amp; Özel DM Hazır!</b>\n\n` +
+      `🎯 <b>${newLeads.length} Yeni IG/TikTok Mikro Üretici &amp; Profesyonel DM Hazır!</b>\n\n` +
         `${blocks.join("\n\n━━━━━━━━━━\n\n")}`,
       {
         parseMode: "HTML",

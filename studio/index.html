@@ -806,7 +806,7 @@
       </div>
     </div>
     <div style="display:flex; gap:6px;">
-      <button class="btn btn-ghost btn-sm" onclick="loadState(true)">Yenile</button>
+      <button class="btn btn-ghost btn-sm" onclick="loadState(true, this)">Yenile</button>
       <button class="btn btn-ghost btn-sm" onclick="openSettings()">
         <span class="dot dot-warn" id="mobileConnDot"></span>
         <span>Bağlantı</span>
@@ -1249,13 +1249,52 @@
       toast("GitHub bağlantısı kaydedildi.");
     }
 
-    async function copyText(text) {
-      try {
-        await navigator.clipboard.writeText(text);
-        toast("Panoya kopyalandı.");
-      } catch {
-        toast("Kopyalama başarısız, metni seçerek kopyalayın.", true);
+    const COPY_STORE = {};
+    let copyStoreSeq = 0;
+
+    function regCopy(text) {
+      const key = "cp_" + (++copyStoreSeq);
+      COPY_STORE[key] = String(text ?? "");
+      return key;
+    }
+
+    function copyStored(key) {
+      if (!(key in COPY_STORE)) {
+        toast("Kopyalanacak metin bulunamadı.", true);
+        return;
       }
+      copyText(COPY_STORE[key]);
+    }
+
+    async function copyText(text) {
+      const value = String(text ?? "");
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+          toast("Panoya kopyalandı ✓");
+          return;
+        }
+      } catch {
+        // fall through to textarea fallback
+      }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = value;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          toast("Panoya kopyalandı ✓");
+          return;
+        }
+      } catch {
+        // ignore
+      }
+      toast("Kopyalama başarısız, metni seçerek kopyalayın.", true);
     }
 
     async function triggerWorkflow(workflowFile, inputs = {}, btnEl = null, doneLabel = "Bulutta Başlatıldı ✓") {
@@ -1359,7 +1398,16 @@
       }
     }
 
-    function markDmSent(leadId, creatorName) {
+    function getDismissedDmIds() {
+      try {
+        return JSON.parse(localStorage.getItem("difi_dismissed_dm_ids") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function markDmSent(leadId) {
+      const lead = (currentState?.microDmLeads || []).find(x => x.id === leadId);
       const ids = getSentDmIds();
       if (!ids.includes(leadId)) {
         ids.push(leadId);
@@ -1369,7 +1417,32 @@
         renderMicroDmList(currentState.microDmLeads || []);
         renderHome(currentState);
       }
-      toast(`${creatorName} için DM atıldı olarak işaretlendi ✓`);
+      toast(`${lead ? lead.creatorName : "Hesap"} için DM atıldı olarak işaretlendi ✓`);
+    }
+
+    function dismissMicroDm(leadId) {
+      const ids = getDismissedDmIds();
+      if (!ids.includes(leadId)) {
+        ids.push(leadId);
+        localStorage.setItem("difi_dismissed_dm_ids", JSON.stringify(ids.slice(-300)));
+      }
+      if (currentState) {
+        renderMicroDmList(currentState.microDmLeads || []);
+        renderHome(currentState);
+      }
+      toast("Hesap aktif listeden kaldırıldı.");
+    }
+
+    function restoreMicroDm(leadId) {
+      const sent = getSentDmIds().filter(id => id !== leadId);
+      const dismissed = getDismissedDmIds().filter(id => id !== leadId);
+      localStorage.setItem("difi_sent_dm_ids", JSON.stringify(sent));
+      localStorage.setItem("difi_dismissed_dm_ids", JSON.stringify(dismissed));
+      if (currentState) {
+        renderMicroDmList(currentState.microDmLeads || []);
+        renderHome(currentState);
+      }
+      toast("Hesap tekrar aktif listeye alındı.");
     }
 
     function setMicroDmFilter(filter, btnEl) {
@@ -1386,59 +1459,85 @@
       const el = document.getElementById("microDmContainer");
       if (!el) return;
       const sentIds = new Set(getSentDmIds());
-      const pendingCount = list.filter(x => !sentIds.has(x.id)).length;
-      const cntEl = document.getElementById("countMicroDm");
-      if (cntEl) cntEl.textContent = String(pendingCount);
+      const dismissedIds = new Set(getDismissedDmIds());
 
-      const filtered = list.filter(item => {
-        const isSent = sentIds.has(item.id);
-        if (microDmFilter === "pending") return !isSent;
+      const activePool = list.filter(x => !sentIds.has(x.id) && !dismissedIds.has(x.id));
+      const archivedPool = list.filter(x => sentIds.has(x.id) || dismissedIds.has(x.id));
+
+      const cntEl = document.getElementById("countMicroDm");
+      if (cntEl) cntEl.textContent = String(activePool.length);
+
+      const filtered = activePool.filter(item => {
         if (microDmFilter === "has_social") return Boolean(item.instagramHandle || item.tiktokHandle);
         if (microDmFilter === "tr") return item.language === "tr";
         if (microDmFilter === "en") return item.language === "en";
         return true;
       });
 
-      if (filtered.length === 0) {
-        el.innerHTML = `<div class="empty-state"><h3>Bu görünümde mikro hesap yok</h3><p>Yukarıdan 6 Yeni Hesap Bul butonuna basarak bu hafta aktif 500–30K arası yeni film/dizi üreticileri bulabilirsin.</p></div>`;
-        return;
-      }
-
-      el.innerHTML = filtered.map(item => {
-        const isSent = sentIds.has(item.id);
-        const igUrl = item.instagramHandle ? `https://www.instagram.com/${encodeURIComponent(item.instagramHandle)}/` : "";
-        const ttUrl = item.tiktokHandle ? `https://www.tiktok.com/@${encodeURIComponent(item.tiktokHandle)}` : "";
-        return `
-          <article class="item-card ${isSent ? "is-done" : ""}">
-            <div class="item-top">
-              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                <span class="tag tag-gold">${escapeHtml(item.subscriberLabel)}</span>
-                <span class="tag">${item.language === "tr" ? "Türkçe" : "İngilizce"}</span>
-                ${item.instagramHandle ? `<span class="tag tag-ok">IG @${escapeHtml(item.instagramHandle)}</span>` : ""}
-                ${item.tiktokHandle ? `<span class="tag tag-ok">TikTok @${escapeHtml(item.tiktokHandle)}</span>` : ""}
+      const openHtml = filtered.length === 0
+        ? `<div class="empty-state"><h3>Bu görünümde bekleyen mikro hesap yok ✓</h3><p>Her gün 11:30'da yeni IG/TikTok film &amp; dizi üreticileri otomatik eklenir veya yukarıdan 6 Yeni Hesap Bul'a basabilirsin.</p></div>`
+        : filtered.map(item => {
+          const igUrl = item.instagramHandle ? `https://www.instagram.com/${encodeURIComponent(item.instagramHandle)}/` : "";
+          const ttUrl = item.tiktokHandle ? `https://www.tiktok.com/@${encodeURIComponent(item.tiktokHandle)}` : "";
+          const showYt = item.youtubeUrl && item.youtubeUrl.includes("youtube.com");
+          const dmKey = regCopy(item.suggestedDm);
+          return `
+            <article class="item-card">
+              <div class="item-top">
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <span class="tag tag-gold">${escapeHtml(item.subscriberLabel)}</span>
+                  <span class="tag">${item.language === "tr" ? "Türkçe" : "İngilizce"}</span>
+                  ${item.instagramHandle ? `<span class="tag tag-ok">IG @${escapeHtml(item.instagramHandle)}</span>` : ""}
+                  ${item.tiktokHandle ? `<span class="tag tag-ok">TikTok @${escapeHtml(item.tiktokHandle)}</span>` : ""}
+                </div>
+                <span class="status-chip"><span class="dot dot-warn"></span>DM Hazır</span>
               </div>
-              <span class="status-chip"><span class="dot ${isSent ? "dot-ok" : "dot-warn"}"></span>${isSent ? "DM Atıldı" : "DM Hazır"}</span>
+
+              <h3 class="item-title">${escapeHtml(item.creatorName)} <span style="font-weight:400; color:var(--text-tertiary); font-size:13px;">${escapeHtml(item.handle)}</span></h3>
+              <p class="item-note">
+                Son içeriği: <a href="${escapeHtml(item.latestVideoUrl)}" target="_blank" rel="noopener" style="color:var(--gold); text-decoration:none;">"${escapeHtml(item.latestVideoTitle)}"</a>
+                · ${escapeHtml(item.whyFitTr)}
+              </p>
+
+              <div class="quote-block">${escapeHtml(item.suggestedDm)}</div>
+              ${item.suggestedDmTr ? `<div class="translation-line">${escapeHtml(item.suggestedDmTr)}</div>` : ""}
+
+              <div class="item-actions">
+                <button class="btn btn-primary btn-sm" onclick="copyStored('${dmKey}')">DM Metnini Kopyala</button>
+                ${igUrl ? `<a class="btn btn-gold btn-sm" href="${igUrl}" target="_blank" rel="noopener">Instagram'da DM Aç</a>` : ""}
+                ${ttUrl ? `<a class="btn btn-ghost btn-sm" href="${ttUrl}" target="_blank" rel="noopener">TikTok'ta Aç</a>` : ""}
+                ${showYt ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener">YouTube</a>` : ""}
+                <button class="btn btn-ghost btn-sm" onclick="markDmSent('${escapeHtml(item.id)}')">DM Atıldı ✓</button>
+                <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick="dismissMicroDm('${escapeHtml(item.id)}')" title="Göndermek istemediğin hesabı listeden kaldır">✕ Kaldır</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+      const archivedDrawer = archivedPool.length > 0
+        ? `<details style="margin-top:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 16px;">
+            <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); font-weight:500;">Gönderilen / Kaldırılan DM Geçmişi (${archivedPool.length})</summary>
+            <div style="margin-top:12px;">
+              ${archivedPool.map(item => {
+                const isSent = sentIds.has(item.id);
+                return `
+                  <div class="history-row" style="padding:10px 0;">
+                    <div>
+                      <div class="history-title" style="font-size:13px;">${escapeHtml(item.creatorName)} <span style="color:var(--text-tertiary); font-weight:400;">· ${item.instagramHandle ? "IG @" + escapeHtml(item.instagramHandle) : escapeHtml(item.handle)}</span></div>
+                      <div class="page-meta" style="margin:2px 0 0;">${escapeHtml(item.subscriberLabel)}</div>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px;">
+                      <span class="status-chip"><span class="dot ${isSent ? "dot-ok" : "dot-muted"}"></span>${isSent ? "DM Atıldı ✓" : "Kaldırıldı"}</span>
+                      <button class="btn btn-ghost btn-sm" onclick="restoreMicroDm('${escapeHtml(item.id)}')">Geri Al</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
             </div>
+          </details>`
+        : "";
 
-            <h3 class="item-title">${escapeHtml(item.creatorName)} <span style="font-weight:400; color:var(--text-tertiary); font-size:13px;">${escapeHtml(item.handle)}</span></h3>
-            <p class="item-note">
-              Son videosu: <a href="${escapeHtml(item.latestVideoUrl)}" target="_blank" rel="noopener" style="color:var(--gold); text-decoration:none;">"${escapeHtml(item.latestVideoTitle)}"</a>
-              · ${escapeHtml(item.whyFitTr)}
-            </p>
-
-            <div class="quote-block">${escapeHtml(item.suggestedDm)}</div>
-            ${item.suggestedDmTr ? `<div class="translation-line">${escapeHtml(item.suggestedDmTr)}</div>` : ""}
-
-            <div class="item-actions">
-              <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(item.suggestedDm)})'>DM Metnini Kopyala</button>
-              ${igUrl ? `<a class="btn btn-ghost btn-sm" href="${igUrl}" target="_blank" rel="noopener">Instagram'da Aç</a>` : ""}
-              ${ttUrl ? `<a class="btn btn-ghost btn-sm" href="${ttUrl}" target="_blank" rel="noopener">TikTok'ta Aç</a>` : ""}
-              <a class="btn btn-ghost btn-sm" href="${escapeHtml(item.youtubeUrl)}" target="_blank" rel="noopener">YouTube'da Aç</a>
-              <button class="btn btn-gold btn-sm" onclick='markDmSent(${JSON.stringify(item.id)}, ${JSON.stringify(item.creatorName)})' ${isSent ? "disabled" : ""}>${isSent ? "Atıldı ✓" : "DM Atıldı ✓"}</button>
-            </div>
-          </article>
-        `;
-      }).join("");
+      el.innerHTML = openHtml + archivedDrawer;
     }
 
     function setMailView(view, btnEl) {
@@ -1888,7 +1987,7 @@
               </ul>
               <div style="font-size:11.5px; color:var(--text-tertiary); margin-bottom:8px;">En iyi zaman: ${escapeHtml(rule.bestTimeTr)}</div>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button class="btn ${st.ready ? "btn-primary" : "btn-ghost"} btn-sm" onclick='copyText(${JSON.stringify(rule.safePostTemplateEn)})'>Güvenli Post Şablonunu Kopyala</button>
+                <button class="btn ${st.ready ? "btn-primary" : "btn-ghost"} btn-sm" onclick="copyStored('${regCopy(rule.safePostTemplateEn)}')">Güvenli Post Şablonunu Kopyala</button>
                 <a class="btn btn-gold btn-sm" href="https://www.reddit.com/r/${encodeURIComponent(rule.key)}/submit" target="_blank" rel="noopener">${rule.name}'te Post Aç</a>
               </div>
             </div>
@@ -1939,8 +2038,8 @@
           <div class="quote-block">${escapeHtml(p.bodyEn)}</div>
           <div class="translation-line">${escapeHtml(p.translationTr)}</div>
           <div class="item-actions">
-            <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(p.titleEn)})'>Başlığı Kopyala</button>
-            <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(p.bodyEn)})'>Metni Kopyala</button>
+            <button class="btn btn-primary btn-sm" onclick="copyStored('${regCopy(p.titleEn)}')">Başlığı Kopyala</button>
+            <button class="btn btn-ghost btn-sm" onclick="copyStored('${regCopy(p.bodyEn)}')">Metni Kopyala</button>
             <a class="btn btn-gold btn-sm" href="${escapeHtml(p.submitUrl)}" target="_blank" rel="noopener">r/${escapeHtml(p.subreddit)}'te Gönderi Aç</a>
           </div>
         </article>
@@ -2010,7 +2109,8 @@
         .find(x => !x.st.ready);
 
       const sentDms = new Set(getSentDmIds());
-      const pendingDms = mList.filter(x => !sentDms.has(x.id)).length;
+      const dismissedDms = new Set(getDismissedDmIds());
+      const pendingDms = mList.filter(x => !sentDms.has(x.id) && !dismissedDms.has(x.id)).length;
       const pendingReddit = rList.filter(x => !tr.doneIds.includes(x.id)).length;
       const unapprovedArchive = vArch.filter(v => v.status === "pending_approval");
       const checkedToday = new Set(getDailyCheckedReminders());
@@ -2334,10 +2434,10 @@
               <div class="quote-block">${escapeHtml(o.suggestedReplyEn)}</div>
               <div class="translation-line">${escapeHtml(o.suggestedReplyTr)}</div>
               <div class="item-actions">
-                <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>İngilizce Cevabı Kopyala</button>
+                <button class="btn btn-primary btn-sm" onclick="copyStored('${regCopy(o.suggestedReplyEn)}')">İngilizce Cevabı Kopyala</button>
                 <a class="btn btn-ghost btn-sm" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Reddit'te Aç</a>
-                <button class="btn btn-gold btn-sm" onclick='markOpportunityDone(${JSON.stringify(o.id)}, ${JSON.stringify(o.subreddit)})'>Yorumu Attım (+1)</button>
-                <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick='dismissRedditOpportunity(${JSON.stringify(o.id)}, ${JSON.stringify(o.url)})' title="Silinmiş veya ilgilenmediğin gönderiyi listeden gizle">✕ Silinmiş / Kaldır</button>
+                <button class="btn btn-gold btn-sm" onclick="markOpportunityDone('${escapeHtml(o.id)}', '${escapeHtml(o.subreddit)}')">Yorumu Attım (+1)</button>
+                <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick="dismissRedditOpportunity('${escapeHtml(o.id)}', '${escapeHtml(o.url)}')" title="Silinmiş veya ilgilenmediğin gönderiyi listeden gizle">✕ Silinmiş / Kaldır</button>
               </div>
             </article>
           `;
@@ -2506,14 +2606,14 @@
 
                 <div class="hashtag-row">
                   <span class="hashtag-text">${escapeHtml(tagsStr)}</span>
-                  <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(tagsStr)})'>Kopyala</button>
+                  <button class="btn btn-ghost btn-sm" onclick="copyStored('${regCopy(tagsStr)}')">Kopyala</button>
                 </div>
 
                 ${pv.firstCommentTr ? `
                   <div style="margin-top:12px;">
                     <div class="field-header">
-                      <label class="field-label">Otomatik İlk Yorum (IG) &amp; Film Özetleri (TT/YT)</label>
-                      <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(pv.firstCommentTr)})'>Kopyala</button>
+                      <label class="field-label">Video Özeti &amp; 5 Film Listesi (Açıklamaya Eklenir)</label>
+                      <button class="btn btn-ghost btn-sm" onclick="copyStored('${regCopy(pv.firstCommentTr)}')">Kopyala</button>
                     </div>
                     <div class="quote-block" style="margin-bottom:0; font-size:12.5px;">${escapeHtml(pv.firstCommentTr)}</div>
                   </div>
@@ -2574,7 +2674,7 @@
             <div class="quote-block">${escapeHtml(g.suggestedReply)}</div>
             <div class="translation-line">${escapeHtml(g.suggestedReplyNoteTr)}</div>
             <div class="item-actions">
-              <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(g.suggestedReply)})'>Cevabı Kopyala</button>
+              <button class="btn btn-primary btn-sm" onclick="copyStored('${regCopy(g.suggestedReply)}')">Cevabı Kopyala</button>
               ${g.replyUrl ? `<a class="btn btn-gold btn-sm" href="${escapeHtml(g.replyUrl)}" target="_blank" rel="noopener">Reddit'te Yanıtla</a>` : ""}
             </div>
           </article>
@@ -2618,7 +2718,7 @@
               <label class="field-label" for="comment-reply-${escapeHtml(c.id)}">Gönderilecek Cevap (Düzenleyebilirsin)</label>
               <textarea id="comment-reply-${escapeHtml(c.id)}" style="min-height:64px; margin-bottom:10px;">${escapeHtml(c.suggestedReply)}</textarea>
               <div class="item-actions">
-                <button class="btn btn-primary btn-sm" onclick='sendCommentReply(${JSON.stringify(c.id)}, this)'>Cevabı Gönder (Buffer)</button>
+                <button class="btn btn-primary btn-sm" onclick="sendCommentReply('${escapeHtml(c.id)}', this)">Cevabı Gönder (Buffer)</button>
                 ${c.publicUrl ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(c.publicUrl)}" target="_blank" rel="noopener">Yoruma Git</a>` : ""}
               </div>
             </article>
