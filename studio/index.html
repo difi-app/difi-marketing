@@ -2527,24 +2527,21 @@
       // 3b. Micro DM Leads (500-30K)
       renderMicroDmList(mList);
 
-      // 4. Gmail & Reddit Replies
+      // 4. Gmail & Reddit Replies (Active pending on top, replied collapsed into compact history drawer)
       const gEl = document.getElementById("gmailContainer");
-      gEl.innerHTML = gList.length === 0
-        ? `<div class="empty-state"><h3>Yeni dönüş yok</h3><p>Gelen kutusu ve Reddit yorum bildirimleri her 3 saatte bir kontrol edilir. Yeni bir dönüş geldiğinde burada ve Telegram'da görünür.</p></div>`
-        : gList.map(g => {
+      const openReplies = gList.filter(g => !g.replied);
+      const doneReplies = gList.filter(g => Boolean(g.replied));
+      const openRepliesHtml = openReplies.length === 0
+        ? `<div class="empty-state"><h3>Yanıt bekleyen mail yok ✓</h3><p>Gelen kutusu ve Reddit yorum bildirimleri her 3 saatte bir kontrol edilir. Yeni dönüş geldiğinde burada ve Telegram'da görünür.</p></div>`
+        : openReplies.map(g => {
           const isReddit = g.source === "reddit_reply";
-          const isReplied = Boolean(g.replied);
           return `
-          <article class="item-card ${isReplied ? "is-done" : ""}">
+          <article class="item-card">
             <div class="item-top">
               <span class="tag ${isReddit || g.isForeign ? "tag-gold" : ""}">${
                 isReddit ? "Reddit Yorumu" : g.isForeign ? "Yabancı · " + escapeHtml(g.language) : "Türkçe Mail"
               }</span>
-              ${isReplied
-                ? `<span class="status-chip"><span class="dot dot-ok"></span>Yanıtlandı ✓</span>`
-                : g.draftCreated
-                ? `<span class="status-chip"><span class="dot dot-warn"></span>Gmail Taslak Hazır</span>`
-                : ""}
+              ${g.draftCreated ? `<span class="status-chip"><span class="dot dot-warn"></span>Gmail Taslak Hazır</span>` : ""}
               ${isReddit ? `<span class="status-chip"><span class="dot dot-ok"></span>Çeviri &amp; Cevap Hazır</span>` : ""}
             </div>
             <h3 class="item-title">${escapeHtml(g.subject)}</h3>
@@ -2561,16 +2558,36 @@
         `;
         }).join("");
 
-      // 4a. Social Comments (IG/TT/YT via Buffer)
+      const doneRepliesDrawer = doneReplies.length > 0
+        ? `<details style="margin-top:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 16px;">
+            <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); font-weight:500;">Yanıtlanan Geçmişi Göster (${doneReplies.length})</summary>
+            <div style="margin-top:12px;">
+              ${doneReplies.map(g => `
+                <div class="history-row" style="padding:10px 0;">
+                  <div>
+                    <div class="history-title" style="font-size:13px;">${escapeHtml(g.subject)}</div>
+                    <div class="page-meta" style="margin:2px 0 0;">${escapeHtml(g.from)}</div>
+                  </div>
+                  <span class="status-chip"><span class="dot dot-ok"></span>Yanıtlandı ✓</span>
+                </div>
+              `).join("")}
+            </div>
+          </details>`
+        : "";
+      gEl.innerHTML = openRepliesHtml + doneRepliesDrawer;
+
+      // 4a. Social Comments (IG/TT/YT via Buffer — pending first, replied collapsed)
       const cEl = document.getElementById("commentsContainer");
       if (cEl) {
-        cEl.innerHTML = cList.length === 0
-          ? `<div class="empty-state"><h3>Henüz yeni sosyal medya yorumu yok</h3><p>Instagram, TikTok ve YouTube videolarına yorum geldiğinde sistem her 2 saatte bir yakalar ve tek tıkla cevaplaman için buraya getirir.</p></div>`
-          : cList.map(c => `
-            <article class="item-card ${c.status === "replied" ? "is-done" : ""}">
+        const openComments = cList.filter(c => c.status !== "replied");
+        const doneComments = cList.filter(c => c.status === "replied");
+        const openCommentsHtml = openComments.length === 0
+          ? `<div class="empty-state"><h3>Yanıt bekleyen sosyal medya yorumu yok ✓</h3><p>Instagram, TikTok ve YouTube videolarına yeni yorum geldiğinde her 2 saatte bir yakalanıp buraya düşer.</p></div>`
+          : openComments.map(c => `
+            <article class="item-card">
               <div class="item-top">
                 <span class="tag tag-gold">${escapeHtml(c.service.toUpperCase())}</span>
-                <span class="status-chip"><span class="dot ${c.status === "replied" ? "dot-ok" : "dot-warn"}"></span>${c.status === "replied" ? "Yanıtlandı ✓" : "Yanıt Bekliyor"}</span>
+                <span class="status-chip"><span class="dot dot-warn"></span>Yanıt Bekliyor</span>
               </div>
               <h3 class="item-title">${escapeHtml(c.authorName)} ${c.authorUsername ? `<span style="color:var(--text-tertiary); font-weight:400;">@${escapeHtml(c.authorUsername)}</span>` : ""}</h3>
               <div class="quote-block">"${escapeHtml(c.text)}"</div>
@@ -2578,52 +2595,75 @@
               <label class="field-label" for="comment-reply-${escapeHtml(c.id)}">Gönderilecek Cevap (Düzenleyebilirsin)</label>
               <textarea id="comment-reply-${escapeHtml(c.id)}" style="min-height:64px; margin-bottom:10px;">${escapeHtml(c.suggestedReply)}</textarea>
               <div class="item-actions">
-                <button class="btn btn-primary btn-sm" onclick='sendCommentReply(${JSON.stringify(c.id)}, this)' ${c.status === "replied" ? "disabled" : ""}>${c.status === "replied" ? "Yanıtlandı ✓" : "Cevabı Gönder (Buffer)"}</button>
+                <button class="btn btn-primary btn-sm" onclick='sendCommentReply(${JSON.stringify(c.id)}, this)'>Cevabı Gönder (Buffer)</button>
                 ${c.publicUrl ? `<a class="btn btn-ghost btn-sm" href="${escapeHtml(c.publicUrl)}" target="_blank" rel="noopener">Yoruma Git</a>` : ""}
               </div>
             </article>
           `).join("");
+        const doneCommentsDrawer = doneComments.length > 0
+          ? `<details style="margin-top:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 16px;">
+              <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); font-weight:500;">Yanıtlanan Sosyal Yorumlar (${doneComments.length})</summary>
+              <div style="margin-top:12px;">
+                ${doneComments.map(c => `
+                  <div class="history-row" style="padding:10px 0;">
+                    <div>
+                      <div class="history-title" style="font-size:13px;">${escapeHtml(c.authorName)} · ${escapeHtml(c.service.toUpperCase())}</div>
+                      <div class="page-meta" style="margin:2px 0 0;">"${escapeHtml(c.text.slice(0, 90))}"</div>
+                    </div>
+                    <span class="status-chip"><span class="dot dot-ok"></span>Yanıtlandı ✓</span>
+                  </div>
+                `).join("")}
+              </div>
+            </details>`
+          : "";
+        cEl.innerHTML = openCommentsHtml + doneCommentsDrawer;
       }
 
-      // 4b. Outreach Drafts Log (pending Gmail drafts first, sent/deleted clearly marked underneath)
+      // 4b. Outreach Drafts Log (Only active pending drafts in main view; sent/removed collapsed into compact history)
       const oEl = document.getElementById("outreachContainer");
       if (oEl) {
-        const sortedOutreach = [...oList].sort((a, b) => {
-          const aDone = a.status === "sent" || a.status === "deleted" ? 1 : 0;
-          const bDone = b.status === "sent" || b.status === "deleted" ? 1 : 0;
-          return aDone - bDone;
-        });
-        oEl.innerHTML = sortedOutreach.length === 0
-          ? `<div class="empty-state"><h3>Henüz otomatik iş birliği taslağı yok</h3><p>Yukarıdan 5 Yeni Taslak Hazırla butonuna basarak gerçek film/dizi içerik üreticileri için Gmail Taslakları oluşturabilirsin.</p></div>`
-          : sortedOutreach.map(o => {
-            const isSent = o.status === "sent";
-            const isDeleted = o.status === "deleted";
-            const isPendingDraft = o.draftCreated && !isSent && !isDeleted;
-            const chipHtml = isSent
-              ? `<span class="status-chip"><span class="dot dot-ok"></span>Gönderildi ✓</span>`
-              : isDeleted
-              ? `<span class="status-chip"><span class="dot dot-muted"></span>Taslaklardan Kaldırıldı</span>`
-              : o.draftCreated
-              ? `<span class="status-chip"><span class="dot dot-warn"></span>Gmail Taslaklarda Bekliyor</span>`
-              : `<span class="status-chip"><span class="dot dot-err"></span>Taslak Hatası</span>`;
-            return `
-            <article class="item-card ${isSent || isDeleted ? "is-done" : ""}">
+        const pendingOutreachList = oList.filter(
+          o => o.draftCreated && o.status !== "sent" && o.status !== "deleted"
+        );
+        const completedOutreachList = oList.filter(
+          o => o.status === "sent" || o.status === "deleted"
+        );
+        const pendingHtml = pendingOutreachList.length === 0
+          ? `<div class="empty-state"><h3>Bekleyen iş birliği taslağı yok ✓</h3><p>Gönderdiğin taslaklar temizlendi. Her gün 10:30'da 5 yeni taslak otomatik hazırlanır veya yukarıdan hemen üretebilirsin.</p></div>`
+          : pendingOutreachList.map(o => `
+            <article class="item-card">
               <div class="item-top">
                 <span class="tag tag-gold">${escapeHtml(o.language === "tr" ? "Türkçe" : "İngilizce")} · ${escapeHtml(o.platform)}</span>
-                ${chipHtml}
+                <span class="status-chip"><span class="dot dot-warn"></span>Gmail Taslaklarda Bekliyor</span>
               </div>
               <h3 class="item-title">${escapeHtml(o.channelTitle)}</h3>
               <p class="item-note">${escapeHtml(o.creatorName)} · ${escapeHtml(o.maskedEmail)} · Son içerik: "${escapeHtml(o.latestTopic)}"</p>
               <div class="quote-block" style="margin-bottom:8px;"><strong>Konu:</strong> ${escapeHtml(o.subject)}</div>
               <div class="translation-line" style="margin-bottom:12px;">${escapeHtml(o.previewTr)}</div>
-              ${isPendingDraft ? `
-                <div class="item-actions">
-                  <a class="btn btn-primary btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslaklarda Aç &amp; Gönder</a>
-                </div>
-              ` : ""}
+              <div class="item-actions">
+                <a class="btn btn-primary btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslaklarda Aç &amp; Gönder</a>
+              </div>
             </article>
-          `;
-          }).join("");
+          `).join("");
+
+        const completedDrawer = completedOutreachList.length > 0
+          ? `<details style="margin-top:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 16px;">
+              <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); font-weight:500;">Gönderilen Taslak Geçmişini Göster (${completedOutreachList.length})</summary>
+              <div style="margin-top:12px;">
+                ${completedOutreachList.map(o => `
+                  <div class="history-row" style="padding:10px 0;">
+                    <div>
+                      <div class="history-title" style="font-size:13px;">${escapeHtml(o.channelTitle)} <span style="color:var(--text-tertiary); font-weight:400;">· ${escapeHtml(o.maskedEmail)}</span></div>
+                      <div class="page-meta" style="margin:2px 0 0;">${escapeHtml(o.subject)}</div>
+                    </div>
+                    <span class="status-chip"><span class="dot ${o.status === "sent" ? "dot-ok" : "dot-muted"}"></span>${o.status === "sent" ? "Gönderildi ✓" : "Kaldırıldı"}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </details>`
+          : "";
+
+        oEl.innerHTML = pendingHtml + completedDrawer;
       }
 
       // 5. Published History
