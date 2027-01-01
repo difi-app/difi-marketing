@@ -847,7 +847,7 @@
             <div class="page-meta" id="lastUpdatedText">Veriler yükleniyor...</div>
           </div>
           <div class="topbar-actions">
-            <button class="btn btn-ghost btn-sm" onclick="loadState(true)">
+            <button class="btn btn-ghost btn-sm" onclick="loadState(true, this)">
               <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
               Yenile
             </button>
@@ -2131,7 +2131,9 @@
     function renderState(data) {
       currentState = data;
       const dt = data.lastUpdated ? new Date(data.lastUpdated).toLocaleString("tr-TR") : "—";
-      document.getElementById("lastUpdatedText").textContent = "Son senkronizasyon · " + dt;
+      const checkedAt = new Date().toLocaleTimeString("tr-TR");
+      document.getElementById("lastUpdatedText").textContent =
+        "Son bot verisi: " + dt + " · Son kontrol: " + checkedAt;
 
       const pv = data.pendingVideo;
       const vArch = data.videoArchive || [];
@@ -2354,14 +2356,58 @@
         `).join("");
     }
 
-    async function loadState(showNotice = false) {
+    async function loadState(showNotice = false, btnEl = null) {
+      const prevUpdated = currentState?.lastUpdated || null;
+      let originalHtml = null;
+      if (btnEl) {
+        if (btnEl.disabled) return;
+        originalHtml = btnEl.innerHTML;
+        btnEl.disabled = true;
+        btnEl.innerHTML = `<span class="spinner"></span> Kontrol...`;
+      }
+
       try {
-        const res = await fetch("./data/state.json?t=" + Date.now());
-        const data = await res.json();
+        const cfg = getGhConfig();
+        const owner = cfg.owner || "difi-app";
+        const repo = cfg.repo || "difi-marketing";
+        const bust = Date.now();
+        let data = null;
+
+        // 1. Try instant live raw GitHub state first (bypasses GitHub Pages 1-2 min cache)
+        try {
+          const rawRes = await fetch(
+            `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/studio/data/state.json?t=${bust}`,
+            { cache: "no-store" }
+          );
+          if (rawRes.ok) {
+            data = await rawRes.json();
+          }
+        } catch {
+          // fallback to local Pages copy
+        }
+
+        // 2. Fallback to GitHub Pages relative copy
+        if (!data) {
+          const res = await fetch("./data/state.json?t=" + bust, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          data = await res.json();
+        }
+
         renderState(data);
-        if (showNotice) toast("Veriler güncellendi.");
+        if (showNotice) {
+          if (prevUpdated && data.lastUpdated && data.lastUpdated !== prevUpdated) {
+            toast("Yeni bulut verileri yüklendi ✓");
+          } else {
+            toast("Kontrol edildi · Yeni bot güncellemesi yok (en güncel veri ekranda).");
+          }
+        }
       } catch {
         toast("Veri okunamadı.", true);
+      } finally {
+        if (btnEl && originalHtml !== null) {
+          btnEl.disabled = false;
+          btnEl.innerHTML = originalHtml;
+        }
       }
     }
 
