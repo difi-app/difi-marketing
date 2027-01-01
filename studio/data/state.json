@@ -1,6 +1,29 @@
 {
-  "lastUpdated": "2027-01-01T18:24:06.492Z",
-  "pendingVideo": null,
+  "lastUpdated": "2027-01-01T19:51:46.966Z",
+  "pendingVideo": {
+    "id": "vid-1798833106492",
+    "createdAt": "2027-01-01T19:51:46.966Z",
+    "featureId": "list",
+    "featureNameTr": "Film Afişli 5'li Liste Reels",
+    "characters": "Di-Fi & 5 Film",
+    "backgroundScene": "cinema_lobby",
+    "hookTitle": "YORGUNLUĞA İYİ GELEN 5 TERAPİ FİLMİ",
+    "socialCaptionTr": "Günün yorgunluğunu silip süpürecek 'sinema eczanesi' tadında 5 öneri! 💊 Senin bu listedeki favorin hangisi? Yorumlarda buluşalım! 👇",
+    "firstCommentTr": "🎬 Videodaki 5 Film:\n\n1. Zamanda Aşk (2013 · IMDb 7.8) — Keşke zamanda geriye gidip her anı tekrar yaşasak dedirten, kalbinizi yumuşatacak duygusal bir film.\n2. Stajyer (2015 · IMDb 7.1) — Robert De Niro ve Anne Hathaway ikilisinden, stresli bir günü unutturan harika bir yapım.\n3. Walter Mitty’nin Gizli Dünyası (2013 · IMDb 7.3) — İzlanda'nın eşsiz manzaralarıyla ruhunuzu dinlendirecek görsel bir şölen ve motivasyon kaynağı.\n4. Şef (2014 · IMDb 7.3) — Yemek yapmanın ve dostluğun iyileştirici gücüne inandıran, izlerken karnınızı acıktıracak samimi bir film.\n5. Büyük Budapeşte Oteli (2014 · IMDb 8.1) — Wes Anderson’ın masalsı dünyasında kaybolurken tüm dertlerinizi kapının önünde bırakacaksınız.\n\n✨ Senin zevkine göre nokta atışı öneriler ve İki Kişilik Mod için Di-Fi'yı profilden ücretsiz indirebilirsin. Aralarından izlediğin var mı?",
+    "hashtags": [
+      "#DiFi",
+      "#FilmÖnerileri",
+      "#Sinema",
+      "#GününFilmi",
+      "#Neİzlesem"
+    ],
+    "recommendedScheduleUtc": "2027-01-02T12:30:00.000Z",
+    "recommendedScheduleTr": "02.01.2027 15:30 (TR)",
+    "recommendedReasonTr": "Öğleden sonra keşif & kaydetme zirvesi (TR · çakışmasız boş slot)",
+    "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798833106492.mp4",
+    "mediaRelPath": "./media/vid-1798833106492.mp4",
+    "status": "pending_approval"
+  },
   "videoArchive": [
     {
       "id": "vid-1798825371789",
