@@ -16,11 +16,12 @@ import {
 import { pickNextEpisodeVariety } from "./lib/variety.js";
 import {
   DIFI_FEATURES,
+  pickFeatureTopic,
   pickNextFeature,
   type DiFiFeatureId,
   type FeatureSpec,
 } from "./lib/feature-rotation.js";
-import { readAiBrain } from "./lib/studio-state.js";
+import { readAiBrain, readStudioState } from "./lib/studio-state.js";
 import type {
   BackgroundSceneId,
   CartoonExpression,
@@ -101,21 +102,35 @@ export async function generateCartoonScript(
     typeof featureOverride === "string"
       ? DIFI_FEATURES[featureOverride] ?? pickNextFeature()
       : featureOverride ?? pickNextFeature();
-  const finalTopic = topic?.trim() || feature.defaultTopicTr;
+  const finalTopic = topic?.trim() || pickFeatureTopic(feature);
   const variety = pickNextEpisodeVariety();
   const aiBrain = readAiBrain();
+  const state = readStudioState();
+  const recentHooks = [
+    state.pendingVideo?.hookTitle,
+    ...(state.videoArchive ?? []).map((v) => v.hookTitle),
+  ]
+    .filter((x): x is string => Boolean(x))
+    .slice(0, 8);
   const ai = new GoogleGenAI({ apiKey });
+
+  const antiRepeatBlock =
+    recentHooks.length > 0
+      ? `
+TEKRAR YASAĞI (ÇOK ÖNEMLİ):
+- Son videolarda şu başlıklar zaten kullanıldı, BUNLARI VE BENZERLERİNİ KESİNLİKLE TEKRAR ETME:
+  ${recentHooks.map((h) => `• "${h}"`).join("\n  ")}
+- "Yemek soğudu", "yemek buz gibi oldu", "mısır soğudu" klişesini bu bölümde KESİNLİKLE KULLANMA! Tamamen taze, özgün ve günlük bir çatışma/diyalog kur.
+`
+      : "";
 
   const brainPromptBlock = aiBrain
     ? `
-CANLI 3 PLATFORM (TIKTOK / IG / YOUTUBE) PERFORMANS ANALİZİNDEN ÖĞRENİLEN KESİN KURALLAR (${aiBrain.postsAnalyzedCount} gerçek video analizine göre):
+CANLI 3 PLATFORM PERFORMANS PRENSİPLERİ (${aiBrain.postsAnalyzedCount} gerçek video analizine göre):
 - Ana Teşhis: ${aiBrain.headlineInsightTr}
-- Kaydırma (Drop-off) Teşhisi: ${aiBrain.retentionDiagnosisTr}
-- AÇILIŞ İLK REPLİK LİMİTİ: İlk replik KESİNLİKLE en fazla ${aiBrain.nextVideoDirectives.openingMaxWords} kelime olsun; selamlaşma/uzatma yapmadan ilk saniyede çatışmaya gir!
-- Kazanan Kanca Formülü: ${aiBrain.nextVideoDirectives.hookFormulaTr}
+- AÇILIŞ İLK REPLİK LİMİTİ: İlk replik en fazla ${aiBrain.nextVideoDirectives.openingMaxWords} kelime olsun; selamlaşma/uzatma yapmadan ilk saniyede direkt konuya gir!
 - Tempo Kuralı: ${aiBrain.nextVideoDirectives.pacingRuleTr}
-- CTA Kuralı: ${aiBrain.nextVideoDirectives.ctaRuleTr}
-- KESİNLİKLE YAPMA (İzleyicinin kaydırdığı hatalar): ${aiBrain.nextVideoDirectives.avoidListTr.join(" | ")}
+- KESİNLİKLE YAPMA: ${aiBrain.nextVideoDirectives.avoidListTr.join(" | ")}
 `
     : "";
 
@@ -135,6 +150,7 @@ BU BÖLÜMÜN ODAK ÖZELLİĞİ, KARAKTERLERİ & ORTAMI:
 
 MARKA & GERÇEK ÖZELLİK KILAVUZU:
 ${brandGuide}
+${antiRepeatBlock}
 ${brainPromptBlock}
 KRİTİK GERÇEKLİK & EKRAN UYUMU KURALLARI:
 - Di-Fi'da Tinder gibi "sağa kaydır / sola kaydır" özelliği KESİNLİKLE YOKTUR!

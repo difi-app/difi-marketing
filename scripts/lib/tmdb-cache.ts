@@ -112,11 +112,18 @@ export async function getTrendingWith24hCache(): Promise<TmdbCachePayload> {
   }
 }
 
+const FALLBACK_TOPICS = [
+  "Zıt zevkli iki arkadaşın akşam film seçerken 40 dakika tartışıp Di-Fi İki Kişilik Mod ile anında uzlaşması",
+  "Pazar akşamı ne izleyeceğine karar veremeyip fragman izlemekten yorulan ikilinin Di-Fi ile %94 zevk uyumu yakalaması",
+  "Biri bilimkurgu diğeri dram isteyen sevgililerin Di-Fi İki Kişilik Mod ile ortak film bulması",
+  "Arkadaş ortamında herkesin farklı film önerdiği akşamda Di-Fi İki Kişilik Mod ile tek hamlede film seçmek",
+];
+
 export async function pickTrendingTopic(): Promise<string> {
   const payload = await getTrendingWith24hCache();
   const top = payload.items[0];
   if (!top || payload.source === "fallback") {
-    return "Cuma akşamı yemek soğurken sevgiliyle 40 dakika ne izleyeceğine karar verememe krizi ve Di-Fi İki Kişilik Mod";
+    return FALLBACK_TOPICS[Math.floor(Math.random() * FALLBACK_TOPICS.length)];
   }
   const label = top.mediaType === "tv" ? "dizisi" : "filmi";
   return `${top.title} ${label} gündemdeyken sevgiliyle buna benzer ne izleyeceğine karar verememe krizi ve Di-Fi İki Kişilik Mod`;

@@ -193,9 +193,11 @@ async function createGmailDraft(
   body: string
 ): Promise<boolean> {
   const replySubject = subject.toLowerCase().startsWith("re:") ? subject : `Re: ${subject}`;
+  // Extract pure email address so UTF-8 display names (like "Fırat Konuşlu") never turn into mojibake in raw MIME To header
+  const cleanEmail = to.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/)?.[0] || to;
   const normalizedBody = body.replace(/\r?\n/g, "\r\n");
   const rawMime = [
-    `To: ${to}`,
+    `To: ${cleanEmail}`,
     `Subject: =?UTF-8?B?${Buffer.from(replySubject, "utf-8").toString("base64")}?=`,
     "Content-Type: text/plain; charset=UTF-8",
     "",

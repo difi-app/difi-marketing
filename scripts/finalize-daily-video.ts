@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { ensureDir, getOptionalEnv, LATEST_OUTPUT_DIR, ROOT_DIR } from "./lib/env.js";
-import { computeTurkeyPrimeTimeSlot } from "./lib/feature-rotation.js";
+import { computeSmartScheduleSlot } from "./lib/feature-rotation.js";
 import { readStudioState, writeStudioState } from "./lib/studio-state.js";
 import { sendTelegramVideo } from "./lib/telegram.js";
 
@@ -14,6 +14,7 @@ async function main() {
   }
 
   const meta = JSON.parse(fs.readFileSync(metaPath, "utf-8")) as {
+    mode?: "cartoon" | "list";
     featureId?: string;
     featureNameTr?: string;
     character1Name?: string;
@@ -54,7 +55,8 @@ async function main() {
     ? `${studioBaseUrl}/media/${archiveFileName}`
     : "";
 
-  const primeSlot = computeTurkeyPrimeTimeSlot();
+  const slotMode = meta.mode === "list" || meta.featureId === "list" ? "list" : "cartoon";
+  const primeSlot = await computeSmartScheduleSlot(slotMode);
   const hashtags = (meta.hashtags ?? ["#DiFi", "#FilmÖnerisi", "#Neİzlesek"]).map((h) =>
     h.startsWith("#") ? h : `#${h}`
   );

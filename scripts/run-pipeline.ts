@@ -8,7 +8,8 @@ import { generateCartoonTts, generateTts } from "./generate-tts.js";
 import { renderVideo } from "./render-video.js";
 import { pickTrendingTopic } from "./lib/tmdb-cache.js";
 import {
-  computeTurkeyPrimeTimeSlot,
+  computeSmartScheduleSlot,
+  pickFeatureTopic,
   pickNextFeature,
 } from "./lib/feature-rotation.js";
 
@@ -40,8 +41,8 @@ async function main() {
     const feature = pickNextFeature(featureArg);
     const topic =
       getArgValue("--topic") ||
-      (feature.id === "duo" ? await pickTrendingTopic() : feature.defaultTopicTr);
-    const primeSlot = computeTurkeyPrimeTimeSlot();
+      (feature.id === "duo" ? await pickTrendingTopic() : pickFeatureTopic(feature));
+    const primeSlot = await computeSmartScheduleSlot("cartoon");
 
     console.log(
       `[pipeline] Mod: cartoon | Özellik: ${feature.nameTr} | Konu: ${topic} | Önerilen Saat: ${primeSlot.labelTr}`

@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { getOptionalEnv, ROOT_DIR, warnOptionalSkipped } from "./lib/env.js";
-import { computeTurkeyPrimeTimeSlot } from "./lib/feature-rotation.js";
+import { computeSmartScheduleSlot } from "./lib/feature-rotation.js";
 import { readStudioState, writeStudioState } from "./lib/studio-state.js";
 import { sendTelegramMessage } from "./lib/telegram.js";
 
@@ -330,13 +330,20 @@ async function main() {
     : fullText;
   const videoTitle = pending?.hookTitle || "Di-Fi — Akşam Ne İzlesek?";
 
-  const primeSlot = computeTurkeyPrimeTimeSlot();
-  const dueAtIso =
-    getArgValue("--due-at") ||
-    process.env.CUSTOM_DUE_AT?.trim() ||
-    pending?.recommendedScheduleUtc ||
-    primeSlot.isoUtc;
-  const dueAtLabelTr = pending?.recommendedScheduleTr || primeSlot.labelTr;
+  const slotMode = pending?.featureId === "list" ? "list" : "cartoon";
+  const primeSlot = await computeSmartScheduleSlot(slotMode);
+  const customDue = getArgValue("--due-at") || process.env.CUSTOM_DUE_AT?.trim();
+  const dueAtIso = customDue || pending?.recommendedScheduleUtc || primeSlot.isoUtc;
+  const dueAtLabelTr = customDue
+    ? new Date(customDue).toLocaleString("tr-TR", {
+        timeZone: "Europe/Istanbul",
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+      }) + " (TR)"
+    : pending?.recommendedScheduleTr || primeSlot.labelTr;
 
   const orgId = await resolveBufferOrgId(apiKey);
   const assetId = await uploadVideoToBuffer(apiKey, orgId, localVideoPath);

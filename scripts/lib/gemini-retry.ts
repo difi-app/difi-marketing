@@ -1,8 +1,8 @@
 export const DEFAULT_TEXT_MODELS = [
+  "gemini-3-flash-preview",
   "gemini-3.5-flash-lite",
   "gemini-3.1-flash-lite",
   "gemini-flash-latest",
-  "gemini-2.5-flash-lite",
 ];
 
 // Keep the user's preferred realistic Turkish TTS model first & exclusive

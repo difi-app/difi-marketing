@@ -96,18 +96,24 @@ export async function sendTelegramMessage(
     };
   }
 
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15000),
+    });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    console.warn(`[telegram] sendMessage hata (${res.status}): ${errText.slice(0, 240)}`);
+    if (!res.ok) {
+      const errText = await res.text();
+      console.warn(`[telegram] sendMessage hata (${res.status}): ${errText.slice(0, 240)}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn(`[telegram] sendMessage ağ hatası (atlandı): ${String(err).slice(0, 140)}`);
     return false;
   }
-  return true;
 }
 
 export async function sendTelegramVideo(
@@ -147,15 +153,21 @@ export async function sendTelegramVideo(
   const blob = new Blob([buf], { type: "video/mp4" });
   form.append("video", blob, path.basename(videoPath));
 
-  const res = await fetch(`https://api.telegram.org/bot${token}/sendVideo`, {
-    method: "POST",
-    body: form,
-  });
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendVideo`, {
+      method: "POST",
+      body: form,
+      signal: AbortSignal.timeout(45000),
+    });
 
-  if (!res.ok) {
-    const errText = await res.text();
-    console.warn(`[telegram] sendVideo hata (${res.status}): ${errText.slice(0, 240)}`);
+    if (!res.ok) {
+      const errText = await res.text();
+      console.warn(`[telegram] sendVideo hata (${res.status}): ${errText.slice(0, 240)}`);
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.warn(`[telegram] sendVideo ağ hatası (atlandı): ${String(err).slice(0, 140)}`);
     return false;
   }
-  return true;
 }

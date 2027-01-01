@@ -16,7 +16,7 @@ import {
   DEFAULT_TTS_MODELS,
   withGeminiRetry,
 } from "./lib/gemini-retry.js";
-import { computeTurkeyPrimeTimeSlot } from "./lib/feature-rotation.js";
+import { computeSmartScheduleSlot } from "./lib/feature-rotation.js";
 import { readAiBrain } from "./lib/studio-state.js";
 import type { DiFiListReelProps, ListReelSlide } from "../src/remotion/types.js";
 
@@ -282,7 +282,7 @@ async function main() {
   const dayIdx = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % LIST_THEMES.length;
   const chosenTheme = LIST_THEMES[dayIdx];
   const aiBrain = readAiBrain();
-  const primeSlot = computeTurkeyPrimeTimeSlot();
+  const primeSlot = await computeSmartScheduleSlot("list");
 
   console.log(`[list-pipeline] Film Afişli Liste Reels üretiliyor | Tema: ${chosenTheme.themeTr}`);
 

@@ -1392,9 +1392,25 @@
       if (oEl) oEl.style.display = view === "outreach" ? "block" : "none";
     }
 
+    function isoToTrInputValue(isoUtc) {
+      if (!isoUtc) return "";
+      const d = new Date(isoUtc);
+      if (Number.isNaN(d.getTime())) return "";
+      const tr = new Date(d.getTime() + 3 * 60 * 60 * 1000);
+      return tr.toISOString().slice(0, 16);
+    }
+
     function approveAndPublish(btnEl) {
       const caption = document.getElementById("captionEdit")?.value?.trim() || "";
-      const dueAt = currentState?.pendingVideo?.recommendedScheduleUtc || "";
+      const dtVal = document.getElementById("scheduleEdit")?.value?.trim() || "";
+      let dueAt = currentState?.pendingVideo?.recommendedScheduleUtc || "";
+      if (dtVal) {
+        // Interpret picker value as Turkey time (UTC+3) and convert cleanly to ISO UTC
+        const trAsUtc = new Date(dtVal + ":00.000Z");
+        if (!Number.isNaN(trAsUtc.getTime())) {
+          dueAt = new Date(trAsUtc.getTime() - 3 * 60 * 60 * 1000).toISOString();
+        }
+      }
       triggerWorkflow("publish-video.yml", { caption, due_at: dueAt }, btnEl, "3 Platformda Planlanıyor ✓");
     }
 
@@ -2182,8 +2198,8 @@
                     <div class="meta-cell-value">${escapeHtml(pv.characters)}</div>
                   </div>
                   <div>
-                    <div class="meta-cell-label">Hedef Yayın Saati</div>
-                    <div class="meta-cell-value">${escapeHtml(pv.recommendedScheduleTr)}</div>
+                    <div class="meta-cell-label">Hedef Yayın Saati (TR · İstersen Değiştir)</div>
+                    <input id="scheduleEdit" type="datetime-local" value="${isoToTrInputValue(pv.recommendedScheduleUtc)}" style="padding:6px 9px; font-size:12.5px; margin-top:2px;" />
                     <div class="meta-cell-sub">${escapeHtml(pv.recommendedReasonTr)}</div>
                   </div>
                 </div>

@@ -36,6 +36,7 @@ interface DiscoveredCreator {
   language: "tr" | "en";
   email: string;
   latestTopic: string;
+  latestSummary?: string;
   channelUrl: string;
 }
 
@@ -284,6 +285,23 @@ async function createGmailOutreachDraft(
   return res.ok;
 }
 
+function detectActualFeedLanguage(xml: string, title: string, latestTopic: string): "tr" | "en" | "other" {
+  const langTag = (xml.match(/<language>\s*([^<]+)\s*<\/language>/i)?.[1] || "").trim().toLowerCase();
+  const sample = `${title} ${latestTopic}`;
+  const hasTurkishChars = /[çğıöşüÇĞİÖŞÜ]/.test(sample);
+  const hasTurkishWords = /\b(sinema|film|dizi|bölüm|inceleme|öneri|sohbet|üzerine|hakkında|izle|eleştiri|ve|ile|bir)\b/i.test(
+    sample
+  );
+
+  if (langTag.startsWith("tr")) return "tr";
+  if (langTag.startsWith("en")) {
+    // Only treat as Turkish if title/episode clearly written in Turkish
+    return hasTurkishChars && hasTurkishWords ? "tr" : "en";
+  }
+  if (hasTurkishChars || hasTurkishWords) return "tr";
+  return "en";
+}
+
 /**
  * Discovers real movie/TV creators & podcasters with verified public emails via Apple's free iTunes Search API + RSS feeds.
  */
@@ -380,9 +398,16 @@ async function discoverFromApplePodcasts(
           continue;
         }
 
-        // Extract latest episode title for genuine personalization
-        const epMatch = xml.match(/<item>[\s\S]*?<title>([\s\S]*?)<\/title>/i);
+        // Extract latest episode title & short description for genuine personalization
+        const firstItemXml = xml.match(/<item>[\s\S]*?<\/item>/i)?.[0] || "";
+        const epMatch = firstItemXml.match(/<title>([\s\S]*?)<\/title>/i);
         const latestTopic = epMatch ? decodeXml(epMatch[1]).slice(0, 120) : title;
+        const descMatch = firstItemXml.match(/<description>([\s\S]*?)<\/description>/i);
+        const latestSummary = descMatch ? decodeXml(descMatch[1]).slice(0, 220) : "";
+
+        // Strict language verification — NEVER send Turkish email to an English US podcast listed in TR store!
+        const actualLang = detectActualFeedLanguage(xml, title, latestTopic);
+        if (actualLang !== lang) continue;
 
         usedInRun.add(rawEmail);
         found.push({
@@ -392,6 +417,7 @@ async function discoverFromApplePodcasts(
           language: lang,
           email: rawEmail,
           latestTopic: latestTopic || title,
+          latestSummary,
           channelUrl: item.collectionViewUrl || item.feedUrl,
         });
       } catch {
@@ -472,6 +498,44 @@ async function discoverFromTavilyIfConfigured(
 
 const SMART_DOWNLOAD_URL = "https://difi-app.github.io/difi-marketing/go/";
 
+const FEATURE_ANGLES_TR = [
+  {
+    name: "Sinema Eczanesi & Ortam Kalkanı",
+    pitch: "Ruh haline göre kişisel sinema reçetesi çıkaran Sinema Eczanesi ve kiminle/hangi ortamda izleyeceğine göre güvenli filtre yapan Ortam Kalkanı",
+  },
+  {
+    name: "İzleme Kimliğim & Beni Yargıla",
+    pitch: "İzlediğin filmlere göre sinema karakterini çıkaran İzleme Kimliğim kartı ve film zevkini esprili şekilde eleştiren Beni Yargıla özelliği",
+  },
+  {
+    name: "İki Kişilik Mod",
+    pitch: "İki kişinin film zevkini saniyeler içinde karşılaştırıp yüzde uyum skoruyla ortak film bulan İki Kişilik Mod",
+  },
+  {
+    name: "Akıllı Bulucu (Kareden Bul & Neydi O Film?)",
+    pitch: "Tek bir ekran görüntüsünden ya da aklında kalan tek bir sahneden filmin adını saniyeler içinde bulan Akıllı Bulucu",
+  },
+];
+
+const FEATURE_ANGLES_EN = [
+  {
+    name: "Cinema Pharmacy & Mood Filter",
+    pitch: "Cinema Pharmacy, which writes a custom movie prescription based on your exact mood, plus a Vibe Shield so you never pick the wrong movie for the room",
+  },
+  {
+    name: "Watch Identity & Roast Me",
+    pitch: "a Watch Identity profile and a playful 'Roast Me' feature that hilariously critiques your movie taste based on what you've watched",
+  },
+  {
+    name: "Duo Mode",
+    pitch: "Duo Mode, which compares two people's tastes in seconds and finds shared picks with a compatibility score",
+  },
+  {
+    name: "Frame Finder & Scene Finder",
+    pitch: "Frame Finder and Scene Finder, letting you drop a screenshot or describe a half-remembered scene to identify any movie in seconds",
+  },
+];
+
 async function generatePersonalizedEmail(
   ai: GoogleGenAI,
   model: string,
@@ -479,51 +543,66 @@ async function generatePersonalizedEmail(
   creator: DiscoveredCreator
 ): Promise<{ subject: string; body: string; previewTr: string }> {
   const isTr = creator.language === "tr";
+  // Pick a varied primary angle based on creator hash so every email feels genuinely tailored, not copy-pasted!
+  const angleIdx =
+    Math.abs(
+      creator.channelTitle.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0)
+    ) % 4;
+  const primaryAngle = isTr ? FEATURE_ANGLES_TR[angleIdx] : FEATURE_ANGLES_EN[angleIdx];
+  const secondaryAngle = isTr
+    ? FEATURE_ANGLES_TR[(angleIdx + 2) % 4]
+    : FEATURE_ANGLES_EN[(angleIdx + 2) % 4];
+
+  const summaryHint = creator.latestSummary
+    ? `\n- Bölüm Özeti: "${creator.latestSummary}"`
+    : "";
+
   const prompt = isTr
     ? `
-Sen Di-Fi (bağımsız film/dizi keşif mobil uygulaması — geliştirici: Şerif Demir) için sıcak, kısa, yazım kurallarına %100 uygun ve samimi bir iş birliği e-postası yazıyorsun.
+Sen Di-Fi (bağımsız, reklamsız film ve dizi keşif uygulaması — geliştirici: Şerif Demir) için gerçek bir solo geliştirici gibi sade, doğal, yazım kuralları kusursuz bir iş birliği e-postası yazıyorsun.
 
 ALICI BİLGİLERİ:
-- Kişi/Kanal: ${creator.creatorName} (${creator.channelTitle})
+- Kişi / Kanal: ${creator.creatorName} (${creator.channelTitle})
 - Platform: ${creator.platform}
-- Son Bölümü / İçeriği: "${creator.latestTopic}"
+- Son Bölüm Başlığı: "${creator.latestTopic}"${summaryHint}
 
-Dİ-Fİ GERÇEK ÖZELLİKLERİ:
-- Reklamsız, bağımsız yerli film ve dizi keşif uygulaması (iOS ve Android).
-- İki Kişilik Mod (çiftlerin/arkadaşların zevk uyumunu hesaplayıp ortak film/dizi bulur), Kareden Bul (tek ekran görüntüsünden film bulur), Sinema Eczanesi, İzleme Kimliğim & Beni Yargıla.
+BU MAİLDE ÖNE ÇIKARACAĞIN Dİ-Fİ AÇISI (hep aynı kalıpları tekrar etmemek için özellikle bunu vurgula):
+- Ana Özellik: ${primaryAngle.name} — ${primaryAngle.pitch}
+- Kısa Yan Özellik (istersen tek cümlede değin): ${secondaryAngle.name}
 
-KESİN KURALLAR:
-1. Türkçe yazım ve noktalama kurallarına %100 dikkat et (özel isimlere kesme işareti, doğru büyük/küçük harf, doğal akıcı cümleler).
-2. Mail içinde ASLA "Tinder", "sağa kaydır", "sola kaydır" gibi alakasız kelimeler geçirme! Sadece Di-Fi'ın kendi özelliklerini doğal anlat.
-3. Link veya imza YAZMA — bunları sistem otomatik düzgün paragraflarla ekleyecek.
-4. Şu 4 ayrı alanı doldur:
-   - "greeting": Kısa samimi selamlama (ör: "Selam Fırat," veya "Merhaba Burak,")
-   - "openingParagraph": 1–2 cümle. Alıcının kanalına ve son bölümüne ("${creator.latestTopic}") sıcak ve samimi bir atıf.
-   - "productParagraph": 2 cümle. Di-Fi'ı bağımsız ve reklamsız bir sinema keşif uygulaması olarak tanıt ve en güçlü 2–3 özelliğini doğal biçimde anlat.
-   - "giftParagraph": 1–2 cümle. Hiçbir reklam/paylaşım zorunluluğu olmadan, sadece denemesi için ömür boyu ücretsiz Di-Fi Pro hediye etmek istediğini ve beğenirse dinleyicileriyle paylaşmasından çok mutlu olacağını yaz.
-5. "previewTr": 1 cümlelik Türkçe özet.
+KESİN YAZIM VE KALİTE KURALLARI:
+1. Türkçe yazım, imla, ek ve noktalama kuralları %100 kusursuz olsun. Çeviri gibi duran veya kurumsal kokan ifadeler ("büyük bir keyifle ve ilhamla dinledim", "...uygulamasıdır", "sizlerle paylaşmak isterim") KESİNLİKLE YASAK!
+2. Gerçek bir insan arkadaşına yazar gibi doğal, sıcak, kısa ve samimi yaz.
+3. Mail içinde ASLA "Tinder", "sağa kaydır", "sola kaydır" kelimelerini kullanma.
+4. Link veya imza YAZMA — bunları sistem otomatik temiz satır boşluklarıyla ekleyecek.
+5. Şu 4 ayrı alanı doldur:
+   - "greeting": Doğal selamlama (kişinin gerçek ilk adını biliyorsan "Selam Burak,", kanal/ekip ise "Merhaba Sinema Kültürü ekibi,").
+   - "openingParagraph": 1–2 doğal cümle. Son bölümün ("${creator.latestTopic}") içeriğine gerçekten dinlemiş bir sinemasever gibi somut, abartısız ve özgün bir değinme yap.
+   - "productParagraph": 2 akıcı cümle. Bağımsız ve reklamsız geliştirdiğin Di-Fi'ı tanıt ve özellikle "${primaryAngle.name}" özelliğinin neden onların kitlesinin hoşuna gideceğini doğal biçimde anlat.
+   - "giftParagraph": 1–2 samimi cümle. Hiçbir paylaşım zorunluluğu olmadan denemesi için ömür boyu ücretsiz Di-Fi Pro hediye etmek istediğini yaz.
+6. "previewTr": 1 cümlelik Türkçe özet.
 `
     : `
-You are writing a warm, crisp, properly punctuated, genuinely human indie developer outreach email on behalf of Serif Demir (solo creator of Di-Fi — an ad-free movie & TV picker app).
+You are writing a genuinely human, crisp, zero-fluff indie developer outreach email on behalf of Serif Demir (solo creator of Di-Fi — an ad-free movie & TV discovery app).
 
 RECIPIENT:
 - Creator / Show: ${creator.creatorName} (${creator.channelTitle})
 - Platform: ${creator.platform}
-- Recent Episode / Topic: "${creator.latestTopic}"
+- Recent Episode: "${creator.latestTopic}"${summaryHint}
 
-REAL DI-FI FACTS:
-- Clean, ad-free indie movie & TV discovery app (iOS & Android).
-- Duo Mode (matches two people's tastes in seconds with a compatibility %), Frame Finder (identifies any movie from a screenshot), Scene Finder, Cinema Pharmacy, and playful Roast Me card.
+PRIMARY DI-FI ANGLE FOR THIS SPECIFIC CREATOR (keep outreach fresh and tailored — don't repeat the same generic pitch):
+- Lead Feature: ${primaryAngle.name} — ${primaryAngle.pitch}
+- Optional Secondary Mention: ${secondaryAngle.name}
 
 STRICT RULES:
-1. Never mention "Tinder" or "swiping" anywhere in the email. Only describe Di-Fi's real features naturally.
-2. Zero corporate fluff or clichés like "I hope this email finds you well".
-3. Do NOT include URLs or sign-off — the system appends clean links and signature automatically.
+1. Natural, relaxed human English. Zero corporate fluff or AI clichés ("I hope this email finds you well", "with great inspiration", "I'd love to introduce you to...").
+2. Never mention "Tinder" or "swiping" anywhere.
+3. Do NOT include URLs or sign-off — the system appends them cleanly.
 4. Fill these 4 separate fields:
-   - "greeting": e.g. "Hi Chris," or "Hey there,"
-   - "openingParagraph": 1–2 natural sentences referencing their show and recent episode ("${creator.latestTopic}").
-   - "productParagraph": 2 crisp sentences introducing Di-Fi and highlighting Duo Mode & Frame Finder.
-   - "giftParagraph": 1–2 warm sentences offering a free lifetime Di-Fi Pro pass with zero obligation to post.
+   - "greeting": Natural greeting using their real first name or show name (e.g. "Hey Akshay," or "Hi Bad Movie Night team,").
+   - "openingParagraph": 1–2 specific, down-to-earth sentences referencing their recent episode ("${creator.latestTopic}").
+   - "productParagraph": 2 crisp sentences introducing Di-Fi (clean, ad-free solo indie app) focusing specifically on ${primaryAngle.name} and why their movie-loving audience would enjoy it.
+   - "giftParagraph": 1–2 warm, zero-pressure sentences offering a free lifetime Di-Fi Pro pass just to try it out.
 5. "previewTr": A 1-sentence Turkish summary.
 `;
 

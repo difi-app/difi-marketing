@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-01T12:34:22.562Z",
+  "lastUpdated": "2027-01-01T13:34:35.610Z",
   "pendingVideo": {
     "id": "vid-1798793411218",
     "createdAt": "2027-01-01T08:50:11.224Z",
@@ -16,12 +16,12 @@
       "#İkiKişilikMod",
       "#SinemaGecesi"
     ],
-    "recommendedScheduleUtc": "2027-01-01T18:00:00.000Z",
-    "recommendedScheduleTr": "01.01.2027 21:00 (TR)",
-    "recommendedReasonTr": "Hafta sonu film gecesi zirve saati (TR)",
+    "recommendedReasonTr": "Pazar akşamı izleme karar saati (TR · çakışmasız boş slot)",
     "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798793411218.mp4",
     "mediaRelPath": "./media/vid-1798793411218.mp4",
-    "status": "pending_approval"
+    "status": "pending_approval",
+    "recommendedScheduleUtc": "2027-01-03T16:30:00.000Z",
+    "recommendedScheduleTr": "03.01.2027 19:30 (TR)"
   },
   "videoArchive": [
     {
@@ -143,88 +143,88 @@
       "subreddit": "iosapps",
       "category": "app_community",
       "goalLabelTr": "r/iosapps Aktiflik + Karma",
-      "ruleTipTr": "Bu yorumda kesinlikle link veya uygulama adı verme; saf destek yorumu r/iosapps 9:1 kuralını doldurur.",
-      "title": "iOS Apps",
-      "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFA3LVRoaDBKbzFOZXBkNHpSOGhwUjluUzVrWFhqUkh0QmpSOEo1NGtYTjJWU1JMTGFvay1ZNlZsVDM1eXZRcENqcDZteTJHUQ?oc=5",
-      "whyRelevantTr": "Hedef subredditlerden birinde temiz ve saf bir indie geliştirici desteği göstererek topluluk geçmişi oluşturur.",
-      "suggestedReplyEn": "been following this sub for a while and honestly the tool recommendations here have saved me so much time. keep building cool stuff!",
-      "suggestedReplyTr": "bir süredir bu sub'ı takip ediyorum ve buradaki araç önerileri gerçekten çok zaman kazandırdı. harika şeyler üretmeye devam et!",
-      "id": "reddit-1798799921427-1",
-      "foundAt": "2027-01-01T10:38:41.427Z"
+      "ruleTipTr": "Topluluk kurallarına uymak için doğrudan kendi uygulamanızdan bahsetmeyin ve yapıcı geri bildirim verin.",
+      "title": "I made Pixel Beader: turn photos into fuse bead patterns, edit them, and preview them in 3D",
+      "url": "https://www.reddit.com/r/iosapps/comments/1x46n4a/i_made_pixel_beader_turn_photos_into_fuse_bead/",
+      "whyRelevantTr": "Görsel işleme ve boncuk deseni dönüşümüne odaklanan harika bir bağımsız uygulama projesi.",
+      "suggestedReplyEn": "This is such a niche and creative idea for an app. The 3D preview feature is a really nice touch that probably took some solid work to get right. How are you handling the image conversion performance on older devices?",
+      "suggestedReplyTr": "Bu uygulama için oldukça niş ve yaratıcı bir fikir. 3D önizleme özelliği, düzgün çalışması için muhtemelen epey emek gerektiren harika bir detay.",
+      "id": "reddit-1798810381642-1",
+      "foundAt": "2027-01-01T13:33:01.642Z"
     },
     {
-      "subreddit": "androidapps",
+      "subreddit": "SideProject",
       "category": "app_community",
-      "goalLabelTr": "r/androidapps Topluluk Bağlantısı",
-      "ruleTipTr": "Uygulama adı veya tanıtım yapmadan tamamen dostane bir geliştirici perspektifi paylaş.",
-      "title": "Media Info gallery/file manager like app",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPQlR2M05LLXBtUWxReHUzUkZiMUxwdEFraFRhSTV0eXdVeU04U0lUVGlidXFqVElKRlVhcWhTMHJjWWVGbVpDZjJDY2V3TFBtSmJaUGNZMzdIb3lDVzFDVk9JaXhuQy1tUGpkb3lkR1JuWXpTVzBISmlxd0RyTDJCTFoxTzhFUTJVVzE1NHh1b2pyMGctaVlwem1B?oc=5",
-      "whyRelevantTr": "Android tarafında samimi bir yorum yaparak modların gözünde güvenilir bir hesap profili yaratır.",
-      "suggestedReplyEn": "file management on mobile can be such a pain sometimes. hope you find a clean alternative that does exactly what you need without bloating your phone.",
-      "suggestedReplyTr": "mobilde dosya yönetimi bazen gerçekten baş belası olabiliyor. telefonunu şişirmeden tam olarak ihtiyacını karşılayan temiz bir alternatif bulursun umarım.",
-      "id": "reddit-1798799921427-2",
-      "foundAt": "2027-01-01T10:38:41.427Z"
+      "goalLabelTr": "r/SideProject Destek Yorumu",
+      "ruleTipTr": "Projeyi övün, teknik zorluklar hakkında samimi bir soru sorun.",
+      "title": "I built TIYlab to automate Bitcoin portfolios without taking custody of anyone's funds",
+      "url": "https://www.reddit.com/r/SideProject/comments/1x50pzb/i_built_tiylab_to_automate_bitcoin_portfolios/",
+      "whyRelevantTr": "Kripto portföy otomasyonu ve API entegrasyonu üzerine uğraşan başarılı bir yan proje paylaşımı.",
+      "suggestedReplyEn": "Handling edge cases like API failures and missed orders sounds like a nightmare, so props for tackling that head-on. Non-custodial setups definitely add an extra layer of complexity too. How long did it take you just to get the robust error handling sorted out?",
+      "suggestedReplyTr": "API hataları ve kaçırılan emirler gibi uç durumlarla başa çıkmak tam bir kabus olmalı, bu yüzden bunun üstesinden geldiğin için tebrikler.",
+      "id": "reddit-1798810381642-2",
+      "foundAt": "2027-01-01T13:33:01.642Z"
     },
     {
       "subreddit": "MovieSuggestions",
       "category": "karma_boost",
-      "goalLabelTr": "Hızlı Film Önerisi Karması",
-      "ruleTipTr": "Film önerisi sorusuna direkt, net ve samimi bir film adı ver; asla reklam yapma.",
-      "title": "Feel good movies to begin the new year with?",
-      "url": "https://news.google.com/rss/articles/CBMipgFBVV95cUxOM201aUk1NmVQa2lVU0hIRms3QnVFUlRydlBVNEpLYTFFb2pzVVlGSkRGUFVEQXJuYldCN0xndTJKYmp2MDNpRzZJMFM4MkFtYUJFTnAzUlRYNWQ4SmJEV05zYlVMQ3h6ZlVTOU9EcWI0cnAyTkFhYzRrRC1hSkpOcm54cGJxOWJ6dldCR2cyYzYzZ1ZtQ3VKX09OZU9XN0dqbTd5M1d3?oc=5",
-      "whyRelevantTr": "Popüler bir film önerisi başlığında yüksek upvote potansiyeli olan hızlı bir etkileşim sağlar.",
-      "suggestedReplyEn": "definitely check out the secret life of walter mitty. it has such an uplifting soundtrack and gorgeous scenery that just puts you in the best mood.",
-      "suggestedReplyTr": "kesinlikle 'the secret life of walter mitty' filmine göz at. i̇nsana kendini çok iyi hissettiren müzikleri ve muhteşem manzaraları var.",
-      "id": "reddit-1798799921427-3",
-      "foundAt": "2027-01-01T10:38:41.427Z"
+      "goalLabelTr": "Hızlı Comment Karma",
+      "ruleTipTr": "Film önerirken genel kalıplardan kaçının ve doğrudan istenen türe odaklanın.",
+      "title": "best disturbing/mindfuck movie?",
+      "url": "https://www.reddit.com/r/MovieSuggestions/comments/1x4zt0z/best_disturbingmindfuck_movie/",
+      "whyRelevantTr": "Kullanıcının aradığı rahatsız edici ve zihin yakan film önerilerine nokta atışı yanıtlar sunar.",
+      "suggestedReplyEn": "Definitely check out Martyrs or Coherence if you haven't seen them yet. Martyrs will stick with you for days, while Coherence completely messes with your head using a very simple premise.",
+      "suggestedReplyTr": "Kesinlikle Martyrs veya Coherence'a göz atmalısın; biri günlerce kafandan çıkmazken diğeri basit bir fikirle aklını karıştırıyor.",
+      "id": "reddit-1798810381642-3",
+      "foundAt": "2027-01-01T13:33:01.642Z"
     },
     {
       "subreddit": "MovieSuggestions",
       "category": "karma_boost",
-      "goalLabelTr": "Film Öneri Karma Artışı",
-      "ruleTipTr": "Yalnızlık temalı film isteğine nokta atışı bir öneriyle karşılık ver.",
-      "title": "Movies that depict loneliness in a realistic manner.",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQd3l0QnN4cFJNNU5SVXRzYVpXZXJGSWROMzlnX3k1MnN4SDVOZTVZb3dTLTZabVhPMjh4dUpWWlZ4M1M3WTNmeDNBbnh5MDltZjV6M3ZWZndTcVI5dFdiVHZTX3Etam9sQnQ2RXFnRXk0S1YwZGdzRTZORHZCSDQ1ZEo3U2otRGFKT1dwaUdmRHBRUjFNd21xQ1otRmI3dkhsMVNqZ3I0UQ?oc=5",
-      "whyRelevantTr": "Derin ve niş bir sinema başlığında kaliteli içerik sunarak topluluktan hızlıca upvote toplar.",
-      "suggestedReplyEn": "lost in translation captures that specific feeling of being completely surrounded by people yet totally isolated so well.",
-      "suggestedReplyTr": "'lost in translation', etrafının tamamen insanlarla sarılı olup yine de tamamen izole ol hissedildiği o spesifik duyguyu çok iyi yansıtıyor.",
-      "id": "reddit-1798799921427-4",
-      "foundAt": "2027-01-01T10:38:41.427Z"
+      "goalLabelTr": "Film Öneri Karması",
+      "ruleTipTr": "Soruyu dikkatlice okuyup doğrudan film adları ve kısa açıklamalar yazın.",
+      "title": "Thrillers or mysteries where a relaxing vacation takes an unexpected turn",
+      "url": "https://www.reddit.com/r/MovieSuggestions/comments/1x4yalu/thrillers_or_mysteries_where_a_relaxing_vacation/",
+      "whyRelevantTr": "Tatil veya seyahat temalı gerilim filmi arayan kişiye doğrudan tavsiye vermek için idealdir.",
+      "suggestedReplyEn": "You would probably love Midsommar or The Menu. Both start off as picturesque getaways before quickly descending into total chaos.",
+      "suggestedReplyTr": "Midsommar veya The Menu tam sana göre. Her ikisi de harika bir kaçamak olarak başlayıp hızla tam bir kaosa dönüşüyor.",
+      "id": "reddit-1798810381642-4",
+      "foundAt": "2027-01-01T13:33:01.642Z"
     },
     {
-      "subreddit": "ifyoulikeblank",
+      "subreddit": "MovieSuggestions",
       "category": "natural_mention",
-      "goalLabelTr": "Doğal Çiftler Filmi Fırsatı",
-      "ruleTipTr": "Önce soruyu harika şekilde yanıtla, ardından film seçim zorluğuna doğal bir çözüm olarak konuyu getir.",
-      "title": "Films where two people remember the same day differently",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxQQUstcUFkRDJIRFBsSWU1d0lTeUh4RG5PaF9SVmo4cTlfSUNUV0dLdTBITndWNEVDTV9pZkpDWnB6RHFsdlEzZjlpS0c3TG5ibHVDbEhvRzBUWGlDbjd1RGx5R0dqR0JuaC1EeWRiOWxJd3h5NWE5WnNVcXd4akhLajFiOFAxVXNNOFBkLTBqcUQtbzh4eUw5OUZqaWktRU43aVgxakhZdw?oc=5",
-      "whyRelevantTr": "Farklı bakış açıları ve film seçimi karmaşası üzerine konuşurken doğal bir köprü kurar.",
-      "suggestedReplyEn": "rashomon is the ultimate classic for this concept. honestly trying to pick what movie to watch with someone else feels like dealing with two completely different memories sometimes, which is why having a quick random picker tool like di-fi saves us from endless debates.",
-      "suggestedReplyTr": "rashomon bu konsept için tam bir klasik. açıkçası biriyle ne izleyeceğini seçmeye çalışmak bazen tamamen iki farklı anıyla uğraşmak gibi hissettiriyor, bu yüzden di-fi gibi hızlı bir rastgele seçici aracı kullanmak sonsuz tartışmalardan kurtarıyor.",
-      "id": "reddit-1798799921427-5",
-      "foundAt": "2027-01-01T10:38:41.427Z"
+      "goalLabelTr": "Doğal Film/Picker Bağlantısı",
+      "ruleTipTr": "Önce kullanıcının sorununu samimiyetle çözün, ardından film seçme süreçlerinden doğal bir şekilde bahsedin.",
+      "title": "What movie is better on a second viewing",
+      "url": "https://www.reddit.com/r/MovieSuggestions/comments/1x4z2yt/what_movie_is_better_on_a_second_viewing/",
+      "whyRelevantTr": "Film izleme alışkanlıkları ve film seçimleri hakkında konuşurken ruh haline göre film seçme konusunu açmak için harika bir zemin sağlar.",
+      "suggestedReplyEn": "Definitely Arrival and Shutter Island. Knowing the twists beforehand completely changes how you watch every single scene. Sometimes picking what to watch with friends takes longer than watching the movie itself, which is why having a randomized mood picker has honestly saved movie night for me.",
+      "suggestedReplyTr": "Kesinlikle Arrival ve Shutter Island. Sonunu bilmek her sahneyi izleyişinizi tamamen değiştiriyor. Bazen ne izleyeceğimize karar vermek filmden uzun sürüyor, o yüzden ruh haline göre seçim yapan araçlar işi çok kolaylaştırıyor.",
+      "id": "reddit-1798810381642-5",
+      "foundAt": "2027-01-01T13:33:01.642Z"
     }
   ],
   "redditDiscussionPosts": [
     {
       "subreddit": "MovieSuggestions",
-      "titleEn": "what is a movie that you and your partner/friends actually agreed on watching without 20 minutes of arguing?",
-      "bodyEn": "we've all been through the endless scrolling loop where nobody can decide. what's the one movie that magically broke the deadlock for you?",
-      "translationTr": "ikinizin veya arkadaşlarınızın 20 dakikalık tartışma olmadan izlemek konusunda gerçekten uzlaştığı bir film hangisi? hepimiz kimsenin karar veremediği o sonsuz kaydırma döngüsünden geçtik. sizin için o tıkanıklığı sihirli bir şekilde çözen tek film hangisiydi?",
-      "whyWorksTr": "Her sinemaseverin yaşadığı evrensel bir karar verme sorununa parmak bastığı için bolca yorum ve organik karma çeker.",
+      "titleEn": "What movie did you watch expecting it to be totally overhyped, only for it to completely blow you away?",
+      "bodyEn": "It happens every now and then where a film has so much internet chatter that you just assume it's going to be average. For me it was Everything Everywhere All at Once. What movie completely shattered your low expectations?",
+      "translationTr": "Hakkında çok fazla abartılı övgü olduğu için sıradan çıkacağını sandığınız ama izleyince sizi adeta büyüleyen film hangisiydi?",
+      "whyWorksTr": "Sinemaseverlerin kişisel favorilerini ve şaşırtıcı deneyimlerini paylaşmasını sağlayarak yüksek etkileşim ve yorum akışı yaratır.",
       "submitUrl": "https://www.reddit.com/r/MovieSuggestions/submit",
-      "id": "rpost-1798799921428-1",
-      "foundAt": "2027-01-01T10:38:41.427Z"
+      "id": "rpost-1798810381642-1",
+      "foundAt": "2027-01-01T13:33:01.642Z"
     },
     {
       "subreddit": "iosapps",
-      "titleEn": "what is a small utility app on your phone that has zero ads and you just can't live without anymore?",
-      "bodyEn": "curious to see what minimalist, highly focused apps people actually keep on their home screen long term. no self promo please, just genuine favorites.",
-      "translationTr": "telefonunuzda hiç reklam içermeyen ve artık onsuz yaşayamayacağınız küçük bir araç uygulaması hangisi? insanların ana ekranlarında uzun vadede gerçekten hangi minimalist, odaklanmış uygulamaları tuttuğunu merak ediyorum. lütfen kendi reklamınız olmasın, sadece gerçek favoriler.",
-      "whyWorksTr": "Geliştiricilerin ve kullanıcıların birbirine faydalı uygulama önerdiği, moderatörlerin sevdiği saf bir topluluk tartışması başlatır.",
+      "titleEn": "What is one small, simple indie app that doesn't get enough love on this sub?",
+      "bodyEn": "We always see the huge productivity suites and massive apps discussed here, but I want to know about the hidden gems. What is a lightweight, beautifully designed indie app you use every day that more people should know about?",
+      "translationTr": "Bu sub'da yeterince ilgi görmeyen, hayatınızı kolaylaştıran küçük ve basit bir bağımsız uygulama hangisi?",
+      "whyWorksTr": "Diğer bağımsız geliştiricilerin ve kullanıcıların kendi favori küçük araçlarını önermesi için mükemmel bir topluluk tartışması başlatır.",
       "submitUrl": "https://www.reddit.com/r/iosapps/submit",
-      "id": "rpost-1798799921428-2",
-      "foundAt": "2027-01-01T10:38:41.427Z"
+      "id": "rpost-1798810381642-2",
+      "foundAt": "2027-01-01T13:33:01.642Z"
     }
   ],
   "gmailReplies": [
@@ -278,7 +278,7 @@
     "1a2d0e674f91642d"
   ],
   "aiBrain": {
-    "analyzedAt": "2027-01-01T00:04:24.226Z",
+    "analyzedAt": "2027-01-01T13:32:44.114Z",
     "postsAnalyzedCount": 15,
     "platformStats": [
       {
@@ -304,37 +304,35 @@
       {
         "platform": "tiktok",
         "postCount": 5,
-        "totalViews": 511,
-        "avgViews": 102,
-        "avgWatchSec": 2.64,
-        "totalReactions": 6,
+        "totalViews": 634,
+        "avgViews": 127,
+        "avgWatchSec": 3,
+        "totalReactions": 7,
         "totalShares": 0,
         "totalSaves": 0
       }
     ],
-    "headlineInsightTr": "Veriler, çiftlerin film seçme kavgası ve ekran görüntüsünden film bulma krizlerinin en yüksek etkileşimi (YouTube'da 984 izlenme) getirdiğini, TikTok'ta ise ortalama izleme süresinin 2.64 saniyede kalarak ilk saniyelerde yüksek kaydırma (drop-off) yaşandığını açıkça göstermektedir.",
-    "retentionDiagnosisTr": "TikTok ve Instagram Reels verilerinde ortalama izleme sürelerinin 1.33 ile 5.79 saniye arasında değişmesi, izleyicinin ilk 3 saniye içinde açılış cümlesindeki yavaş girişler veya zayıf kancalar yüzünden videoyu terk ettiğini (swiped away) kanıtlamaktadır. İstisna olarak 40 saniyelik uzun izleme süresi veren 'Beni Yargıla' içeriği, kişiselleştirilmiş ve merak uyandıran mizahi krizlerin izleyiciyi ekran başında tutabildiğini göstermiştir.",
+    "headlineInsightTr": "Veriler, kullanıcıların özellikle TikTok ve Instagram'da ilk 2 ila 5 saniye içinde içeriği terk ettiğini gösteriyor; bu durum açılış cümlelerinin çok uzun ve hantal olduğunu kanıtlıyor.",
+    "retentionDiagnosisTr": "TikTok'ta ortalama izleme süresinin 3 saniyenin altında kalması ve Instagram'daki düşük izleme süreleri, açılışta doğrudan somut krize veya merak uyandıran bir soruya girilmediğini, bunun yerine uzun tanımlar yapıldığını doğrulamaktadır.",
     "winningPatternsTr": [
-      "Çiftlerin film seçerken yemeklerinin soğuması veya kavga etmesi gibi günlük ve acı veren somut problemler.",
-      "TikTok ve YouTube Shorts'ta 'Film Seçememe Kavgasına Son' başlığı gibi doğrudan çatışma odaklı kancalar.",
-      "Ekran görüntüsünden veya tek kareden 3 saniyede film bulma vaadi."
+      "İki Kişilik Mod ile çiftlerin yaşadığı ortak film seçme krizini hedefleyen videolar en yüksek izlenme sayılarına (YouTube'da 984 görüntülenme) ulaştı.",
+      "Beni Yargıla ve İzleme Kimliği gibi kişiselleştirilmiş ve eğlenceli özellikleri merkeze alan içerikler, düşük izlenme alsalar bile daha uzun izleme süreleri (Instagram'da 40 saniye) elde etti."
     ],
     "dropOffMistakesTr": [
-      "Açılış cümlelerinde uygulamanın genel tanıtımına (örn. 'kişisel sinema rehberi Di-Fi 2.0 artık yayında') yer vererek zaman kaybetmek.",
-      "İlk 3 saniyede izleyiciyi doğrudan bir krizle veya soruyla yakalayamayan uzun ve düz anlatımlar.",
-      "Görsel veya diyaloglarda aksiyonun geç başlaması nedeniyle ilk 2-3 saniyede kullanıcıların kaydırması."
+      "Açılış cümlelerinde uygulamanın genel tanıtımına veya uzun açıklamalara yer verilmesi, kullanıcıların ilk saniyelerde videoyu kaydırmasına yol açıyor.",
+      "Görsel kanca eksikliği nedeniyle ekran kaydına geçiş süresi uzuyor ve kullanıcılar sabırsızlıkla videodan çıkıyor."
     ],
     "nextVideoDirectives": {
       "openingMaxWords": 8,
-      "hookFormulaTr": "Yemek soğurken sevgilinle hala film seçemiyorsan, bu video seni kurtaracak.",
-      "pacingRuleTr": "İlk 3 saniyede split ekran kaydına geçilmeli, diyaloglar hızlı ve tempolu ilerlemeli, 5. saniyeden sonra asla durgun plana izin verilmemelidir.",
+      "hookFormulaTr": "[Günlük film seçme krizi veya zevk eleştirisi] + [10 saniyede çözüm vaadi] — ilk 2 saniyede kullanıcıyı şaşırtacak net bir soru veya durum tespiti ile başla.",
+      "pacingRuleTr": "İlk iki açılış diyaloğu toplamda en fazla 2.5 saniye sürmeli, hemen ardından hızlıca split ekran kaydına geçilmelidir.",
       "recommendedFeatureId": "duo",
       "avoidListTr": [
-        "Uygulamayı genel hatlarıyla tanıtan uzun giriş cümleleri kurmak",
-        "Asla uygulamada olmayan sağa veya sola kaydırma mekaniklerinden bahsetmek",
-        "İlk 3 saniyede somut bir problem veya kriz göstermeden zamana yaymak"
+        "Sağa veya sola kaydır gibi uygulamada olmayan özelliklerden bahsetmek",
+        "Açılışta 'Bu akşam ne izlesem diyenler' gibi klase ve uzun cümleler kurmak",
+        "Uygulamanın genel vizyonunu anlatarak zamana oynamak"
       ],
-      "ctaRuleTr": "Bio'daki linkten Di-Fi'yi indir, İki Kişilik Mod ile ortak filmi 10 saniyede bul."
+      "ctaRuleTr": "Videoyu uzatmadan, doğrudan profildeki linke yönlendiren ve sevdikleriyle denemelerini söyleyen tek cümlelik net bir emir ver."
     },
     "topPosts": [
       {
@@ -369,21 +367,21 @@
       },
       {
         "platform": "tiktok",
-        "snippet": "40 dakika ne izleyeceğini arayıp mısırı soğutanlara kesin çözüm. İki farklı zevki 10 saniyede birleştiren uygulama: Di-Fi (link profilde). #",
-        "views": 197,
-        "avgWatchSec": 2.6,
-        "reactions": 1,
+        "snippet": "Sevgilinle film seçemiyorsan bu videoyu izle. #difi #filmönerisi #sinematiktok #ilişkiler",
+        "views": 110,
+        "avgWatchSec": 4.5,
+        "reactions": 2,
         "shares": 0,
         "saves": 0,
-        "sentAt": "2026-12-23T16:30:49.000Z"
+        "sentAt": "2026-12-30T16:31:52.583Z"
       }
     ],
     "weakPosts": [
       {
         "platform": "tiktok",
         "snippet": "40 dakika film arayıp uyuyakalan arkadaşına gönder. Di-Fi İki Kişilik Mod ortak filmi 10 saniyede çıkarıyor. #filmgecesi #sevgili #filmöneri",
-        "views": 109,
-        "avgWatchSec": 1.33,
+        "views": 119,
+        "avgWatchSec": 1.32,
         "reactions": 0,
         "shares": 0,
         "saves": 0,
@@ -392,8 +390,8 @@
       {
         "platform": "tiktok",
         "snippet": "Yorumlarda film adı dilenmeye son. Tek ekran görüntüsü → 3 saniyede film + platform. Bio linkinden ücretsiz indir. #filmönerileri #sinema #n",
-        "views": 97,
-        "avgWatchSec": 2.24,
+        "views": 98,
+        "avgWatchSec": 2.32,
         "reactions": 3,
         "shares": 0,
         "saves": 0,

@@ -257,6 +257,7 @@ KURALLAR:
 - Tamamen Türkçe, dürüst, laf kalabalığı olmadan, doğrudan veriye dayalı konuş.
 - Eğer avgWatchSec 1.5 - 5.5 saniye aralığındaysa bu izleyicinin ilk 2-3 saniyede sıkılıp kaydırdığını gösterir -> "openingMaxWords" değerini düşük (ör. 7-10 kelime) tut ve ilk saniyede direkt somut krize/meraka girilmesini emret.
 - "recommendedFeatureId" sadece şunlardan biri olabilir: "duo", "finder", "roast", "pharmacy".
+- "hookFormulaTr" alanına ASLA tek bir sabit örnek cümle ("Yemek soğurken...") YAZMA! Her özelliğe uyarlanabilecek soyut, yapısal bir kanca formülü yaz (ör: "[Günlük küçük kriz] + [3 saniyede merak sorusu] — ilk 2 saniyede sonuç ipucu ver").
 - Asla uygulamada olmayan "sağa/sola kaydır" gibi özellik önerme.
 `;
 
