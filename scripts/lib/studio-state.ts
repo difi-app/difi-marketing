@@ -43,6 +43,9 @@ export interface RedditOpportunity {
   whyRelevantTr: string;
   suggestedReplyEn: string;
   suggestedReplyTr: string;
+  createdUtc?: number;
+  score?: number;
+  numComments?: number;
   foundAt: string;
 }
 

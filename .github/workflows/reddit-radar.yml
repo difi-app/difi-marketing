@@ -1,9 +1,9 @@
-name: Di-Fi 03 — Günlük Reddit Fırsat Radarı (Salt-Okunur)
+name: Di-Fi 03 — Reddit Geliştirici & Film Radarı (2 Saatte Bir · Salt-Okunur)
 
 on:
   schedule:
-    # Her gün 13:00 Türkiye saati (10:00 UTC)
-    - cron: "0 10 * * *"
+    # Her gün 10:00–00:00 TR arası 2 saatte bir (07,09,11,13,15,17,19,21 UTC)
+    - cron: "0 7,9,11,13,15,17,19,21 * * *"
   workflow_dispatch:
 
 permissions:
@@ -14,7 +14,7 @@ permissions:
 jobs:
   reddit-radar:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 6
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -28,13 +28,14 @@ jobs:
       - name: Install npm packages
         run: npm ci
 
-      - name: Scan Reddit RSS & Generate Helpful EN/TR Replies
+      - name: Scan Live Unremoved Reddit Threads (Dev/App Priority + Film/TV)
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
           TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
         run: npm run reddit:radar
 
       - name: Commit Updated Studio State

@@ -22,11 +22,34 @@ interface RawRedditPost {
   snippet: string;
   score?: number;
   numComments?: number;
+  createdUtc?: number;
   source: "pullpush" | "reddit_json" | "tavily" | "reddit_search_fallback";
 }
 
-const APP_SUBREDDITS = ["iosapps", "androidapps", "SideProject", "IndieApps", "iphone"];
-const FILM_SUBREDDITS = ["MovieSuggestions", "ifyoulikeblank", "tipofmytongue", "television"];
+// Developer & App Launch Subreddits (PRIMARY FOCUS — min 10 opportunities per scan)
+const APP_SUBREDDITS = [
+  "iosapps",
+  "androidapps",
+  "SideProject",
+  "IndieApps",
+  "AppHookup",
+  "IMadeThis",
+  "reactnative",
+  "alphaandbetausers",
+  "iphone",
+];
+
+// Film & TV Subreddits (SECONDARY — fast karma & natural movie-picker mentions)
+const FILM_SUBREDDITS = [
+  "MovieSuggestions",
+  "ifyoulikeblank",
+  "tipofmytongue",
+  "television",
+];
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function decodeXml(str: string): string {
   return str
@@ -58,11 +81,20 @@ function isLowValueTitle(title: string, subreddit: string): boolean {
     clean.includes("monthly megathread") ||
     clean.includes("daily discussion thread") ||
     clean.includes("self-promotion saturday") ||
-    clean.includes("mod announcement")
+    clean.includes("mod announcement") ||
+    clean.includes("rules update")
   ) {
     return true;
   }
   return false;
+}
+
+function normalizeRedditUrl(url: string): string {
+  const clean = String(url || "").trim().toLowerCase();
+  if (clean.includes("/search/")) {
+    return clean;
+  }
+  return clean.replace(/\?.*$/, "").replace(/\/+$/, "");
 }
 
 function buildDirectRedditSearchUrl(subreddit: string, title: string): string {
@@ -82,18 +114,20 @@ async function fetchFromPullpush(
   subreddit: string,
   track: "app_community" | "film_karma"
 ): Promise<RawRedditPost[]> {
+  const url = `https://api.pullpush.io/reddit/search/submission/?subreddit=${encodeURIComponent(
+    subreddit
+  )}&size=35&sort=desc&sort_type=created_utc`;
+
   try {
-    const url = `https://api.pullpush.io/reddit/search/submission/?subreddit=${encodeURIComponent(
-      subreddit
-    )}&size=15&sort=desc&sort_type=created_utc`;
     const res = await fetch(url, {
-      signal: AbortSignal.timeout(9000),
+      signal: AbortSignal.timeout(9500),
       headers: {
-        "User-Agent": "DiFiGrowthRadar/3.0 (read-only)",
+        "User-Agent": "DiFiGrowthRadar/4.0 (read-only)",
         Accept: "application/json",
       },
     });
     if (!res.ok) return [];
+
     const json = (await res.json()) as {
       data?: Array<{
         id?: string;
@@ -102,19 +136,31 @@ async function fetchFromPullpush(
         permalink?: string;
         score?: number;
         num_comments?: number;
+        created_utc?: number;
         author?: string;
         stickied?: boolean;
         over_18?: boolean;
+        locked?: boolean;
+        archived?: boolean;
+        removed_by_category?: string | null;
+        is_robot_indexable?: boolean;
       }>;
     };
+
+    const nowSec = Math.floor(Date.now() / 1000);
+    const maxAgeSec = 4 * 86400; // last 4 days max
 
     const items = (json.data ?? [])
       .filter((d) => {
         if (!d?.title || !d.id) return false;
-        if (d.stickied || d.over_18) return false;
-        if (d.author === "AutoModerator" || d.author === "[deleted]") return false;
+        // STRICT ALIVE CHECK: eliminates the ~60% AutoMod/mod-removed posts!
+        if (d.removed_by_category) return false;
+        if (d.is_robot_indexable === false) return false;
+        if (d.stickied || d.over_18 || d.locked || d.archived) return false;
+        if (!d.author || d.author === "AutoModerator" || d.author === "[deleted]") return false;
         const body = String(d.selftext || "").trim();
         if (body === "[removed]" || body === "[deleted]") return false;
+        if (d.created_utc && nowSec - d.created_utc > maxAgeSec) return false;
         if (isLowValueTitle(d.title, subreddit)) return false;
         return true;
       })
@@ -130,23 +176,34 @@ async function fetchFromPullpush(
           snippet: String(d.selftext || "").replace(/\s+/g, " ").trim().slice(0, 320),
           score: typeof d.score === "number" ? d.score : 1,
           numComments: typeof d.num_comments === "number" ? d.num_comments : 0,
+          createdUtc: typeof d.created_utc === "number" ? d.created_utc : undefined,
           source: "pullpush" as const,
         };
       });
 
-    // Prefer posts with genuine questions/body/engagement rather than empty links
+    // Strongly prioritize posts that have survived AutoMod (comments >= 1 or score >= 2) and are fresh!
     items.sort((a, b) => {
-      const aScore =
-        (a.numComments ?? 0) * 3 +
-        (a.score ?? 0) +
-        (a.title.includes("?") ? 8 : 0) +
-        (a.snippet.length > 40 ? 6 : 0);
-      const bScore =
-        (b.numComments ?? 0) * 3 +
-        (b.score ?? 0) +
-        (b.title.includes("?") ? 8 : 0) +
-        (b.snippet.length > 40 ? 6 : 0);
-      return bScore - aScore;
+      const ageHoursA = a.createdUtc ? Math.max(0.2, (nowSec - a.createdUtc) / 3600) : 24;
+      const ageHoursB = b.createdUtc ? Math.max(0.2, (nowSec - b.createdUtc) / 3600) : 24;
+      const survivedA = (a.numComments ?? 0) >= 1 || (a.score ?? 0) >= 2 ? 20 : 0;
+      const survivedB = (b.numComments ?? 0) >= 1 || (b.score ?? 0) >= 2 ? 20 : 0;
+      const freshA = ageHoursA <= 6 ? 12 : ageHoursA <= 24 ? 6 : 0;
+      const freshB = ageHoursB <= 6 ? 12 : ageHoursB <= 24 ? 6 : 0;
+      const scoreA =
+        survivedA +
+        freshA +
+        Math.min(15, (a.numComments ?? 0) * 2) +
+        Math.min(12, a.score ?? 0) +
+        (a.title.includes("?") ? 6 : 0) +
+        (a.snippet.length > 40 ? 5 : 0);
+      const scoreB =
+        survivedB +
+        freshB +
+        Math.min(15, (b.numComments ?? 0) * 2) +
+        Math.min(12, b.score ?? 0) +
+        (b.title.includes("?") ? 6 : 0) +
+        (b.snippet.length > 40 ? 5 : 0);
+      return scoreB - scoreA;
     });
 
     return items.slice(0, 6);
@@ -169,7 +226,7 @@ async function fetchFromTavily(
         api_key: tavilyKey,
         query: `site:reddit.com/r/${subreddit}/comments`,
         search_depth: "basic",
-        days: 7,
+        days: 5,
         max_results: 6,
       }),
     });
@@ -201,14 +258,16 @@ async function fetchSubredditPosts(
   track: "app_community" | "film_karma",
   tavilyKey?: string
 ): Promise<RawRedditPost[]> {
-  // 1. Primary: Pullpush Reddit Archive API (direct reddit.com/r/.../comments/... links + selftext + score, works from cloud IPs!)
+  // 1. Primary: Pullpush with strict removed_by_category & is_robot_indexable filtering
   const pullpushItems = await fetchFromPullpush(subreddit, track);
   if (pullpushItems.length > 0) {
-    console.log(`[reddit-radar] r/${subreddit}: ${pullpushItems.length} direkt gönderi (Pullpush)`);
+    console.log(
+      `[reddit-radar] r/${subreddit}: ${pullpushItems.length} canlı/silinmemiş gönderi (Pullpush)`
+    );
     return pullpushItems;
   }
 
-  // 2. Optional: Tavily Search if TAVILY_API_KEY is configured (direct reddit.com/r/.../comments/... URLs)
+  // 2. Optional: Tavily Search if configured
   if (tavilyKey) {
     const tavilyItems = await fetchFromTavily(subreddit, track, tavilyKey);
     if (tavilyItems.length > 0) {
@@ -217,13 +276,13 @@ async function fetchSubredditPosts(
     }
   }
 
-  // 3. Secondary: Reddit public JSON API (works from residential IPs, sometimes 403/429 on cloud)
+  // 3. Secondary: Reddit public JSON API
   try {
-    const jsonUrl = `https://www.reddit.com/r/${subreddit}/hot.json?limit=10`;
+    const jsonUrl = `https://www.reddit.com/r/${subreddit}/hot.json?limit=12`;
     const res = await fetch(jsonUrl, {
       signal: AbortSignal.timeout(6000),
       headers: {
-        "User-Agent": "script:difi-growth-radar:v3.0 (read-only community monitor)",
+        "User-Agent": "script:difi-growth-radar:v4.0 (read-only community monitor)",
         Accept: "application/json",
       },
     });
@@ -236,8 +295,12 @@ async function fetchSubredditPosts(
               permalink?: string;
               selftext?: string;
               stickied?: boolean;
+              locked?: boolean;
+              archived?: boolean;
+              removed_by_category?: string | null;
               score?: number;
               num_comments?: number;
+              created_utc?: number;
             };
           }>;
         };
@@ -246,7 +309,14 @@ async function fetchSubredditPosts(
         .map((c) => c.data)
         .filter(
           (d): d is NonNullable<typeof d> =>
-            Boolean(d?.title && !d.stickied && !isLowValueTitle(d.title, subreddit))
+            Boolean(
+              d?.title &&
+                !d.stickied &&
+                !d.locked &&
+                !d.archived &&
+                !d.removed_by_category &&
+                !isLowValueTitle(d.title, subreddit)
+            )
         )
         .slice(0, 6)
         .map((d) => ({
@@ -257,11 +327,12 @@ async function fetchSubredditPosts(
           snippet: String(d.selftext || "").replace(/\s+/g, " ").trim().slice(0, 300),
           score: d.score,
           numComments: d.num_comments,
+          createdUtc: d.created_utc,
           source: "reddit_json" as const,
         }))
         .filter((p) => Boolean(p.url));
       if (items.length > 0) {
-        console.log(`[reddit-radar] r/${subreddit}: ${items.length} direkt gönderi (Reddit JSON)`);
+        console.log(`[reddit-radar] r/${subreddit}: ${items.length} canlı gönderi (Reddit JSON)`);
         return items;
       }
     }
@@ -269,12 +340,11 @@ async function fetchSubredditPosts(
     // fall through
   }
 
-  // 4. Last-resort fallback: Google News RSS restricted strictly to /comments/ threads,
-  //    AND never expose news.google.com redirect links — convert to direct Reddit subreddit search URL!
+  // 4. Last-resort fallback: Google News RSS restricted to /comments/ -> direct Reddit search URL
   try {
     const rssUrl = `https://news.google.com/rss/search?q=site:reddit.com/r/${encodeURIComponent(
       subreddit
-    )}/comments+when:7d&hl=en-US&gl=US&ceid=US:en`;
+    )}/comments+when:14d&hl=en-US&gl=US&ceid=US:en`;
     const res = await fetch(rssUrl, { signal: AbortSignal.timeout(7000) });
     if (!res.ok) return [];
     const xml = await res.text();
@@ -296,15 +366,57 @@ async function fetchSubredditPosts(
         };
       })
       .filter((p) => !isLowValueTitle(p.title, subreddit))
-      .slice(0, 5);
+      .slice(0, 6);
     if (cleaned.length > 0) {
-      console.log(
-        `[reddit-radar] r/${subreddit}: ${cleaned.length} başlık (direkt Reddit arama linki ile)`
-      );
+      console.log(`[reddit-radar] r/${subreddit}: ${cleaned.length} başlık (direkt Reddit arama linki)`);
     }
     return cleaned;
   } catch {
     return [];
+  }
+}
+
+async function fetchBatch(
+  subs: string[],
+  track: "app_community" | "film_karma",
+  tavilyKey?: string
+): Promise<RawRedditPost[]> {
+  const out: RawRedditPost[] = [];
+  const batchSize = 4;
+  for (let i = 0; i < subs.length; i += batchSize) {
+    const slice = subs.slice(i, i + batchSize);
+    const results = await Promise.all(
+      slice.map((sub) => fetchSubredditPosts(sub, track, tavilyKey))
+    );
+    out.push(...results.flat());
+    if (i + batchSize < subs.length) {
+      await sleep(450);
+    }
+  }
+  return out;
+}
+
+/**
+ * Live-verify direct Reddit post URLs via reddit.com/oembed:
+ * returns false if the post was deleted/banned/private (404/403 or [deleted] author).
+ */
+async function verifyPostAliveViaOembed(url: string): Promise<boolean> {
+  if (!/reddit\.com\/r\/[^/]+\/comments\//i.test(url)) return true;
+  try {
+    const res = await fetch(
+      `https://www.reddit.com/oembed?url=${encodeURIComponent(url)}`,
+      { signal: AbortSignal.timeout(5000) }
+    );
+    if (res.status === 404 || res.status === 403 || res.status === 410) {
+      return false;
+    }
+    if (!res.ok) return true; // rate-limit/transient -> keep
+    const data = (await res.json()) as { author_name?: string; html?: string };
+    const author = String(data.author_name || "").trim().toLowerCase();
+    if (author === "[deleted]" || author === "deleted") return false;
+    return true;
+  } catch {
+    return true; // network timeout -> keep rather than falsely drop
   }
 }
 
@@ -314,53 +426,68 @@ async function main() {
   const studioUrl = getOptionalEnv("STUDIO_PUBLIC_URL");
   const tavilyKey = getOptionalEnv("TAVILY_API_KEY");
 
-  console.log("[reddit-radar] 2 kulvarlı direkt Reddit taraması başlıyor (Uygulama/Indie + Film/Karma)...");
+  console.log(
+    "[reddit-radar] Geliştirici öncelikli + silinmemiş canlı Reddit taraması başlıyor..."
+  );
 
-  const [appResults, filmResults] = await Promise.all([
-    Promise.all(APP_SUBREDDITS.map((sub) => fetchSubredditPosts(sub, "app_community", tavilyKey))),
-    Promise.all(FILM_SUBREDDITS.map((sub) => fetchSubredditPosts(sub, "film_karma", tavilyKey))),
-  ]);
-
-  const appPosts = appResults.flat();
-  const filmPosts = filmResults.flat();
+  const appPosts = await fetchBatch(APP_SUBREDDITS, "app_community", tavilyKey);
+  const filmPosts = await fetchBatch(FILM_SUBREDDITS, "film_karma", tavilyKey);
 
   if (appPosts.length === 0 && filmPosts.length === 0) {
     console.warn("[reddit-radar] Hiç gönderi alınamadı, çıkılıyor.");
     return;
   }
 
+  // Exclude URLs we already have in state so every 2-hour scan brings FRESH opportunities!
+  const existingState = readStudioState();
+  const existingUrlSet = new Set(
+    (existingState.redditOpportunities ?? []).map((o) => normalizeRedditUrl(o.url))
+  );
+
+  const freshAppPosts = appPosts.filter((p) => !existingUrlSet.has(normalizeRedditUrl(p.url)));
+  const freshFilmPosts = filmPosts.filter((p) => !existingUrlSet.has(normalizeRedditUrl(p.url)));
+
+  const candidateAppPosts = freshAppPosts.length >= 10 ? freshAppPosts : appPosts;
+  const candidateFilmPosts = freshFilmPosts.length >= 5 ? freshFilmPosts : filmPosts;
+
   console.log(
-    `[reddit-radar] Toplanan kaliteli gönderiler: Uygulama/Indie=${appPosts.length}, Film/Dizi=${filmPosts.length}`
+    `[reddit-radar] Silinmemiş canlı adaylar: Geliştirici/Uygulama=${candidateAppPosts.length}, Film/Dizi=${candidateFilmPosts.length}`
   );
 
   const ai = new GoogleGenAI({ apiKey });
   const prompt = `
-You are helping an indie mobile developer (Serif, solo maker of Di-Fi — a clean, ad-free movie & TV picker with Duo Mode, Frame Finder, Scene Finder, Cinema Pharmacy, and Roast Me) build BOTH:
-1. Subreddit-specific community standing & comment karma in high-converting app subreddits (r/iosapps, r/androidapps, r/SideProject, r/IndieApps, r/iphone) so Serif meets their strict posting & 9:1 anti-self-promo rules before launching Di-Fi there.
-2. Fast organic comment karma in movie/TV subreddits (r/MovieSuggestions, r/ifyoulikeblank, r/tipofmytongue, r/television).
+You are helping an indie mobile developer (Serif, solo maker of Di-Fi — a clean, ad-free iOS & Android movie/TV picker with Duo Mode, Frame Finder, Scene Finder, Cinema Pharmacy, and Roast Me) grow his Reddit developer standing so he can launch Di-Fi across major developer & app subreddits WITHOUT getting posts removed by AutoMod or 9:1 self-promo rules.
 
-Pick EXACTLY 5 high-value, genuinely comment-worthy posts from the lists below:
-- 2 posts with category "app_community" (from APP_POSTS — e.g. r/iosapps, r/androidapps, r/SideProject, r/IndieApps, r/iphone): Pick real feedback requests, indie launches, or genuine app discussions (NEVER generic news, spam, or vague links). Write a thoughtful, specific, peer-to-peer indie dev comment referencing actual details from the title/snippet. ZERO mention of Di-Fi, ZERO links!
-- 2 posts with category "karma_boost" (from FILM_POSTS): Pick real people asking for movie/TV recommendations or identifying a movie/scene. Give a spot-on, specific, genuinely helpful answer (with 2-3 exact movie/show titles that match their request!) that earns fast upvotes & comment karma. ZERO mention of Di-Fi!
-- 1 post with category "natural_mention" (from EITHER list): Pick the single post where mentioning Di-Fi (or a couples movie picker / frame finder / mood-based movie picker) fits 100% naturally WITHOUT a URL, while STILL answering the OP's question helpfully first. If no post fits naturally, make this a 3rd helpful zero-promo comment instead and set category to "karma_boost".
+PRIMARY PRIORITY — DEVELOPER & APP SUBREDDITS (MINIMUM 10 PICKS!):
+Pick EXACTLY 15 high-value, alive, genuinely comment-worthy posts from the lists below:
+- **10 posts with category "app_community" (from APP_POSTS):**
+  Spread across as many DIFFERENT developer/app subreddits as available (r/iosapps, r/androidapps, r/SideProject, r/IndieApps, r/AppHookup, r/IMadeThis, r/reactnative, r/alphaandbetausers, r/iphone).
+  Pick real indie app launches, feedback requests, UI/UX showcases, solo-dev lessons, or mobile engineering questions.
+  Write a genuinely thoughtful, specific, peer-to-peer indie dev comment referencing actual concrete details from OP's title/snippet (e.g. a specific feature, onboarding detail, performance/design question).
+  ZERO mention of Di-Fi, ZERO links! Every comment here directly builds subreddit history & karma needed to safely post Di-Fi later.
+- **3 posts with category "karma_boost" (from FILM_POSTS):**
+  Pick real people asking for movie/TV recommendations or identifying a movie/scene. Give a spot-on, specific, genuinely helpful answer (with 2-3 exact movie/show titles that match their request!) that earns fast upvotes & comment karma. ZERO mention of Di-Fi!
+- **2 posts with category "natural_mention" (from EITHER list, preferring FILM_POSTS):**
+  Pick posts where mentioning a couples/mood movie picker or Di-Fi fits 100% naturally WITHOUT any URL, while STILL answering the OP's question helpfully first. If fewer than 2 posts fit naturally, turn the remainder into pure helpful zero-promo "karma_boost" or "app_community" comments instead!
 
 CRITICAL QUALITY & URL RULES:
-- Copy the EXACT "url" string from the chosen item in APP_POSTS / FILM_POSTS. Prefer items where "source" is "pullpush", "reddit_json", or "tavily" (direct /comments/ threads) over "reddit_search_fallback" whenever quality is comparable!
-- NEVER pick posts with empty/vague titles, spam, crypto/gambling, or non-relevant hardware ads.
+- Copy the EXACT "url" string from the chosen item in APP_POSTS / FILM_POSTS. Never modify or invent URLs.
+- Prefer items where "source" is "pullpush", "reddit_json", or "tavily" (direct /comments/ threads) over "reddit_search_fallback".
+- NEVER pick posts with empty/vague titles, spam, crypto scams, or deleted content.
 - Replies MUST sound like a real, chill human Reddit user (2–4 casual sentences, specific to OP's actual post, no AI clichés like "Great question!", "As a developer myself...", "Here are some great options:").
 - NEVER include URLs or spam.
-- Provide a clear, natural Turkish translation ("suggestedReplyTr"), a short Turkish goal label ("goalLabelTr", e.g. "r/iosapps Aktiflik + Karma", "Hızlı Comment Karma", "Doğal Di-Fi Fırsatı"), a 1-sentence Turkish explanation ("whyRelevantTr"), and a 1-sentence Turkish subreddit rule reminder ("ruleTipTr").
+- Provide a natural, clean Turkish translation ("suggestedReplyTr"), a short Turkish goal label ("goalLabelTr", e.g. "r/iosapps Geliştirici Aktifliği", "r/SideProject Destek + Karma", "Hızlı Film Karması", "Doğal Di-Fi Fırsatı"), a 1-sentence Turkish explanation ("whyRelevantTr"), and a 1-sentence Turkish anti-removal rule tip ("ruleTipTr").
 
 ALSO GENERATE "discussionPosts" (EXACTLY 2 zero-promo organic discussion post ideas that Serif can post directly to rapidly earn 30–150+ post & comment karma WITHOUT getting removed):
-- Post 1: For a movie/TV subreddit (e.g. "MovieSuggestions", "television", or "movies") — a fresh, engaging, relatable question that sparks lots of comments. ZERO mention of Di-Fi or any app!
-- Post 2: For an app/indie subreddit (e.g. "iosapps", "SideProject", or "androidapps") — a thoughtful, genuine community discussion question. ZERO mention of Di-Fi or any link!
+- Post 1: For a developer/app subreddit (e.g. "iosapps", "SideProject", "androidapps", or "IndieApps") — a thoughtful, genuine community discussion question that indie devs & app fans love replying to. ZERO mention of Di-Fi or any link!
+- Post 2: For a movie/TV subreddit (e.g. "MovieSuggestions" or "television") — an engaging, relatable question that sparks lots of comments. ZERO mention of Di-Fi or any app!
 - Include "titleEn", short natural "bodyEn" (2–4 casual sentences), full natural Turkish translation "translationTr", and 1-sentence Turkish note "whyWorksTr".
 
-APP_POSTS (for r/iosapps, r/androidapps, r/SideProject, r/IndieApps, r/iphone):
-${JSON.stringify(appPosts.slice(0, 24), null, 2)}
+APP_POSTS (DEVELOPER & APP SUBREDDITS — pick 10 from here!):
+${JSON.stringify(candidateAppPosts.slice(0, 42), null, 2)}
 
-FILM_POSTS (for r/MovieSuggestions, r/ifyoulikeblank, r/tipofmytongue, r/television):
-${JSON.stringify(filmPosts.slice(0, 24), null, 2)}
+FILM_POSTS (MOVIE & TV SUBREDDITS — pick 5 from here!):
+${JSON.stringify(candidateFilmPosts.slice(0, 22), null, 2)}
 `;
 
   const response = await withGeminiRetry(
@@ -438,15 +565,16 @@ ${JSON.stringify(filmPosts.slice(0, 24), null, 2)}
     discussionPosts?: Array<Omit<RedditDiscussionPost, "id" | "foundAt" | "submitUrl">>;
   };
 
-  const now = new Date().toISOString();
+  const nowIso = new Date().toISOString();
   const allCollected = [...appPosts, ...filmPosts];
-  const opportunities: RedditOpportunity[] = (parsed.picks ?? [])
-    .slice(0, 5)
+
+  const mappedPicks: RedditOpportunity[] = (parsed.picks ?? [])
+    .slice(0, 16)
     .map((p, idx) => {
-      const cleanSub = String(p.subreddit || "MovieSuggestions").replace(/^r\//i, "").trim();
+      const cleanSub = String(p.subreddit || "iosapps").replace(/^r\//i, "").trim();
       const matchedRaw = allCollected.find(
         (raw) =>
-          raw.url === p.url ||
+          normalizeRedditUrl(raw.url) === normalizeRedditUrl(p.url) ||
           (raw.subreddit.toLowerCase() === cleanSub.toLowerCase() &&
             raw.title.toLowerCase() === String(p.title || "").trim().toLowerCase())
       );
@@ -462,79 +590,109 @@ ${JSON.stringify(filmPosts.slice(0, 24), null, 2)}
         ...p,
         subreddit: cleanSub,
         url: safeUrl,
+        createdUtc: matchedRaw?.createdUtc,
+        score: matchedRaw?.score,
+        numComments: matchedRaw?.numComments,
         id: `reddit-${Date.now()}-${idx + 1}`,
-        foundAt: now,
+        foundAt: nowIso,
       };
     });
+
+  // Live oEmbed check on final picks to drop any deleted/banned thread
+  const aliveChecks = await Promise.all(
+    mappedPicks.map(async (item) => ({
+      item,
+      alive: await verifyPostAliveViaOembed(item.url),
+    }))
+  );
+  const newVerified = aliveChecks.filter((x) => x.alive).map((x) => x.item);
+  const droppedCount = mappedPicks.length - newVerified.length;
+  if (droppedCount > 0) {
+    console.log(`[reddit-radar] Canlı doğrulamada ${droppedCount} silinmiş gönderi elendi.`);
+  }
+
+  // Rolling merge: keep newest verified posts on top + retain recent (<36h) non-duplicate posts up to 24 total
+  const cutoffMs = Date.now() - 36 * 3600 * 1000;
+  const seenUrls = new Set<string>();
+  const mergedOpportunities: RedditOpportunity[] = [];
+
+  for (const item of [...newVerified, ...(existingState.redditOpportunities ?? [])]) {
+    const key = normalizeRedditUrl(item.url);
+    if (!key || seenUrls.has(key)) continue;
+    // Drop old fallback Google News links if any remained
+    if (/news\.google\.com/i.test(item.url)) continue;
+    const foundMs = Date.parse(item.foundAt || "");
+    if (Number.isFinite(foundMs) && foundMs < cutoffMs) continue;
+    seenUrls.add(key);
+    mergedOpportunities.push(item);
+    if (mergedOpportunities.length >= 24) break;
+  }
+
+  // Sort app_community first when recency is close, or keep newest first
+  const devCount = mergedOpportunities.filter((o) => o.category === "app_community").length;
+  const filmCount = mergedOpportunities.length - devCount;
 
   const discussionPosts: RedditDiscussionPost[] = (parsed.discussionPosts ?? [])
     .slice(0, 2)
     .map((dp, idx) => {
-      const cleanSub = String(dp.subreddit || "MovieSuggestions").replace(/^r\//i, "").trim();
+      const cleanSub = String(dp.subreddit || "iosapps").replace(/^r\//i, "").trim();
       return {
         ...dp,
         subreddit: cleanSub,
         submitUrl: `https://www.reddit.com/r/${encodeURIComponent(cleanSub)}/submit`,
         id: `rpost-${Date.now()}-${idx + 1}`,
-        foundAt: now,
+        foundAt: nowIso,
       };
     });
 
   const state = readStudioState();
-  state.redditOpportunities = opportunities;
-  state.redditDiscussionPosts = discussionPosts;
+  state.redditOpportunities = mergedOpportunities;
+  if (discussionPosts.length > 0) {
+    state.redditDiscussionPosts = discussionPosts;
+  }
   writeStudioState(state);
 
   console.log(
-    `[reddit-radar] ${opportunities.length} yorum fırsatı + ${discussionPosts.length} hızlı karma tartışma postu kaydedildi.`
+    `[reddit-radar] ${newVerified.length} yeni + toplam ${mergedOpportunities.length} canlı fırsat kaydedildi (Geliştirici/Uygulama: ${devCount}, Film/Dizi: ${filmCount}).`
   );
 
-  if (opportunities.length > 0) {
+  // Send Telegram digest twice a day (10:00 TR = 07 UTC, 18:00 TR = 15 UTC) or on manual dispatch
+  const utcHour = new Date().getUTCHours();
+  const isManualRun =
+    process.env.GITHUB_EVENT_NAME === "workflow_dispatch" || !process.env.GITHUB_ACTIONS;
+  const shouldNotifyTelegram = isManualRun || utcHour === 7 || utcHour === 15;
+
+  if (shouldNotifyTelegram && newVerified.length > 0) {
     const esc = (s: string) =>
       String(s || "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;");
 
-    const blocks = opportunities.map((o, i) => {
-      const badge =
-        o.category === "app_community"
-          ? "📱 Uygulama Subreddit Aktifliği"
-          : o.category === "natural_mention"
-          ? "🎯 Doğal Di-Fi Fırsatı"
-          : "⚡ Hızlı Karma";
+    const topDev = newVerified.filter((o) => o.category === "app_community").slice(0, 4);
+    const topFilm = newVerified.filter((o) => o.category !== "app_community").slice(0, 2);
+    const previewList = [...topDev, ...topFilm];
+
+    const lines = previewList.map((o, i) => {
+      const icon = o.category === "app_community" ? "📱" : o.category === "natural_mention" ? "🎯" : "⚡";
       return (
-        `<b>${i + 1}) r/${esc(o.subreddit)}</b> · <i>${esc(o.goalLabelTr || badge)}</i>\n` +
-        `📌 ${esc(o.title.slice(0, 110))}\n` +
-        `🔗 ${esc(o.url)}\n` +
-        `🇬🇧 <code>${esc(o.suggestedReplyEn.slice(0, 340))}</code>\n` +
-        `🇹🇷 ${esc(o.suggestedReplyTr.slice(0, 260))}`
+        `<b>${i + 1}) ${icon} r/${esc(o.subreddit)}</b>\n` +
+        `📌 ${esc(o.title.slice(0, 95))}\n` +
+        `🔗 ${esc(o.url)}`
       );
     });
 
-    const header =
-      `🧭 <b>Günlük Reddit Karma &amp; Aktiflik Radarı (${opportunities.length} Fırsat)</b>\n` +
-      `<i>r/iosapps, r/androidapps, r/SideProject aktifliği + hızlı karma</i>\n\n`;
+    const msg =
+      `🧭 <b>Reddit Geliştirici &amp; Film Radarı Güncellendi</b>\n` +
+      `📱 <b>${devCount} Geliştirici/Uygulama</b> · 🎬 <b>${filmCount} Film/Dizi</b> canlı fırsat panelde hazır (silinmiş gönderiler elendi).\n\n` +
+      lines.join("\n\n") +
+      `\n\n<i>Tüm hazır EN/TR cevapları ve tek tıkla kopyalama için paneli aç.</i>`;
 
-    // Split into two Telegram messages if > 3600 chars so HTML tags are never truncated mid-tag
-    const fullText = header + blocks.join("\n\n━━━━━━━━━━\n\n");
-    if (fullText.length <= 3800) {
-      await sendTelegramMessage(fullText, {
-        parseMode: "HTML",
-        topic: "reddit",
-        buttons: studioUrl ? [{ text: "📱 Panelde Aç & Kopyala", url: studioUrl }] : undefined,
-      });
-    } else {
-      await sendTelegramMessage(header + blocks.slice(0, 3).join("\n\n━━━━━━━━━━\n\n"), {
-        parseMode: "HTML",
-        topic: "reddit",
-      });
-      await sendTelegramMessage(blocks.slice(3).join("\n\n━━━━━━━━━━\n\n"), {
-        parseMode: "HTML",
-        topic: "reddit",
-        buttons: studioUrl ? [{ text: "📱 Panelde Aç & Kopyala", url: studioUrl }] : undefined,
-      });
-    }
+    await sendTelegramMessage(msg, {
+      parseMode: "HTML",
+      topic: "reddit",
+      buttons: studioUrl ? [{ text: "📱 Panelde Aç & Yorum At", url: studioUrl }] : undefined,
+    });
   }
 }
 

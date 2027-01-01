@@ -948,11 +948,17 @@
           </div>
 
           <div id="redditCommentsWrap">
-            <div class="filter-pills" id="redditFilters">
-              <button class="filter-pill active" onclick="setRedditFilter('all', this)">Tümü</button>
-              <button class="filter-pill" onclick="setRedditFilter('app_community', this)">Uygulama Subredditleri</button>
-              <button class="filter-pill" onclick="setRedditFilter('karma_boost', this)">Hızlı Karma (Film/Dizi)</button>
-              <button class="filter-pill" onclick="setRedditFilter('natural_mention', this)">Doğal Di-Fi Fırsatı</button>
+            <div class="rule-tip-box" style="margin-bottom:12px;">
+              <strong>Güvenli Tempo:</strong> Bot 2 saatte bir <em>silinmemiş</em> taze gönderi tarar (hesabına dokunmaz). Spam/shadowban riski olmadan en hızlı karma için kendi hesabından günde <strong>8–12 yorum</strong> (yorumlar arası 5–10 dk boşlukla, en az %80'i sıfır reklam) atman en güvenlisidir.
+            </div>
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+              <div class="filter-pills" id="redditFilters" style="margin-bottom:0;">
+                <button class="filter-pill active" onclick="setRedditFilter('all', this)">Tümü (<span id="rfCountAll">0</span>)</button>
+                <button class="filter-pill" onclick="setRedditFilter('app_community', this)">Geliştirici &amp; Uygulama (<span id="rfCountDev">0</span>)</button>
+                <button class="filter-pill" onclick="setRedditFilter('karma_boost', this)">Film/Dizi Karma (<span id="rfCountFilm">0</span>)</button>
+                <button class="filter-pill" onclick="setRedditFilter('natural_mention', this)">Doğal Di-Fi (<span id="rfCountNat">0</span>)</button>
+              </div>
+              <button id="redditRestoreDismissedBtn" class="btn btn-ghost btn-sm" style="display:none;" onclick="clearDismissedReddit()">Gizlenenleri Geri Al (0)</button>
             </div>
 
             <div id="redditContainer"></div>
@@ -1634,10 +1640,11 @@
           karma: Number.isFinite(parsed.karma) ? parsed.karma : 0,
           ageDays: Number.isFinite(parsed.ageDays) ? parsed.ageDays : 0,
           subComments: parsed.subComments || {},
-          doneIds: Array.isArray(parsed.doneIds) ? parsed.doneIds : []
+          doneIds: Array.isArray(parsed.doneIds) ? parsed.doneIds : [],
+          dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : []
         };
       } catch {
-        return { karma: 0, ageDays: 0, subComments: {}, doneIds: [] };
+        return { karma: 0, ageDays: 0, subComments: {}, doneIds: [], dismissedIds: [] };
       }
     }
 
@@ -1693,6 +1700,42 @@
           toast(`${rule.name} kaydedildi! Güvenli paylaşım için kalan: ${st.missingParts.join(", ")}.`);
         }
       }
+    }
+
+    function dismissRedditOpportunity(oppId, oppUrl) {
+      const tr = getRedditTracker();
+      if (oppId && !tr.dismissedIds.includes(oppId)) tr.dismissedIds.push(oppId);
+      if (oppUrl && !tr.dismissedIds.includes(oppUrl)) tr.dismissedIds.push(oppUrl);
+      tr.dismissedIds = tr.dismissedIds.slice(-300);
+      saveRedditTracker(tr);
+      if (currentState) {
+        renderRedditList(currentState.redditOpportunities || []);
+        renderHome(currentState);
+        const visibleCount = (currentState.redditOpportunities || []).filter(
+          o => !(tr.dismissedIds || []).includes(o.id) && !(tr.dismissedIds || []).includes(o.url)
+        ).length;
+        const cEl = document.getElementById("countReddit");
+        if (cEl) cEl.textContent = String(visibleCount + (currentState.redditDiscussionPosts || []).length);
+      }
+      toast("Gönderi listeden kaldırıldı.");
+    }
+
+    function clearDismissedReddit() {
+      const tr = getRedditTracker();
+      tr.dismissedIds = [];
+      saveRedditTracker(tr);
+      if (currentState) renderRedditList(currentState.redditOpportunities || []);
+      toast("Gizlenen gönderiler geri getirildi.");
+    }
+
+    function formatPostAgeTr(createdUtc) {
+      if (!createdUtc) return "";
+      const diffMin = Math.max(1, Math.round((Date.now() / 1000 - createdUtc) / 60));
+      if (diffMin < 60) return `${diffMin} dk önce`;
+      const diffHr = Math.round(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} sa önce`;
+      const diffDay = Math.round(diffHr / 24);
+      return `${diffDay} gün önce`;
     }
 
     function toggleRuleDrawer(subKey) {
@@ -1865,14 +1908,17 @@
 
       const pv = data.pendingVideo;
       const vArch = data.videoArchive || [];
-      const rList = data.redditOpportunities || [];
+      const tr = getRedditTracker();
+      const dismissedSet = new Set(tr.dismissedIds || []);
+      const rList = (data.redditOpportunities || []).filter(
+        o => !dismissedSet.has(o.id) && !dismissedSet.has(o.url)
+      );
       const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
       const oList = data.outreachDrafts || [];
       const hList = data.publishedHistory || [];
 
-      const tr = getRedditTracker();
       const readySubs = SUBREDDIT_RULES.filter(r => calcSubStatus(r, tr).ready).length;
       const nextSub = SUBREDDIT_RULES
         .map(r => ({ rule: r, st: calcSubStatus(r, tr) }))
@@ -1998,7 +2044,7 @@
               <span class="dot dot-ok"></span>
             </div>
             <div class="bot-tile">
-              <div><div class="bot-name">Reddit Karma &amp; Post</div><div class="bot-sched">Her gün · 13:00 TR</div></div>
+              <div><div class="bot-name">Reddit Geliştirici &amp; Film</div><div class="bot-sched">2 saatte bir · 10:00–00:00 TR</div></div>
               <span class="dot dot-ok"></span>
             </div>
             <div class="bot-tile">
@@ -2028,23 +2074,46 @@
 
     function renderRedditList(rList) {
       renderRedditReadiness();
-      const sc = document.getElementById("subCountRedditComments");
-      if (sc) sc.textContent = String(rList.length);
       const tr = getRedditTracker();
+      const dismissedSet = new Set(tr.dismissedIds || []);
+      const visibleAll = rList.filter(o => !dismissedSet.has(o.id) && !dismissedSet.has(o.url));
+      const hiddenCount = rList.length - visibleAll.length;
+
+      const sc = document.getElementById("subCountRedditComments");
+      if (sc) sc.textContent = String(visibleAll.length);
+      const cAll = document.getElementById("rfCountAll");
+      const cDev = document.getElementById("rfCountDev");
+      const cFilm = document.getElementById("rfCountFilm");
+      const cNat = document.getElementById("rfCountNat");
+      if (cAll) cAll.textContent = String(visibleAll.length);
+      if (cDev) cDev.textContent = String(visibleAll.filter(o => o.category === "app_community").length);
+      if (cFilm) cFilm.textContent = String(visibleAll.filter(o => (o.category || "karma_boost") === "karma_boost").length);
+      if (cNat) cNat.textContent = String(visibleAll.filter(o => o.category === "natural_mention").length);
+
+      const restoreBtn = document.getElementById("redditRestoreDismissedBtn");
+      if (restoreBtn) {
+        if (hiddenCount > 0) {
+          restoreBtn.style.display = "inline-flex";
+          restoreBtn.textContent = `Gizlenenleri Geri Al (${hiddenCount})`;
+        } else {
+          restoreBtn.style.display = "none";
+        }
+      }
+
       const rEl = document.getElementById("redditContainer");
       const filtered = redditFilter === "all"
-        ? rList
-        : rList.filter(o => (o.category || "karma_boost") === redditFilter);
+        ? visibleAll
+        : visibleAll.filter(o => (o.category || "karma_boost") === redditFilter);
 
       if (filtered.length === 0) {
-        rEl.innerHTML = `<div class="empty-state"><h3>Bu kategoride fırsat yok</h3><p>Yukarıdan Tümü filtresini seçebilir veya Şimdi Tara butonuna basabilirsin.</p></div>`;
+        rEl.innerHTML = `<div class="empty-state"><h3>Bu kategoride aktif fırsat kalmadı</h3><p>Yukarıdan Tümü filtresini seçebilir veya Şimdi Tara butonuna basabilirsin.</p></div>`;
         return;
       }
 
       rEl.innerHTML = filtered.map(o => {
         const cat = o.category || "karma_boost";
         const catTagClass = cat === "app_community" ? "tag-ok" : cat === "natural_mention" ? "tag-gold" : "";
-        const catFallback = cat === "app_community" ? "Uygulama Aktifliği" : cat === "natural_mention" ? "Doğal Fırsat" : "Hızlı Karma";
+        const catFallback = cat === "app_community" ? "Geliştirici Aktifliği" : cat === "natural_mention" ? "Doğal Fırsat" : "Hızlı Karma";
         const isDone = tr.doneIds.includes(o.id);
         const defaultTip = cat === "app_community"
           ? "Sildirmeme kuralı: Bu yorumda kesinlikle Di-Fi adı veya link verme; saf geliştirici desteği 9:1 topluluk kuralını doldurur."
@@ -2052,12 +2121,23 @@
           ? "Sildirmeme kuralı: Önce soruyu gerçekten yanıtla, asla direkt URL yapıştırma."
           : "Sildirmeme kuralı: Sadece faydalı film/dizi önerisi bırak; en hızlı comment karma buradan gelir.";
         const tipText = o.ruleTipTr || defaultTip;
+        const ageStr = formatPostAgeTr(o.createdUtc);
+        const metaParts = [];
+        if (ageStr) metaParts.push(ageStr);
+        if (typeof o.score === "number") metaParts.push(`▲ ${o.score}`);
+        if (typeof o.numComments === "number") metaParts.push(`💬 ${o.numComments}`);
+        const metaHtml = metaParts.length > 0
+          ? `<span class="page-meta" style="margin:0;">${escapeHtml(metaParts.join(" · "))}</span>`
+          : "";
 
         return `
           <article class="item-card ${isDone ? "is-done" : ""}">
             <div class="item-top">
-              <span class="tag tag-gold">r/${escapeHtml(o.subreddit)}</span>
-              <span class="tag ${isDone ? "tag-ok" : catTagClass}">${isDone ? "Yorum Atıldı ✓" : escapeHtml(o.goalLabelTr || catFallback)}</span>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="tag tag-gold">r/${escapeHtml(o.subreddit)}</span>
+                <span class="tag ${isDone ? "tag-ok" : catTagClass}">${isDone ? "Yorum Atıldı ✓" : escapeHtml(o.goalLabelTr || catFallback)}</span>
+              </div>
+              ${metaHtml}
             </div>
             <h3 class="item-title">${escapeHtml(o.title)}</h3>
             <p class="item-note">${escapeHtml(o.whyRelevantTr)}</p>
@@ -2068,6 +2148,7 @@
               <button class="btn btn-primary btn-sm" onclick='copyText(${JSON.stringify(o.suggestedReplyEn)})'>İngilizce Cevabı Kopyala</button>
               <a class="btn btn-ghost btn-sm" href="${escapeHtml(o.url)}" target="_blank" rel="noopener">Reddit'te Aç</a>
               <button class="btn btn-gold btn-sm" onclick='markOpportunityDone(${JSON.stringify(o.id)}, ${JSON.stringify(o.subreddit)})' ${isDone ? "disabled" : ""}>${isDone ? "Kaydedildi ✓" : "Yorumu Attım (+1)"}</button>
+              <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick='dismissRedditOpportunity(${JSON.stringify(o.id)}, ${JSON.stringify(o.url)})' title="Silinmiş veya ilgilenmediğin gönderiyi listeden gizle">✕ Silinmiş / Kaldır</button>
             </div>
           </article>
         `;
