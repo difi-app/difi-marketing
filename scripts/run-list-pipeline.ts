@@ -23,6 +23,11 @@ import {
 } from "./lib/batched-tts.js";
 import { computeSmartScheduleSlot } from "./lib/feature-rotation.js";
 import { readAiBrain } from "./lib/studio-state.js";
+import {
+  pickNextListThemeId,
+  readCreativeMemory,
+  recordListCreativeMemory,
+} from "./lib/creative-memory.js";
 import type { DiFiListReelProps, ListReelSlide } from "../src/remotion/types.js";
 
 const LIST_THEMES = [
@@ -204,34 +209,53 @@ async function main() {
   ensureDir(LATEST_OUTPUT_DIR);
   ensureDir(PUBLIC_RUNTIME_DIR);
 
-  const dayIdx = Math.floor(Date.now() / (24 * 60 * 60 * 1000)) % LIST_THEMES.length;
-  const chosenTheme = LIST_THEMES[dayIdx];
+  const creativeMem = readCreativeMemory();
+  const nextThemeId = pickNextListThemeId(LIST_THEMES.map((t) => t.id));
+  const chosenTheme = LIST_THEMES.find((t) => t.id === nextThemeId) ?? LIST_THEMES[0];
   const aiBrain = readAiBrain();
   const primeSlot = await computeSmartScheduleSlot("list");
 
-  console.log(`[list-pipeline] Film Afişli Liste Reels üretiliyor | Tema: ${chosenTheme.themeTr}`);
+  const bannedMoviesBlock =
+    creativeMem.recentListMovies.length > 0
+      ? `\nYASAKLI FİLMLER (SON VİDEOLARDA ZATEN ÖNERİLDİ — BUNLARDAN HİÇBİRİNİ SEÇME!):\n${creativeMem.recentListMovies
+          .slice(0, 25)
+          .map((m) => `• ${m}`)
+          .join("\n")}\n`
+      : "";
+
+  const bannedOpeningsBlock =
+    creativeMem.recentListOpeningLines.length > 0
+      ? `\nYASAKLI AÇILIŞ CÜMLELERİ (AYNISINI TEKRAR ETME):\n${creativeMem.recentListOpeningLines
+          .slice(0, 10)
+          .map((l) => `• "${l}"`)
+          .join("\n")}\n`
+      : "";
+
+  console.log(
+    `[list-pipeline] Film Afişli Liste Reels üretiliyor | Tema: ${chosenTheme.id} (${chosenTheme.themeTr}) | Yasaklı film hafızası: ${creativeMem.recentListMovies.length}`
+  );
 
   const ai = new GoogleGenAI({ apiKey });
   const prompt = `
-Sen Di-Fi (reklamsız film & dizi keşif mobil uygulaması) için TikTok / Instagram Reels / YouTube Shorts'ta YÜKSEK KAYDETME (Save) ve PAYLAŞMA (Share) getirecek 5 filmlik hızlı sinema listesi videosu yazıyorsun.
+Sen Di-Fi (reklamsız film & dizi keşif mobil uygulaması) için TikTok / Instagram Reels / YouTube Shorts'ta YÜKSEK İZLEME SÜRESİ (Completion Rate) ve KAYDETME (Save) getirecek 5 filmlik hızlı sinema listesi videosu yazıyorsun.
 
 TEMA: ${chosenTheme.themeTr}
-${aiBrain ? `AI PERFORMANS NOTU: ${aiBrain.headlineInsightTr} — İlk cümle çok kısa (max 9 kelime) ve merak uyandırıcı olsun!` : ""}
-
-KURALLAR:
-1. TAM 5 ADET GERÇEK, yüksek kaliteli, izleyicinin "bunu hemen kaydedeyim" diyeceği film seç (en şaşırtıcı ve vurucu filmi 5. sıraya koy).
+${aiBrain ? `AI PERFORMANS NOTU: ${aiBrain.headlineInsightTr} — İlk 2 saniyede merak döngüsü (open loop) aç!` : ""}
+${bannedMoviesBlock}${bannedOpeningsBlock}
+SONUNA KADAR İZLETME (RETENTION & OPEN-LOOP) KURALLARI:
+1. TAM 5 ADET GERÇEK, yüksek kaliteli, izleyicinin "bunu hemen kaydedeyim" diyeceği FARKLI film seç (YASAKLI FİLMLER listesinden HİÇBİRİNİ alma; en şaşırtıcı, en az bilinen ama efsane filmi mutlaka 5. sıraya koy!).
 2. "hookTitle": Ekranda büyük yazılacak BÜYÜK HARFLİ vurucu Türkçe başlık (max 7 kelime, içinde "5" geçsin).
-3. "hookVoiceText": İlk 2.5 saniyede söylenecek ultra kısa, akıcı Türkçe giriş (max 9 kelime, "Kaydet" çağrılı).
+3. "hookVoiceText": İlk 2.5 saniyede söylenecek AÇIK MERAK DÖNGÜLÜ (Open-Loop) giriş (max 10 kelime — özellikle 5. veya 4. sıradaki filme merak uyandır! Örn: "Bunu kaybetmeden kaydet; özellikle 5. filmi bilen çok az!" gibi taze ve özgün bir kanca yaz).
 4. Her film için:
    - "titleTr": Kısa Türkçe adı (parantez içine aynı adı tekrar yazma!)
    - "englishTitle": Poster araması için TAM İngilizce orijinal film adı (ör: "The Prestige")
    - "year": "2006" gibi
    - "genreTr": "Gizem / Gerilim" gibi kısa tür
    - "imdb": "IMDb 8.5" gibi
-   - "voiceText": Maksimum 10 kelimelik hızlı, vurucu, spoiler vermeyen günlük Türkçe seslendirme cümlesi!
-   - "commentNoteTr": İlk yoruma ve açıklamaya yazılacak, o filmi neden izlemesi gerektiğini anlatan 1–2 cümlelik keyifli, spoiler'sız Türkçe özet!
+   - "voiceText": Maksimum 10 kelimelik hızlı, vurucu, merak bırakan ama spoiler vermeyen günlük Türkçe seslendirme cümlesi! (3. filmde hafif bir geçiş temposu tut, 5. filmde "İşte beklediğin final önerisi..." tadında zirve yap!)
+   - "commentNoteTr": Açıklamaya yazılacak, o filmi neden izlemesi gerektiğini anlatan 1–2 cümlelik keyifli, spoiler'sız Türkçe özet!
 5. "ctaVoiceText": Finalde Di-Fi ekranı açılırken söylenecek max 11 kelimelik doğal Türkçe kapanış (asla "sağa kaydır" veya "Tinder" deme; "Zevkine göre böyle öneriler için Di-Fi'yı profilden ücretsiz indir" tadında).
-6. "socialCaptionTr": Kısa, merak uyandırıcı ve "Senin favorin hangisi, yorumda yaz 👇" etkileşim sorulu açıklama.
+6. "socialCaptionTr": Kısa, merak uyandırıcı ve "Aralarından izlediğin var mı, favorini yorumda yaz 👇" etkileşim sorulu açıklama.
 7. "hashtags": 5 adet Türkçe etiket (#DiFi dahil).
 `;
 
@@ -479,6 +503,13 @@ KURALLAR:
     path.join(LATEST_OUTPUT_DIR, "publish-metadata.json"),
     JSON.stringify(publishMeta, null, 2),
     "utf-8"
+  );
+
+  // Record chosen theme, opening line & all 5 movies so future lists stay 100% fresh!
+  recordListCreativeMemory(
+    chosenTheme.id,
+    parsed.hookVoiceText,
+    movies.flatMap((m) => [m.titleTr, m.englishTitle])
   );
 
   console.log(`[list-pipeline] Film Afişli Liste Reels hazır: ${outputFile}`);

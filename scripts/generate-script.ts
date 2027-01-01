@@ -22,6 +22,11 @@ import {
   type FeatureSpec,
 } from "./lib/feature-rotation.js";
 import { readAiBrain, readStudioState } from "./lib/studio-state.js";
+import {
+  pickNextRetentionHook,
+  readCreativeMemory,
+  recordCartoonCreativeMemory,
+} from "./lib/creative-memory.js";
 import type {
   BackgroundSceneId,
   CartoonExpression,
@@ -106,6 +111,8 @@ export async function generateCartoonScript(
   const variety = pickNextEpisodeVariety();
   const aiBrain = readAiBrain();
   const state = readStudioState();
+  const creativeMem = readCreativeMemory();
+  const retentionHook = pickNextRetentionHook();
   const recentHooks = [
     state.pendingVideo?.hookTitle,
     ...(state.videoArchive ?? []).map((v) => v.hookTitle),
@@ -114,15 +121,32 @@ export async function generateCartoonScript(
     .slice(0, 8);
   const ai = new GoogleGenAI({ apiKey });
 
+  const recentOpeningsBlock =
+    creativeMem.recentOpeningLines.length > 0
+      ? `\n- DAHA ÖNCE KULLANILAN İLK REPLİKLER (BUNLARI VE BENZER AÇILIŞ KALIPLARINI ASLA TEKRAR ETME!):\n  ${creativeMem.recentOpeningLines
+          .slice(0, 12)
+          .map((l) => `• "${l}"`)
+          .join("\n  ")}`
+      : "";
+
   const antiRepeatBlock =
-    recentHooks.length > 0
+    recentHooks.length > 0 || recentOpeningsBlock
       ? `
-TEKRAR YASAĞI (ÇOK ÖNEMLİ):
+TEKRAR YASAĞI & İLK REPLİK HAFIZASI (ÇOK ÖNEMLİ):
 - Son videolarda şu başlıklar zaten kullanıldı, BUNLARI VE BENZERLERİNİ KESİNLİKLE TEKRAR ETME:
-  ${recentHooks.map((h) => `• "${h}"`).join("\n  ")}
-- "Yemek soğudu", "yemek buz gibi oldu", "mısır soğudu" klişesini bu bölümde KESİNLİKLE KULLANMA! Tamamen taze, özgün ve günlük bir çatışma/diyalog kur.
+  ${recentHooks.map((h) => `• "${h}"`).join("\n  ")}${recentOpeningsBlock}
+- "Yemek soğudu", "yemek buz gibi oldu", "mısır soğudu" klişesini KESİNLİKLE KULLANMA!
 `
       : "";
+
+  const retentionMechanicBlock = `
+SONUNA KADAR İZLETME (RETENTION & OPEN-LOOP) MEKANİĞİ — BU BÖLÜMÜN STRATEJİSİ:
+- Seçilen Kanca Türü: ${retentionHook.nameTr}
+- 1. REPLİK (0–2.5 sn · SCROLL-STOPPER): ${retentionHook.openingRuleTr} (MAKSİMUM 8 KELİME! İzleyici ilk 1.5 saniyede parmağını durdurmalı!)
+- 2. REPLİK (MERAK KÖPRÜSÜ): ${retentionHook.retentionBridgeTr}
+- 3. & 4. REPLİK (EKRAN KANITI & ZİRVE): İzleyicinin 1. replikte merak ettiği cevabı ANCAK 4. replikte (fullscreen) patlat — böylece izleyici sonuna kadar videoda kalır!
+- 5. REPLİK (KAPANIŞ & ETKİLEŞİM): ${retentionHook.closingLoopTr}
+`;
 
   const brainPromptBlock = aiBrain
     ? `
@@ -135,7 +159,7 @@ CANLI 3 PLATFORM PERFORMANS PRENSİPLERİ (${aiBrain.postsAnalyzedCount} gerçek
     : "";
 
   console.log(
-    `[generate-script] Özellik: ${feature.nameTr} (${feature.variantId || feature.id}) | İkili: ${variety.character1Name} & ${variety.character2Name} | Ortam: ${variety.backgroundScene} | Aksesuar: ${variety.character1Style.accessory}/${variety.character2Style.accessory}${aiBrain ? " | AI Beyin: AKTİF" : ""}`
+    `[generate-script] Özellik: ${feature.nameTr} (${feature.variantId || feature.id}) | Kanca: ${retentionHook.id} | İkili: ${variety.character1Name} & ${variety.character2Name} | Ortam: ${variety.backgroundScene}${aiBrain ? " | AI Beyin: AKTİF" : ""}`
   );
 
   const prompt = `
@@ -151,6 +175,7 @@ BU BÖLÜMÜN ODAK ÖZELLİĞİ, KARAKTERLERİ & ORTAMI:
 MARKA & GERÇEK ÖZELLİK KILAVUZU:
 ${brandGuide}
 ${antiRepeatBlock}
+${retentionMechanicBlock}
 ${brainPromptBlock}
 KRİTİK GERÇEKLİK & BİREBİR EKRAN SENKRON KİLİDİ (ASLA İHLAL ETME):
 - Di-Fi'da Tinder gibi "sağa kaydır / sola kaydır" özelliği KESİNLİKLE YOKTUR!
@@ -287,6 +312,9 @@ DİĞER KURALLAR:
   ensureDir(LATEST_OUTPUT_DIR);
   const outPath = path.join(LATEST_OUTPUT_DIR, "cartoon-script.json");
   fs.writeFileSync(outPath, JSON.stringify(result, null, 2), "utf-8");
+  if (result.lines[0]?.text) {
+    recordCartoonCreativeMemory(result.lines[0].text, retentionHook.id);
+  }
   console.log(`[generate-script] Cartoon diyalog senaryosu kaydedildi: ${outPath}`);
   return result;
 }

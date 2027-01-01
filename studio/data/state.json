@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-01T19:53:53.926Z",
+  "lastUpdated": "2027-01-01T19:59:35.039Z",
   "pendingVideo": null,
   "videoArchive": [
     {
@@ -157,8 +157,7 @@
         },
         {
           "service": "instagram",
-          "status": "error",
-          "message": "Invalid post: First comment requires a paid plan. Please upgrade to use this feature."
+          "status": "scheduled"
         },
         {
           "service": "youtube",

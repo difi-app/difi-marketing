@@ -354,6 +354,9 @@ async function main() {
     { service: "youtube", id: getOptionalEnv("BUFFER_YOUTUBE_CHANNEL_ID") },
   ];
 
+  // Buffer Free plan does not allow metadata.instagram.firstComment (paid-only feature).
+  // Use richDescriptionText (which embeds the 5-movie summary cleanly into Instagram's caption — boosting 'more' taps & watch time!)
+  const usePaidFirstComment = process.env.BUFFER_PAID_PLAN === "true" && Boolean(firstComment);
   const results: BufferScheduleResult[] = [];
   for (const ch of channels) {
     if (!ch.id) {
@@ -361,8 +364,9 @@ async function main() {
       continue;
     }
     console.log(`[buffer-publish] ${ch.service.toUpperCase()} zamanlanıyor (${dueAtLabelTr})...`);
-    const postText = ch.service === "instagram" ? fullText : richDescriptionText;
-    const r = await createBufferVideoPost(
+    const postText =
+      ch.service === "instagram" && usePaidFirstComment ? fullText : richDescriptionText;
+    let r = await createBufferVideoPost(
       apiKey,
       ch.id,
       ch.service,
@@ -370,8 +374,26 @@ async function main() {
       videoTitle,
       assetId,
       dueAtIso,
-      ch.service === "instagram" ? firstComment : undefined
+      ch.service === "instagram" && usePaidFirstComment ? firstComment : undefined
     );
+    // Automatic safety fallback if Buffer rejects firstComment due to plan tier
+    if (
+      ch.service === "instagram" &&
+      r.status === "error" &&
+      /first comment|paid plan/i.test(r.message || "")
+    ) {
+      console.warn("[buffer-publish] Instagram firstComment ücretli plan istedi; açıklama içine ekleyip tekrar deneniyor...");
+      r = await createBufferVideoPost(
+        apiKey,
+        ch.id,
+        "instagram",
+        richDescriptionText,
+        videoTitle,
+        assetId,
+        dueAtIso,
+        undefined
+      );
+    }
     results.push(r);
     console.log(`[buffer-publish] ${ch.service}: ${r.status}${r.message ? ` (${r.message})` : ""}`);
   }
