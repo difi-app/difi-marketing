@@ -259,7 +259,7 @@ async function createGmailOutreachDraft(
   to: string,
   subject: string,
   body: string
-): Promise<boolean> {
+): Promise<{ ok: boolean; draftId?: string }> {
   const rawMime = [
     `To: ${to}`,
     `Subject: =?UTF-8?B?${Buffer.from(subject, "utf-8").toString("base64")}?=`,
@@ -282,7 +282,13 @@ async function createGmailOutreachDraft(
     },
     body: JSON.stringify({ message: { raw: encoded } }),
   });
-  return res.ok;
+  if (!res.ok) return { ok: false };
+  try {
+    const json = (await res.json()) as { id?: string };
+    return { ok: true, draftId: json.id };
+  } catch {
+    return { ok: true };
+  }
 }
 
 function detectActualFeedLanguage(xml: string, title: string, latestTopic: string): "tr" | "en" | "other" {
@@ -758,7 +764,12 @@ async function main() {
     const draft = await generatePersonalizedEmail(ai, model, brandGuide, creator);
     if (!draft.body.trim()) continue;
 
-    const ok = await createGmailOutreachDraft(accessToken, creator.email, draft.subject, draft.body);
+    const { ok, draftId } = await createGmailOutreachDraft(
+      accessToken,
+      creator.email,
+      draft.subject,
+      draft.body
+    );
     const h = hashEmail(creator.email);
     seenHashes.add(h);
 
@@ -774,6 +785,8 @@ async function main() {
       subject: draft.subject,
       previewTr: draft.previewTr,
       draftCreated: ok,
+      draftId,
+      status: ok ? "draft" : undefined,
     };
 
     createdLogs.push(logItem);

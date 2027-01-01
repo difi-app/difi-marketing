@@ -452,9 +452,184 @@ KURALLAR:
     );
   }
 
+function normalizeSubj(s: string): string {
+  return String(s || "")
+    .replace(/^re:\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+}
+
+function extractEmailOnly(headerVal: string): string {
+  const m = String(headerVal || "").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  return (m ? m[0] : headerVal).trim().toLowerCase();
+}
+
+/**
+ * Checks if a real email address matches a masked email like "fir***@gmail.com" or "po***@nofilmschool.com".
+ */
+function matchesMaskedEmail(realEmail: string, maskedEmail: string): boolean {
+  const real = realEmail.trim().toLowerCase();
+  const masked = String(maskedEmail || "").trim().toLowerCase();
+  const m = masked.match(/^([a-z0-9._%+-]+)\*+@([a-z0-9.-]+)$/);
+  if (!m) return false;
+  const [, prefix, domain] = m;
+  const [rLocal, rDomain] = real.split("@");
+  if (!rLocal || !rDomain) return false;
+  return rDomain === domain && rLocal.startsWith(prefix);
+}
+
+/**
+ * Synchronizes state.outreachDrafts and state.gmailReplies against live Gmail Drafts & Sent folders
+ * so drafts that the user already sent (or deleted) in Gmail immediately show as "Gönderildi ✓" / cleared!
+ */
+async function syncDraftAndReplyStatuses(
+  accessToken: string,
+  state: ReturnType<typeof readStudioState>
+): Promise<{ newlySentCount: number; pendingDraftsCount: number; newlyRepliedCount: number }> {
+  const activeDraftIds = new Set<string>();
+  const activeDraftSubjects = new Set<string>();
+  const activeDraftEmails: string[] = [];
+  const activeDraftThreads = new Set<string>();
+
+  const sentSubjects = new Set<string>();
+  const sentEmails: string[] = [];
+  const sentThreads = new Set<string>();
+
+  try {
+    // 1. Live Gmail Drafts
+    const dListRes = await fetch(
+      "https://gmail.googleapis.com/gmail/v1/users/me/drafts?maxResults=60",
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+    if (dListRes.ok) {
+      const dList = (await dListRes.json()) as { drafts?: Array<{ id: string }> };
+      for (const d of dList.drafts ?? []) {
+        activeDraftIds.add(d.id);
+        const detRes = await fetch(
+          `https://gmail.googleapis.com/gmail/v1/users/me/drafts/${d.id}?format=metadata&metadataHeaders=To&metadataHeaders=Subject`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (!detRes.ok) continue;
+        const det = (await detRes.json()) as {
+          message?: { threadId?: string; payload?: { headers?: Array<{ name: string; value: string }> } };
+        };
+        if (det.message?.threadId) activeDraftThreads.add(det.message.threadId);
+        const hs = det.message?.payload?.headers ?? [];
+        const to = hs.find((h) => h.name.toLowerCase() === "to")?.value || "";
+        const subj = hs.find((h) => h.name.toLowerCase() === "subject")?.value || "";
+        if (subj) activeDraftSubjects.add(normalizeSubj(subj));
+        const em = extractEmailOnly(to);
+        if (em.includes("@")) activeDraftEmails.push(em);
+      }
+    }
+
+    // 2. Recent Gmail Sent Messages (last 21 days)
+    const sListRes = await fetch(
+      `https://gmail.googleapis.com/gmail/v1/users/me/messages?q=${encodeURIComponent(
+        "in:sent newer_than:21d"
+      )}&maxResults=60`,
+      { headers: { Authorization: `Bearer ${accessToken}` } }
+    );
+    if (sListRes.ok) {
+      const sList = (await sListRes.json()) as { messages?: Array<{ id: string; threadId: string }> };
+      for (const m of sList.messages ?? []) {
+        if (m.threadId) sentThreads.add(m.threadId);
+        const detRes = await fetch(
+          `https://gmail.googleapis.com/gmail/v1/users/me/messages/${m.id}?format=metadata&metadataHeaders=To&metadataHeaders=Subject`,
+          { headers: { Authorization: `Bearer ${accessToken}` } }
+        );
+        if (!detRes.ok) continue;
+        const det = (await detRes.json()) as {
+          payload?: { headers?: Array<{ name: string; value: string }> };
+        };
+        const hs = det.payload?.headers ?? [];
+        const to = hs.find((h) => h.name.toLowerCase() === "to")?.value || "";
+        const subj = hs.find((h) => h.name.toLowerCase() === "subject")?.value || "";
+        if (subj) sentSubjects.add(normalizeSubj(subj));
+        const em = extractEmailOnly(to);
+        if (em.includes("@")) sentEmails.push(em);
+      }
+    }
+  } catch (err) {
+    console.warn(`[gmail-watcher] Taslak/Gönderilen senkron uyarısı: ${String(err).slice(0, 120)}`);
+    return {
+      newlySentCount: 0,
+      pendingDraftsCount: (state.outreachDrafts ?? []).filter(
+        (o) => o.draftCreated && o.status !== "sent" && o.status !== "deleted"
+      ).length,
+      newlyRepliedCount: 0,
+    };
+  }
+
+  let newlySentCount = 0;
+  for (const o of state.outreachDrafts ?? []) {
+    if (!o.draftCreated) continue;
+    const prevStatus = o.status || "draft";
+
+    const stillInDrafts =
+      (o.draftId && activeDraftIds.has(o.draftId)) ||
+      activeDraftSubjects.has(normalizeSubj(o.subject)) ||
+      activeDraftEmails.some((em) => matchesMaskedEmail(em, o.maskedEmail));
+
+    if (stillInDrafts) {
+      o.status = "draft";
+      continue;
+    }
+
+    const foundInSent =
+      sentSubjects.has(normalizeSubj(o.subject)) ||
+      sentEmails.some((em) => matchesMaskedEmail(em, o.maskedEmail));
+
+    if (foundInSent) {
+      o.status = "sent";
+      if (prevStatus !== "sent") newlySentCount++;
+    } else {
+      o.status = "deleted";
+    }
+  }
+
+  let newlyRepliedCount = 0;
+  for (const r of state.gmailReplies ?? []) {
+    if (r.source === "reddit_reply") continue;
+    if (r.replied) continue;
+    if (sentThreads.has(r.threadId) && !activeDraftThreads.has(r.threadId)) {
+      r.replied = true;
+      newlyRepliedCount++;
+    }
+  }
+
+  const pendingDraftsCount = (state.outreachDrafts ?? []).filter(
+    (o) => o.draftCreated && o.status !== "sent" && o.status !== "deleted"
+  ).length;
+
+  console.log(
+    `[gmail-watcher] Gmail senkronu: ${newlySentCount} yeni gönderilen taslak, ${newlyRepliedCount} yanıtlanan mail, ${pendingDraftsCount} bekleyen taslak.`
+  );
+  return { newlySentCount, pendingDraftsCount, newlyRepliedCount };
+}
+
   state.processedGmailIds = Array.from(seenIds).slice(-250);
+  const syncStats = await syncDraftAndReplyStatuses(accessToken, state);
   writeStudioState(state);
   console.log(`[gmail-watcher] Tarama tamamlandı. Yeni bildirim: ${newAlertsCount}`);
+
+  // When manually triggered ("Mailleri Tara" button), always send a clear Telegram status summary!
+  const isManualTrigger = process.env.GITHUB_EVENT_NAME === "workflow_dispatch";
+  if (isManualTrigger && newAlertsCount === 0) {
+    await sendTelegramMessage(
+      `📬 <b>Mail Taraması Tamamlandı</b>\n` +
+        `• Yeni gelen dönüş: <b>0</b>\n` +
+        `• Gönderildiği tespit edilen taslak: <b>${syncStats.newlySentCount}</b>\n` +
+        `• Yanıtlandığı tespit edilen dönüş: <b>${syncStats.newlyRepliedCount}</b>\n` +
+        `• Gmail'de hâlâ bekleyen taslak: <b>${syncStats.pendingDraftsCount}</b>`,
+      {
+        parseMode: "HTML",
+        topic: "mail",
+        buttons: studioUrl ? [{ text: "📱 Paneli Yenile", url: studioUrl }] : undefined,
+      }
+    );
+  }
 }
 
 main().catch((err) => {

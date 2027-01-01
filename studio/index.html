@@ -1997,8 +1997,10 @@
       const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
+      const pendingGmailReplies = gList.filter(g => !g.replied);
       const cList = (data.socialComments || []).filter(c => c.status !== "replied");
       const oList = data.outreachDrafts || [];
+      const pendingOutreach = oList.filter(o => o.draftCreated && o.status !== "sent" && o.status !== "deleted");
       const hList = data.publishedHistory || [];
 
       const readySubs = SUBREDDIT_RULES.filter(r => calcSubStatus(r, tr).ready).length;
@@ -2039,12 +2041,12 @@
         });
       }
 
-      if (gList.length > 0 && !checkedToday.has("gmail-replies")) {
+      if (pendingGmailReplies.length > 0 && !checkedToday.has("gmail-replies")) {
         reminders.push({
           key: "gmail-replies",
           urgent: true,
           dot: "warn",
-          title: `Gelen mail dönüşü var (${gList.length} adet · son: ${gList[0].from})`,
+          title: `Gelen mail dönüşü var (${pendingGmailReplies.length} adet · son: ${pendingGmailReplies[0].from})`,
           sub: `Cevap taslağın Gmail Taslaklar'da hazır — sıcak dönüşü bekletmeden yanıtla.`,
           actionHtml: `<button class="btn btn-primary btn-sm" onclick="switchTab('gmail')">Maillere Git</button>`,
           dismissible: true,
@@ -2076,12 +2078,12 @@
         });
       }
 
-      if (oList.length > 0 && !checkedToday.has("outreach-daily")) {
+      if (pendingOutreach.length > 0 && !checkedToday.has("outreach-daily")) {
         reminders.push({
           key: "outreach-daily",
           urgent: false,
           dot: "gold",
-          title: `Gmail Taslaklar'da gönderilmeyi bekleyen iş birliği mailleri (${oList.length})`,
+          title: `Gmail Taslaklar'da gönderilmeyi bekleyen iş birliği mailleri (${pendingOutreach.length})`,
           sub: `Her gün 10:30'da 5 yeni taslak düşer; Gmail'den göz atıp gönder tuşuna basman yeterli.`,
           actionHtml: `<a class="btn btn-ghost btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Taslakları Aç</a>`,
           dismissible: true,
@@ -2131,7 +2133,7 @@
           <div class="home-kpi" onclick="switchTab('video')">
             <div class="home-kpi-label">Bugünkü Hatırlatmalar</div>
             <div class="home-kpi-val">${reminders.length}</div>
-            <div class="home-kpi-sub">${reminders.length === 0 ? "Hepsi tamamlandı ✓" : `${pendingReddit} Reddit · ${pendingDms} DM · ${oList.length} Taslak`}</div>
+            <div class="home-kpi-sub">${reminders.length === 0 ? "Hepsi tamamlandı ✓" : `${pendingReddit} Reddit · ${pendingDms} DM · ${pendingOutreach.length} Taslak`}</div>
           </div>
 
           <div class="home-kpi" onclick="switchTab('reddit')">
@@ -2208,7 +2210,7 @@
             <div class="queue-row">
               <div>
                 <div class="queue-title">Mailler, Taslaklar &amp; Yorumlar</div>
-                <div class="queue-meta">${gList.length} dönüş · ${oList.length} taslak · ${cList.length} sosyal yorum</div>
+                <div class="queue-meta">${pendingGmailReplies.length} açık dönüş · ${pendingOutreach.length} bekleyen taslak · ${cList.length} sosyal yorum</div>
               </div>
               <button class="btn btn-ghost btn-sm" onclick="switchTab('gmail')">Aç</button>
             </div>
@@ -2416,14 +2418,17 @@
 
       // 0. Home Overview
       renderHome(data);
-      document.getElementById("countGmail").textContent = String(gList.length + cList.length + oList.length);
+      const pendingRepliesCnt = gList.filter(g => !g.replied).length;
+      const pendingCommentsCnt = cList.filter(c => c.status !== "replied").length;
+      const pendingOutreachCnt = oList.filter(o => o.draftCreated && o.status !== "sent" && o.status !== "deleted").length;
+      document.getElementById("countGmail").textContent = String(pendingRepliesCnt + pendingCommentsCnt + pendingOutreachCnt);
       document.getElementById("countHistory").textContent = String(hList.length);
       const srEl = document.getElementById("subCountReplies");
       const scEl = document.getElementById("subCountComments");
       const soEl = document.getElementById("subCountOutreach");
-      if (srEl) srEl.textContent = String(gList.length);
-      if (scEl) scEl.textContent = String(cList.length);
-      if (soEl) soEl.textContent = String(oList.length);
+      if (srEl) srEl.textContent = String(pendingRepliesCnt);
+      if (scEl) scEl.textContent = String(pendingCommentsCnt);
+      if (soEl) soEl.textContent = String(pendingOutreachCnt);
 
       // 1. Video Workbench
       const pvEl = document.getElementById("pendingVideoContainer");
@@ -2528,13 +2533,18 @@
         ? `<div class="empty-state"><h3>Yeni dönüş yok</h3><p>Gelen kutusu ve Reddit yorum bildirimleri her 3 saatte bir kontrol edilir. Yeni bir dönüş geldiğinde burada ve Telegram'da görünür.</p></div>`
         : gList.map(g => {
           const isReddit = g.source === "reddit_reply";
+          const isReplied = Boolean(g.replied);
           return `
-          <article class="item-card">
+          <article class="item-card ${isReplied ? "is-done" : ""}">
             <div class="item-top">
               <span class="tag ${isReddit || g.isForeign ? "tag-gold" : ""}">${
                 isReddit ? "Reddit Yorumu" : g.isForeign ? "Yabancı · " + escapeHtml(g.language) : "Türkçe Mail"
               }</span>
-              ${g.draftCreated ? `<span class="status-chip"><span class="dot dot-ok"></span>Gmail Taslak Hazır</span>` : ""}
+              ${isReplied
+                ? `<span class="status-chip"><span class="dot dot-ok"></span>Yanıtlandı ✓</span>`
+                : g.draftCreated
+                ? `<span class="status-chip"><span class="dot dot-warn"></span>Gmail Taslak Hazır</span>`
+                : ""}
               ${isReddit ? `<span class="status-chip"><span class="dot dot-ok"></span>Çeviri &amp; Cevap Hazır</span>` : ""}
             </div>
             <h3 class="item-title">${escapeHtml(g.subject)}</h3>
@@ -2575,26 +2585,45 @@
           `).join("");
       }
 
-      // 4b. Outreach Drafts Log
+      // 4b. Outreach Drafts Log (pending Gmail drafts first, sent/deleted clearly marked underneath)
       const oEl = document.getElementById("outreachContainer");
       if (oEl) {
-        oEl.innerHTML = oList.length === 0
+        const sortedOutreach = [...oList].sort((a, b) => {
+          const aDone = a.status === "sent" || a.status === "deleted" ? 1 : 0;
+          const bDone = b.status === "sent" || b.status === "deleted" ? 1 : 0;
+          return aDone - bDone;
+        });
+        oEl.innerHTML = sortedOutreach.length === 0
           ? `<div class="empty-state"><h3>Henüz otomatik iş birliği taslağı yok</h3><p>Yukarıdan 5 Yeni Taslak Hazırla butonuna basarak gerçek film/dizi içerik üreticileri için Gmail Taslakları oluşturabilirsin.</p></div>`
-          : oList.map(o => `
-            <article class="item-card">
+          : sortedOutreach.map(o => {
+            const isSent = o.status === "sent";
+            const isDeleted = o.status === "deleted";
+            const isPendingDraft = o.draftCreated && !isSent && !isDeleted;
+            const chipHtml = isSent
+              ? `<span class="status-chip"><span class="dot dot-ok"></span>Gönderildi ✓</span>`
+              : isDeleted
+              ? `<span class="status-chip"><span class="dot dot-muted"></span>Taslaklardan Kaldırıldı</span>`
+              : o.draftCreated
+              ? `<span class="status-chip"><span class="dot dot-warn"></span>Gmail Taslaklarda Bekliyor</span>`
+              : `<span class="status-chip"><span class="dot dot-err"></span>Taslak Hatası</span>`;
+            return `
+            <article class="item-card ${isSent || isDeleted ? "is-done" : ""}">
               <div class="item-top">
                 <span class="tag tag-gold">${escapeHtml(o.language === "tr" ? "Türkçe" : "İngilizce")} · ${escapeHtml(o.platform)}</span>
-                <span class="status-chip"><span class="dot ${o.draftCreated ? "dot-ok" : "dot-err"}"></span>${o.draftCreated ? "Gmail Taslaklarda Hazır" : "Taslak Hatası"}</span>
+                ${chipHtml}
               </div>
               <h3 class="item-title">${escapeHtml(o.channelTitle)}</h3>
               <p class="item-note">${escapeHtml(o.creatorName)} · ${escapeHtml(o.maskedEmail)} · Son içerik: "${escapeHtml(o.latestTopic)}"</p>
               <div class="quote-block" style="margin-bottom:8px;"><strong>Konu:</strong> ${escapeHtml(o.subject)}</div>
               <div class="translation-line" style="margin-bottom:12px;">${escapeHtml(o.previewTr)}</div>
-              <div class="item-actions">
-                <a class="btn btn-primary btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslaklarda Aç &amp; Gönder</a>
-              </div>
+              ${isPendingDraft ? `
+                <div class="item-actions">
+                  <a class="btn btn-primary btn-sm" href="https://mail.google.com/mail/u/0/#drafts" target="_blank" rel="noopener">Gmail Taslaklarda Aç &amp; Gönder</a>
+                </div>
+              ` : ""}
             </article>
-          `).join("");
+          `;
+          }).join("");
       }
 
       // 5. Published History

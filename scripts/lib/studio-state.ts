@@ -63,6 +63,7 @@ export interface GmailReplyItem {
   suggestedReply: string;
   suggestedReplyNoteTr: string;
   draftCreated: boolean;
+  replied?: boolean;
 }
 
 export interface PlatformAnalyticsSummary {
@@ -121,6 +122,8 @@ export interface OutreachDraftLogItem {
   subject: string;
   previewTr: string;
   draftCreated: boolean;
+  draftId?: string;
+  status?: "draft" | "sent" | "deleted";
 }
 
 export interface MicroDmLead {

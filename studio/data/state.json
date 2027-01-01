@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-01T21:28:43.692Z",
+  "lastUpdated": "2027-01-01T21:36:47.204Z",
   "pendingVideo": null,
   "videoArchive": [
     {
@@ -305,7 +305,8 @@
       "summaryOrTranslationTr": "Fırat Konuşlu, artık aktif yayın yapmadıklarını ancak uygulamayı kendi sosyal medya hesabından paylaşabileceğini ve sinema podcasti yapan bir arkadaşına iletebileceğini belirtti. İyi seneler dileyerek teşekkür etti.",
       "suggestedReply": "Selam Fırat,\n\nÇok teşekkür ederim, düşünmen ve destek olmaya çalışman bile benim için çok değerli. Sosyal medyanda bahsetmen veya podcastçi arkadaşına iletmen harika olur, çok memnun kalırım.\n\nSana hediye ettiğim Di-Fi Pro'yu uygulamaya kayıt olduğun e-posta adresin üzerinden hemen tanımlayabilirim, istersen bana mail adresini iletmen yeterli.\n\nTekrar iyi seneler, sevgiler!\n\nŞerif Demir\nDi-Fi Geliştiricisi",
       "suggestedReplyNoteTr": "Destekleri için teşekkür edilip Pro hesabını tanımlayabilmek için kayıt e-postası istendi.",
-      "draftCreated": true
+      "draftCreated": true,
+      "replied": true
     },
     {
       "messageId": "1a2c68a6b510c5df",
@@ -319,7 +320,8 @@
       "summaryOrTranslationTr": "SHARP Contact'tan Canberk, projenin henüz çok erken aşamada olduğunu belirterek şu an için ajans ve içerik üreticisi iş birliği planlayamadıklarını, uygulama büyüme evresine ulaştığında tekrar görüşebileceklerini ifade etti ve başarılar diledi.",
       "suggestedReply": "Canberk Bey merhaba, anlayışınız ve nazik dilekleriniz için çok teşekkür ederim. Di-Fi büyüdükçe sizinle tekrar iletişime geçmekten memnuniyet duyarım. Uygulamayı incelemek isterseniz her zaman seve seve premium tanımlayabilirim, iyi çalışmalar dilerim.",
       "suggestedReplyNoteTr": "Anlayışları için teşekkür edilerek kapının açık bırakıldığı ve premium teklifinin yinelendiği kısa bir yanıt.",
-      "draftCreated": true
+      "draftCreated": true,
+      "replied": true
     }
   ],
   "processedGmailIds": [
@@ -490,7 +492,8 @@
       "latestTopic": "Noel'e Özel Korku Önerilerim: Dikkat, Yüksek Zevk(sizlik) İçerir!",
       "subject": "Sinema tutkunları için reklamsız bir keşif alanı: Di-Fi",
       "previewTr": "Ariel'in sinema kanalına özel olarak hazırlanan, reklamsız film keşif uygulaması Di-Fi iş birliği ve hediye teklifi.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798791885152-2",
@@ -503,7 +506,8 @@
       "latestTopic": "Producer Kevin Walsh talks Being Heumann, Steven Spielberg, Ridley Scott, Scott Rudin, Peter Jackson, War of the Worlds,",
       "subject": "Kevin Walsh ve sinema üzerine enfes sohbetiniz için",
       "previewTr": "Kevin McCarthy için hazırlanan sıcak, reklamsız sinema uygulaması Di-Fi iş birliği teklifi.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798791886854-3",
@@ -516,7 +520,8 @@
       "latestTopic": "Kofi Yeboah on Shooting Vertiscope, the Lumix SHX1, and Making Your Own Opportunities",
       "subject": "Bağımsız sinemacılar için reklamsız keşif uygulaması",
       "previewTr": "Bağımsız film ve dizi keşif uygulaması Di-Fi için No Film School ekibine gönderilen iş birliği ve hediye üyelik e-postası.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798791888150-4",
@@ -529,7 +534,8 @@
       "latestTopic": "Twisters (2024) + Alien Romulus (2024), Lisa Frankenstein (2024), Monolith (2022), and Sasquatch Sunset (2024)",
       "subject": "Di-Fi for The Night Before Couple",
       "previewTr": "Di-Fi uygulamasını denemeniz için ömür boyu ücretsiz Pro erişimi hediye etmek istiyorum.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798791889543-5",
@@ -542,7 +548,8 @@
       "latestTopic": "Episode One",
       "subject": "Quick note from the solo creator of Di-Fi",
       "previewTr": "Di-Fi, reklamsız film ve dizi keşif uygulaması hakkında bağımsız geliştiriciden samimi bir mesaj.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798755659757-1",
@@ -555,7 +562,8 @@
       "latestTopic": "Anime",
       "subject": "Anime bölümün ve sinema üzerine küçük bir hediye",
       "previewTr": "Sinema Kültürü'ndeki son Anime bölümünüz için tebrik eder, sinemaseverlere yönelik Di-Fi uygulamasını denemeniz için ömür boyu Pro hediye etmek isterim.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798755661327-2",
@@ -568,7 +576,8 @@
       "latestTopic": "Sinema Sohbetleri - Christopher Nolan, Denis Villeneuve, Daren Aronofsky",
       "subject": "Sinema Sohbetleri ve bağımsız sinema üzerine",
       "previewTr": "Sinema Sohbetleri kanalınız için Di-Fi uygulamasını incelemeniz ve ömür boyu ücretsiz Pro hediyemi almanız dileğiyle.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798755663588-3",
@@ -581,7 +590,8 @@
       "latestTopic": "Radyo, Televizyon ve Sinema Bölümü - 2024 Tanıtımı",
       "subject": "Radyo, Televizyon ve Sinema Bölümü - 2024 Tanıtımı ve Sinemaseverler İçin Küçük Bir Hediye",
       "previewTr": "Yeditepe Podcast'in son bölümüne ithafen, bağımsız sinema uygulaması Di-Fi için hazırlanan samimi iş birliği e-postası.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798755665454-4",
@@ -594,7 +604,8 @@
       "latestTopic": "Silent Night, Deadly Night (2025)",
       "subject": "Loved your take on Silent Night, Deadly Night (2025)!",
       "previewTr": "Bad Movie Night podcast ekibine Silent Night, Deadly Night (2025) bölümü için yazılmış, Di-Fi Pro hediyeli kısa bir tanıtım e-postası.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     },
     {
       "id": "outreach-1798755667589-5",
@@ -607,7 +618,8 @@
       "latestTopic": "Episode 17: Halloween",
       "subject": "Loved Episode 17: Halloween + a quick gift from a solo dev",
       "previewTr": "Savage Movie Night Podcast ekibine Halloween bölümü için övgü ve solo geliştiriciden Di-Fi Pro hediyesi.",
-      "draftCreated": true
+      "draftCreated": true,
+      "status": "sent"
     }
   ],
   "outreachEmailHashes": [
