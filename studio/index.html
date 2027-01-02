@@ -1248,7 +1248,8 @@
       localStorage.setItem("difi_gh_token", document.getElementById("ghToken").value.trim());
       updateConnectionIndicator();
       closeSettings();
-      toast("GitHub bağlantısı kaydedildi.");
+      toast("GitHub bağlantısı kaydedildi — bulut verileri eşitleniyor...");
+      loadState(false);
     }
 
     const COPY_STORE = {};
@@ -1415,6 +1416,7 @@
         ids.push(leadId);
         localStorage.setItem("difi_sent_dm_ids", JSON.stringify(ids.slice(-300)));
       }
+      scheduleCloudProgressSync();
       if (currentState) {
         renderMicroDmList(currentState.microDmLeads || []);
         renderHome(currentState);
@@ -1428,6 +1430,7 @@
         ids.push(leadId);
         localStorage.setItem("difi_dismissed_dm_ids", JSON.stringify(ids.slice(-300)));
       }
+      scheduleCloudProgressSync();
       if (currentState) {
         renderMicroDmList(currentState.microDmLeads || []);
         renderHome(currentState);
@@ -1440,6 +1443,7 @@
       const dismissed = getDismissedDmIds().filter(id => id !== leadId);
       localStorage.setItem("difi_sent_dm_ids", JSON.stringify(sent));
       localStorage.setItem("difi_dismissed_dm_ids", JSON.stringify(dismissed));
+      scheduleCloudProgressSync();
       if (currentState) {
         renderMicroDmList(currentState.microDmLeads || []);
         renderHome(currentState);
@@ -1889,21 +1893,23 @@
           karma: Number.isFinite(parsed.karma) ? parsed.karma : 0,
           ageDays: rawAge,
           accountCreatedMs,
+          profileUpdatedAt: Number.isFinite(parsed.profileUpdatedAt) ? parsed.profileUpdatedAt : 0,
           subComments,
           doneIds: Array.isArray(parsed.doneIds) ? parsed.doneIds : [],
           dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : [],
           donePostIds: Array.isArray(parsed.donePostIds) ? parsed.donePostIds : [],
           dismissedPostIds: Array.isArray(parsed.dismissedPostIds) ? parsed.dismissedPostIds : []
         };
-        if (mutated) saveRedditTracker(tr);
+        if (mutated) saveRedditTracker(tr, true);
         return tr;
       } catch {
-        return { karma: 0, ageDays: 0, accountCreatedMs: null, subComments: {}, doneIds: [], dismissedIds: [], donePostIds: [], dismissedPostIds: [] };
+        return { karma: 0, ageDays: 0, accountCreatedMs: null, profileUpdatedAt: 0, subComments: {}, doneIds: [], dismissedIds: [], donePostIds: [], dismissedPostIds: [] };
       }
     }
 
-    function saveRedditTracker(tr) {
+    function saveRedditTracker(tr, skipCloudSync = false) {
       localStorage.setItem("difi_reddit_tracker", JSON.stringify(tr));
+      if (!skipCloudSync) scheduleCloudProgressSync();
     }
 
     function saveRedditProfile() {
@@ -1912,10 +1918,11 @@
       tr.karma = Math.max(0, parseInt(document.getElementById("rpKarma").value || "0", 10) || 0);
       tr.ageDays = enteredAge;
       tr.accountCreatedMs = Date.now() - enteredAge * 86400000;
+      tr.profileUpdatedAt = Date.now();
       saveRedditTracker(tr);
       renderRedditReadiness();
       if (currentState) renderHome(currentState);
-      toast("Kaydedildi — hesap yaşın artık her gün otomatik +1 artacak ✓");
+      toast("Kaydedildi — hesap yaşın artık her gün otomatik +1 artacak ve tüm cihazlarla eşitlenecek ✓");
     }
 
     function calcSubStatus(rule, tr) {
@@ -2300,6 +2307,7 @@
         "difi_daily_reminders_v1",
         JSON.stringify({ date: getTodayKey(), done: [...done] })
       );
+      scheduleCloudProgressSync();
       if (currentState) renderHome(currentState);
       toast("Bugün için tamamlandı ✓");
     }
@@ -3045,6 +3053,312 @@
         `).join("");
     }
 
+    // =========================================================================
+    // CROSS-DEVICE CLOUD SYNC (data/user-progress.json on GitHub, 0 Actions min)
+    // =========================================================================
+    const PROGRESS_FILE_PATH = "data/user-progress.json";
+    let cloudProgressSha = null;
+    let cloudSyncTimer = null;
+    let cloudSyncInFlight = false;
+    let cloudSyncQueued = false;
+
+    function toBase64Utf8(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    function fromBase64Utf8(b64) {
+      const bin = atob(String(b64 || "").replace(/\s+/g, ""));
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new TextDecoder().decode(bytes);
+    }
+
+    function collectLocalProgress() {
+      const tr = getRedditTracker();
+      let reminders = { date: "", done: [] };
+      try {
+        const parsed = JSON.parse(localStorage.getItem("difi_daily_reminders_v1") || "{}");
+        if (parsed && typeof parsed.date === "string" && Array.isArray(parsed.done)) {
+          reminders = { date: parsed.date, done: parsed.done };
+        }
+      } catch {
+        // ignore
+      }
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        reddit: {
+          karma: tr.karma,
+          ageDays: tr.ageDays,
+          accountCreatedMs: tr.accountCreatedMs || null,
+          profileUpdatedAt: tr.profileUpdatedAt || 0,
+          subComments: tr.subComments || {},
+          doneIds: (tr.doneIds || []).slice(-300),
+          dismissedIds: (tr.dismissedIds || []).slice(-300),
+          donePostIds: (tr.donePostIds || []).slice(-150),
+          dismissedPostIds: (tr.dismissedPostIds || []).slice(-150)
+        },
+        microDm: {
+          sentIds: getSentDmIds().slice(-300),
+          dismissedIds: getDismissedDmIds().slice(-300)
+        },
+        dailyReminders: reminders
+      };
+    }
+
+    function hasMeaningfulProgress(p) {
+      if (!p) return false;
+      const r = p.reddit || {};
+      const m = p.microDm || {};
+      const subTotal = Object.values(r.subComments || {}).reduce((a, b) => a + Number(b || 0), 0);
+      return Boolean(
+        (r.karma || 0) > 0 ||
+        (r.ageDays || 0) > 0 ||
+        subTotal > 0 ||
+        (r.doneIds || []).length > 0 ||
+        (r.dismissedIds || []).length > 0 ||
+        (r.donePostIds || []).length > 0 ||
+        (r.dismissedPostIds || []).length > 0 ||
+        (m.sentIds || []).length > 0 ||
+        (m.dismissedIds || []).length > 0 ||
+        ((p.dailyReminders?.done || []).length > 0 && p.dailyReminders?.date === getTodayKey())
+      );
+    }
+
+    function unionUnique(a, b, maxLen = 300) {
+      return Array.from(new Set([...(a || []), ...(b || [])])).slice(-maxLen);
+    }
+
+    function applyProgressToLocal(p, syncedAtIso) {
+      if (!p) return;
+      const r = p.reddit || {};
+      const tr = {
+        karma: Number.isFinite(r.karma) ? r.karma : 0,
+        ageDays: Number.isFinite(r.ageDays) ? r.ageDays : 0,
+        accountCreatedMs: Number.isFinite(r.accountCreatedMs) && r.accountCreatedMs > 0 ? r.accountCreatedMs : null,
+        profileUpdatedAt: Number.isFinite(r.profileUpdatedAt) ? r.profileUpdatedAt : 0,
+        subComments: r.subComments && typeof r.subComments === "object" ? r.subComments : {},
+        doneIds: Array.isArray(r.doneIds) ? r.doneIds : [],
+        dismissedIds: Array.isArray(r.dismissedIds) ? r.dismissedIds : [],
+        donePostIds: Array.isArray(r.donePostIds) ? r.donePostIds : [],
+        dismissedPostIds: Array.isArray(r.dismissedPostIds) ? r.dismissedPostIds : []
+      };
+      saveRedditTracker(tr, true);
+      localStorage.setItem("difi_sent_dm_ids", JSON.stringify(Array.isArray(p.microDm?.sentIds) ? p.microDm.sentIds : []));
+      localStorage.setItem("difi_dismissed_dm_ids", JSON.stringify(Array.isArray(p.microDm?.dismissedIds) ? p.microDm.dismissedIds : []));
+      if (p.dailyReminders && p.dailyReminders.date === getTodayKey()) {
+        localStorage.setItem("difi_daily_reminders_v1", JSON.stringify({
+          date: p.dailyReminders.date,
+          done: Array.isArray(p.dailyReminders.done) ? p.dailyReminders.done : []
+        }));
+      }
+      if (syncedAtIso) {
+        localStorage.setItem("difi_cloud_sync_at", syncedAtIso);
+      }
+    }
+
+    function mergeProgressFirstMigration(cloud, local) {
+      const cr = cloud?.reddit || {};
+      const lr = local?.reddit || {};
+      const subComments = { ...(cr.subComments || {}) };
+      for (const [k, v] of Object.entries(lr.subComments || {})) {
+        subComments[k] = Math.max(Number(subComments[k] || 0), Number(v || 0));
+      }
+      const useLocalProfile = (lr.profileUpdatedAt || 0) > (cr.profileUpdatedAt || 0);
+      const karma = useLocalProfile ? (lr.karma || 0) : Math.max(cr.karma || 0, lr.karma || 0);
+      let accountCreatedMs = cr.accountCreatedMs || lr.accountCreatedMs || null;
+      if (cr.accountCreatedMs && lr.accountCreatedMs) {
+        accountCreatedMs = useLocalProfile ? lr.accountCreatedMs : Math.min(cr.accountCreatedMs, lr.accountCreatedMs);
+      }
+      const ageDays = useLocalProfile ? (lr.ageDays || 0) : Math.max(cr.ageDays || 0, lr.ageDays || 0);
+
+      const today = getTodayKey();
+      const cloudRem = cloud?.dailyReminders?.date === today ? (cloud.dailyReminders.done || []) : [];
+      const localRem = local?.dailyReminders?.date === today ? (local.dailyReminders.done || []) : [];
+
+      return {
+        version: 1,
+        updatedAt: new Date().toISOString(),
+        reddit: {
+          karma,
+          ageDays,
+          accountCreatedMs,
+          profileUpdatedAt: Math.max(cr.profileUpdatedAt || 0, lr.profileUpdatedAt || 0),
+          subComments,
+          doneIds: unionUnique(cr.doneIds, lr.doneIds, 300),
+          dismissedIds: unionUnique(cr.dismissedIds, lr.dismissedIds, 300),
+          donePostIds: unionUnique(cr.donePostIds, lr.donePostIds, 150),
+          dismissedPostIds: unionUnique(cr.dismissedPostIds, lr.dismissedPostIds, 150)
+        },
+        microDm: {
+          sentIds: unionUnique(cloud?.microDm?.sentIds, local?.microDm?.sentIds, 300),
+          dismissedIds: unionUnique(cloud?.microDm?.dismissedIds, local?.microDm?.dismissedIds, 300)
+        },
+        dailyReminders: {
+          date: today,
+          done: unionUnique(cloudRem, localRem, 50)
+        }
+      };
+    }
+
+    async function fetchCloudProgress() {
+      const cfg = getGhConfig();
+      const owner = cfg.owner || "difi-app";
+      const repo = cfg.repo || "difi-marketing";
+
+      // Strongly consistent read via GitHub Contents API when token is available
+      if (cfg.token) {
+        try {
+          const res = await fetch(
+            `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${PROGRESS_FILE_PATH}?ref=main&t=${Date.now()}`,
+            {
+              cache: "no-store",
+              headers: {
+                "Authorization": `Bearer ${cfg.token}`,
+                "Accept": "application/vnd.github+json"
+              }
+            }
+          );
+          if (res.ok) {
+            const meta = await res.json();
+            cloudProgressSha = meta.sha || null;
+            const parsed = JSON.parse(fromBase64Utf8(meta.content || ""));
+            return parsed;
+          }
+          if (res.status === 404) {
+            cloudProgressSha = null;
+            return null;
+          }
+        } catch {
+          // fall through to raw
+        }
+      }
+
+      // Read-only fallback via raw.githubusercontent.com
+      try {
+        const rawRes = await fetch(
+          `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/${PROGRESS_FILE_PATH}?t=${Date.now()}`,
+          { cache: "no-store" }
+        );
+        if (rawRes.ok) return await rawRes.json();
+      } catch {
+        // ignore
+      }
+      return null;
+    }
+
+    async function pullCloudProgress() {
+      const cloud = await fetchCloudProgress();
+      const local = collectLocalProgress();
+      const localSyncedAt = localStorage.getItem("difi_cloud_sync_at") || "";
+      const cloudUpdatedAt = String(cloud?.updatedAt || "");
+
+      // Case 1: First-time sync on a browser that already has local progress (e.g. Opera!)
+      if (!localSyncedAt && hasMeaningfulProgress(local)) {
+        const merged = mergeProgressFirstMigration(cloud, local);
+        applyProgressToLocal(merged, merged.updatedAt);
+        // Push merged progress up to GitHub so Chrome / phone / work PC immediately see Opera's data
+        scheduleCloudProgressSync(250);
+        return true;
+      }
+
+      // Case 2: Cloud has valid progress newer than or different from this browser's last sync
+      if (cloud && cloudUpdatedAt && cloudUpdatedAt !== localSyncedAt) {
+        applyProgressToLocal(cloud, cloudUpdatedAt);
+        return true;
+      }
+
+      // Case 3: Cloud is empty but local has progress
+      if ((!cloud || !cloudUpdatedAt) && hasMeaningfulProgress(local)) {
+        scheduleCloudProgressSync(250);
+      }
+      return false;
+    }
+
+    function scheduleCloudProgressSync(delayMs = 900) {
+      const cfg = getGhConfig();
+      if (!cfg.token) return; // read-only device without token stays local
+      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+      cloudSyncTimer = setTimeout(() => {
+        cloudSyncTimer = null;
+        pushCloudProgress();
+      }, delayMs);
+    }
+
+    async function pushCloudProgress(retryCount = 0) {
+      const cfg = getGhConfig();
+      if (!cfg.token) return;
+      if (cloudSyncInFlight) {
+        cloudSyncQueued = true;
+        return;
+      }
+      cloudSyncInFlight = true;
+      try {
+        const owner = cfg.owner || "difi-app";
+        const repo = cfg.repo || "difi-marketing";
+        if (!cloudProgressSha) {
+          await fetchCloudProgress();
+        }
+        const payload = collectLocalProgress();
+        const body = {
+          message: "chore(sync): update studio user progress",
+          content: toBase64Utf8(JSON.stringify(payload, null, 2) + "\n"),
+          branch: "main"
+        };
+        if (cloudProgressSha) body.sha = cloudProgressSha;
+
+        const res = await fetch(
+          `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${PROGRESS_FILE_PATH}`,
+          {
+            method: "PUT",
+            headers: {
+              "Authorization": `Bearer ${cfg.token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(body)
+          }
+        );
+
+        if (res.ok) {
+          const out = await res.json();
+          cloudProgressSha = out.content?.sha || cloudProgressSha;
+          localStorage.setItem("difi_cloud_sync_at", payload.updatedAt);
+          return;
+        }
+
+        if (res.status === 403 && !window.__difiSyncPermWarned) {
+          window.__difiSyncPermWarned = true;
+          toast("Bulut eşitleme için GitHub token'ında 'Contents: Read & write' (repo) yetkisi gerekiyor.", true);
+          return;
+        }
+
+        // On 409/422 SHA mismatch (another browser wrote simultaneously), refresh SHA, merge & retry once
+        if ((res.status === 409 || res.status === 422) && retryCount < 2) {
+          const latestCloud = await fetchCloudProgress();
+          if (latestCloud) {
+            const merged = mergeProgressFirstMigration(latestCloud, payload);
+            applyProgressToLocal(merged, merged.updatedAt);
+            if (currentState) renderState(currentState);
+          }
+          cloudSyncInFlight = false;
+          await pushCloudProgress(retryCount + 1);
+          return;
+        }
+      } catch {
+        // silent offline fallback; localStorage already saved safely
+      } finally {
+        cloudSyncInFlight = false;
+        if (cloudSyncQueued) {
+          cloudSyncQueued = false;
+          scheduleCloudProgressSync(500);
+        }
+      }
+    }
+
     async function loadState(showNotice = false, btnEl = null) {
       const prevUpdated = currentState?.lastUpdated || null;
       let originalHtml = null;
@@ -3060,34 +3374,32 @@
         const owner = cfg.owner || "difi-app";
         const repo = cfg.repo || "difi-marketing";
         const bust = Date.now();
-        let data = null;
 
-        // 1. Try instant live raw GitHub state first (bypasses GitHub Pages 1-2 min cache)
-        try {
-          const rawRes = await fetch(
-            `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/studio/data/state.json?t=${bust}`,
-            { cache: "no-store" }
-          );
-          if (rawRes.ok) {
-            data = await rawRes.json();
-          }
-        } catch {
-          // fallback to local Pages copy
-        }
-
-        // 2. Fallback to GitHub Pages relative copy
-        if (!data) {
-          const res = await fetch("./data/state.json?t=" + bust, { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          data = await res.json();
-        }
+        // Sync user progress (Reddit/DM/Reminders) across Chrome, Opera, phone & work PC in parallel with state.json
+        const [data] = await Promise.all([
+          (async () => {
+            try {
+              const rawRes = await fetch(
+                `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/studio/data/state.json?t=${bust}`,
+                { cache: "no-store" }
+              );
+              if (rawRes.ok) return await rawRes.json();
+            } catch {
+              // fallback to Pages copy
+            }
+            const res = await fetch("./data/state.json?t=" + bust, { cache: "no-store" });
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return await res.json();
+          })(),
+          pullCloudProgress().catch(() => false)
+        ]);
 
         renderState(data);
         if (showNotice) {
           if (prevUpdated && data.lastUpdated && data.lastUpdated !== prevUpdated) {
-            toast("Yeni bulut verileri yüklendi ✓");
+            toast("Yeni bulut verileri ve cihaz senkronizasyonu yüklendi ✓");
           } else {
-            toast("Kontrol edildi · Yeni bot güncellemesi yok (en güncel veri ekranda).");
+            toast("Eşitlendi · Tüm cihazlardaki işaretlemelerin ve son bot verisi ekranda ✓");
           }
         }
       } catch {

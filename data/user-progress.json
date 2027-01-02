@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "updatedAt": "",
+  "reddit": {
+    "karma": 0,
+    "ageDays": 0,
+    "accountCreatedMs": null,
+    "profileUpdatedAt": 0,
+    "subComments": {},
+    "doneIds": [],
+    "dismissedIds": [],
+    "donePostIds": [],
+    "dismissedPostIds": []
+  },
+  "microDm": {
+    "sentIds": [],
+    "dismissedIds": []
+  },
+  "dailyReminders": {
+    "date": "",
+    "done": []
+  }
+}
