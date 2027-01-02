@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-02T06:27:59.886Z",
+  "lastUpdated": "2027-01-02T08:12:46.352Z",
   "pendingVideo": null,
   "videoArchive": [
     {
@@ -485,6 +485,81 @@
   },
   "outreachDrafts": [
     {
+      "id": "outreach-1798877494276-1",
+      "createdAt": "2027-01-02T08:11:34.276Z",
+      "creatorName": "Hakkımızda",
+      "channelTitle": "Hakkımızda - FilmYorumlari | FilmYorumlari",
+      "platform": "Sinema Bloğu",
+      "language": "tr",
+      "maskedEmail": "fi***@gmail.com",
+      "latestTopic": "# Hakkımızda\n## Yorumlar Hakkında\nYorumlarımız gerçek izleyicilerden geliyor ve her yapımın yorumu henüz tamamlanmadı — ",
+      "subject": "FilmYorumlari ekibine bir selam ve küçük bir öneri",
+      "previewTr": "FilmYorumlari ekibi için hazırladığım, Di-Fi'ın İki Kişilik Mod özelliğini öne çıkaran samimi bir tanışma e-postası.",
+      "draftCreated": true,
+      "draftId": "r3076883610202735744",
+      "status": "draft"
+    },
+    {
+      "id": "outreach-1798877503103-2",
+      "createdAt": "2027-01-02T08:11:43.103Z",
+      "creatorName": "#11 CİNEMİNE",
+      "channelTitle": "#11 CİNEMİNE | VİZYON DIŞI 2 | HOLLYWOOD FİLM ÖNERİSİ - TOP 10",
+      "platform": "YouTube",
+      "language": "tr",
+      "maskedEmail": "es***@gmail.com",
+      "latestTopic": "# #11 CİNEMİNE / VİZYON DIŞI 2 / HOLLYWOOD FİLM ÖNERİSİ - TOP 10\n# #11 CİNEMİNE | VİZYON DIŞI 2 | HOLLYWOOD FİLM ÖNERİSİ",
+      "subject": "Vizyon Dışı 2 seçkisi ve Di-Fi hakkında",
+      "previewTr": "Bağımsız film keşif uygulaması Di-Fi ve İki Kişilik Mod özelliği üzerine kısa bir iş birliği önerisi.",
+      "draftCreated": true,
+      "draftId": "r-367158808960987432",
+      "status": "draft"
+    },
+    {
+      "id": "outreach-1798877510798-3",
+      "createdAt": "2027-01-02T08:11:50.798Z",
+      "creatorName": "Film İnceleme",
+      "channelTitle": "Film İnceleme",
+      "platform": "Podcast & Sinema Kanalı",
+      "language": "tr",
+      "maskedEmail": "in***@gmail.com",
+      "latestTopic": "Sinemada Haftanın Bombası: Inside Out 2 Rekor Kırdı! | House of the Dragon Bomba Gibi Geri Döndü!",
+      "subject": "Film İnceleme ekibine bir selam ve minik bir hediye",
+      "previewTr": "Podcastteki son analizler üzerine kısa bir sohbet ve bağımsız bir geliştiriciden hediye Di-Fi Pro teklifi.",
+      "draftCreated": true,
+      "draftId": "r1348242571868447149",
+      "status": "draft"
+    },
+    {
+      "id": "outreach-1798877515886-4",
+      "createdAt": "2027-01-02T08:11:55.886Z",
+      "creatorName": "Contact",
+      "channelTitle": "Contact",
+      "platform": "Sinema Bloğu",
+      "language": "en",
+      "maskedEmail": "da***@gmail.com",
+      "latestTopic": "# Dark Horror Tales\n## darkhorrortalesblog@gmail.com\nThe articles merely state my opinions and thoughts and are not inte",
+      "subject": "Movie prescriptions for your readers",
+      "previewTr": "Di-Fi’ın kişiselleştirilmiş film önerileri sunan Cinema Pharmacy özelliğini tanıtan ve ömür boyu üyelik teklif eden bir e-posta.",
+      "draftCreated": true,
+      "draftId": "r-4625200973500524247",
+      "status": "draft"
+    },
+    {
+      "id": "outreach-1798877566352-5",
+      "createdAt": "2027-01-02T08:12:46.352Z",
+      "creatorName": "Focus — FILM REVIEW",
+      "channelTitle": "Focus — FILM REVIEW",
+      "platform": "Sinema Bloğu",
+      "language": "en",
+      "maskedEmail": "fi***@gmail.com",
+      "latestTopic": "# Focus\nPrevious  \n\\\nPrevious  \n\\\nFlux Gourmet\n\nNext  \n\\\nNext  \n\\\nFor Sama\n\nFilmReviewDaily@gmail.com\n\n80th Anniversary ",
+      "subject": "Flux Gourmet and shared movie picks",
+      "previewTr": "Sinema Bloğu ekibine Di-Fi uygulamasındaki Duo Mode özelliğini ve ortak izleme listesi oluşturma kolaylığını tanıtan bir e-posta.",
+      "draftCreated": true,
+      "draftId": "r502702259031227568",
+      "status": "draft"
+    },
+    {
       "id": "outreach-1798791883403-1",
       "createdAt": "2027-01-01T08:24:43.403Z",
       "creatorName": "Ariel",
@@ -635,7 +710,12 @@
     "ffbcbde718371f9f3415",
     "e6c04f5d4be3c2a68dc9",
     "919c51f9ec0eedd70b71",
-    "853fdb033684d78e4c96"
+    "853fdb033684d78e4c96",
+    "661fb3dd3f30840e4c8d",
+    "f7de8ec09cf351602505",
+    "6996256eba7eb6ebdf23",
+    "99615d5441586fc9152e",
+    "8bf6a9d7925613b219e8"
   ],
   "microDmLeads": [
     {
