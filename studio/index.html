@@ -1891,12 +1891,14 @@
           accountCreatedMs,
           subComments,
           doneIds: Array.isArray(parsed.doneIds) ? parsed.doneIds : [],
-          dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : []
+          dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : [],
+          donePostIds: Array.isArray(parsed.donePostIds) ? parsed.donePostIds : [],
+          dismissedPostIds: Array.isArray(parsed.dismissedPostIds) ? parsed.dismissedPostIds : []
         };
         if (mutated) saveRedditTracker(tr);
         return tr;
       } catch {
-        return { karma: 0, ageDays: 0, accountCreatedMs: null, subComments: {}, doneIds: [], dismissedIds: [] };
+        return { karma: 0, ageDays: 0, accountCreatedMs: null, subComments: {}, doneIds: [], dismissedIds: [], donePostIds: [], dismissedPostIds: [] };
       }
     }
 
@@ -2157,18 +2159,84 @@
       if (pw) pw.style.display = mode === "posts" ? "block" : "none";
     }
 
+    function updateRedditSidebarCount() {
+      const sideReddit = document.getElementById("countReddit");
+      if (!sideReddit || !currentState) return;
+      const tr = getRedditTracker();
+      const dismissedSet = new Set(tr.dismissedIds || []);
+      const doneSet = new Set(tr.doneIds || []);
+      const openComments = (currentState.redditOpportunities || []).filter(
+        o => !dismissedSet.has(o.id) && !dismissedSet.has(o.url) && !doneSet.has(o.id)
+      ).length;
+      const donePosts = new Set(tr.donePostIds || []);
+      const dismissedPosts = new Set(tr.dismissedPostIds || []);
+      const openPosts = (currentState.redditDiscussionPosts || []).filter(
+        p => !donePosts.has(p.id) && !dismissedPosts.has(p.id)
+      ).length;
+      sideReddit.textContent = String(openComments + openPosts);
+    }
+
+    function markDiscussionPostShared(postId, subreddit) {
+      const tr = getRedditTracker();
+      if (!tr.donePostIds.includes(postId)) {
+        tr.donePostIds.push(postId);
+        tr.donePostIds = tr.donePostIds.slice(-100);
+        tr.karma += 1;
+        const matchedRule = SUBREDDIT_RULES.find(
+          r => r.key.toLowerCase() === String(subreddit || "").toLowerCase()
+        );
+        if (matchedRule) {
+          tr.subComments[matchedRule.key] = Number(tr.subComments[matchedRule.key] || 0) + 1;
+        }
+        saveRedditTracker(tr);
+      }
+      renderRedditReadiness();
+      if (currentState) {
+        renderRedditDiscussionPosts(currentState.redditDiscussionPosts || []);
+        renderHome(currentState);
+      }
+      updateRedditSidebarCount();
+      toast("Post paylaşıldı olarak kaydedildi ✓ Gelen yorumlar Gmail üzerinden otomatik yakalanacak.");
+    }
+
+    function dismissDiscussionPost(postId) {
+      const tr = getRedditTracker();
+      if (!tr.dismissedPostIds.includes(postId)) {
+        tr.dismissedPostIds.push(postId);
+        tr.dismissedPostIds = tr.dismissedPostIds.slice(-100);
+        saveRedditTracker(tr);
+      }
+      if (currentState) {
+        renderRedditDiscussionPosts(currentState.redditDiscussionPosts || []);
+        renderHome(currentState);
+      }
+      updateRedditSidebarCount();
+      toast("Tartışma postu listeden kaldırıldı.");
+    }
+
     function renderRedditDiscussionPosts(posts) {
       const el = document.getElementById("redditPostsContainer");
       const cnt = document.getElementById("subCountRedditPosts");
-      if (cnt) cnt.textContent = String(posts.length);
+      const tr = getRedditTracker();
+      const doneSet = new Set(tr.donePostIds || []);
+      const dismissedSet = new Set(tr.dismissedPostIds || []);
+
+      const visiblePosts = (posts || []).filter(p => !dismissedSet.has(p.id));
+      const openPosts = visiblePosts.filter(p => !doneSet.has(p.id));
+      const sharedPosts = visiblePosts.filter(p => doneSet.has(p.id));
+
+      if (cnt) cnt.textContent = String(openPosts.length);
+      updateRedditSidebarCount();
       if (!el) return;
 
-      if (posts.length === 0) {
+      if (visiblePosts.length === 0) {
         el.innerHTML = `<div class="empty-state"><h3>Henüz tartışma postu üretilmedi</h3><p>Yukarıdan Şimdi Tara butonuna basarak tek postta 30–150+ karma getiren sıfır-reklam tartışma postları üretebilirsin.</p></div>`;
         return;
       }
 
-      el.innerHTML = posts.map(p => `
+      const openHtml = openPosts.length === 0
+        ? `<div class="empty-state"><h3>Bekleyen tartışma postu kalmadı ✓</h3><p>Paylaştığın postlara gelen yorumlar Gmail üzerinden otomatik yakalanıp Telegram &amp; Gelen Mailler sekmesine düşecek.</p></div>`
+        : openPosts.map(p => `
         <article class="item-card">
           <div class="item-top">
             <span class="tag tag-gold">r/${escapeHtml(p.subreddit)}</span>
@@ -2183,10 +2251,31 @@
           <div class="item-actions">
             <button class="btn btn-primary btn-sm" onclick="copyStored('${regCopy(p.titleEn)}')">Başlığı Kopyala</button>
             <button class="btn btn-ghost btn-sm" onclick="copyStored('${regCopy(p.bodyEn)}')">Metni Kopyala</button>
-            <a class="btn btn-gold btn-sm" href="${escapeHtml(p.submitUrl)}" target="_blank" rel="noopener">r/${escapeHtml(p.subreddit)}'te Gönderi Aç</a>
+            <a class="btn btn-ghost btn-sm" href="${escapeHtml(p.submitUrl)}" target="_blank" rel="noopener">r/${escapeHtml(p.subreddit)}'te Gönderi Aç</a>
+            <button class="btn btn-gold btn-sm" onclick="markDiscussionPostShared('${escapeHtml(p.id)}', '${escapeHtml(p.subreddit)}')">Postu Paylaştım ✓</button>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick="dismissDiscussionPost('${escapeHtml(p.id)}')" title="Bu post önerisini gizle">✕ Kaldır</button>
           </div>
         </article>
       `).join("");
+
+      const sharedDrawer = sharedPosts.length > 0
+        ? `<details style="margin-top:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 16px;">
+            <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); font-weight:500;">Paylaşılan Tartışma Postları (${sharedPosts.length})</summary>
+            <div style="margin-top:12px;">
+              ${sharedPosts.map(p => `
+                <div class="history-row" style="padding:10px 0;">
+                  <div>
+                    <div class="history-title" style="font-size:13px;">r/${escapeHtml(p.subreddit)} · ${escapeHtml(p.titleEn)}</div>
+                    <div class="page-meta" style="margin:2px 0 0;">Gelen yorumlar Gmail üzerinden otomatik yakalanıyor ✓</div>
+                  </div>
+                  <span class="status-chip"><span class="dot dot-ok"></span>Paylaşıldı ✓</span>
+                </div>
+              `).join("")}
+            </div>
+          </details>`
+        : "";
+
+      el.innerHTML = openHtml + sharedDrawer;
     }
 
     function getTodayKey() {
@@ -2236,7 +2325,11 @@
       const rList = (data.redditOpportunities || []).filter(
         o => !dismissedSet.has(o.id) && !dismissedSet.has(o.url)
       );
-      const rPosts = data.redditDiscussionPosts || [];
+      const donePostSet = new Set(tr.donePostIds || []);
+      const dismissedPostSet = new Set(tr.dismissedPostIds || []);
+      const rPosts = (data.redditDiscussionPosts || []).filter(
+        p => !donePostSet.has(p.id) && !dismissedPostSet.has(p.id)
+      );
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
       const pendingGmailReplies = gList.filter(g => !g.replied);
@@ -2521,10 +2614,7 @@
       if (cFilm) cFilm.textContent = String(openAll.filter(o => (o.category || "karma_boost") === "karma_boost").length);
       if (cNat) cNat.textContent = String(openAll.filter(o => o.category === "natural_mention").length);
 
-      const sideReddit = document.getElementById("countReddit");
-      if (sideReddit && currentState) {
-        sideReddit.textContent = String(openAll.length + (currentState.redditDiscussionPosts || []).length);
-      }
+      updateRedditSidebarCount();
 
       const restoreBtn = document.getElementById("redditRestoreDismissedBtn");
       if (restoreBtn) {
@@ -2670,7 +2760,11 @@
       const pv = data.pendingVideo;
       const vArch = data.videoArchive || [];
       const rList = data.redditOpportunities || [];
-      const rPosts = data.redditDiscussionPosts || [];
+      const donePostSet = new Set(tr.donePostIds || []);
+      const dismissedPostSet = new Set(tr.dismissedPostIds || []);
+      const rPosts = (data.redditDiscussionPosts || []).filter(
+        p => !donePostSet.has(p.id) && !dismissedPostSet.has(p.id)
+      );
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
       const cList = data.socialComments || [];
