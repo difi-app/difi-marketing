@@ -86,6 +86,9 @@ function cleanTweetSnippet(title: string, snippet: string): { authorName: string
 
   const quotedInTitle = titleStr.match(/:\s*["“](.+?)["”]\s*(?:\/\s*X)?$/);
   const body = (quotedInTitle ? quotedInTitle[1] : snippet || titleStr)
+    .replace(/Log in or sign up for X\.[\s\S]*$/i, "")
+    .replace(/\d{1,2}:\d{2}\s*(?:AM|PM)\s*·[\s\S]*$/i, "")
+    .replace(/\d+\s+repl(?:y|ies),?\s*\d+\s+likes?[\s\S]*$/i, "")
     .replace(/\s+/g, " ")
     .replace(/\s*\/\s*X$/i, "")
     .trim();
@@ -285,7 +288,7 @@ async function main() {
     if (process.env.GITHUB_EVENT_NAME === "workflow_dispatch") {
       await sendTelegramMessage(
         `⚠️ <b>X (Twitter) Radarı Sonuç Bulamadı</b>\nSon 24 saat–1 haftada uygun yeni tweet yakalanamadı.`,
-        { parseMode: "HTML", topic: "reddit" }
+        { parseMode: "HTML", topic: "twitter" }
       );
     }
     return;
@@ -313,19 +316,24 @@ STRICT FILTERING:
 - Copy the EXACT "url" and "authorHandle" from CANDIDATE_TWEETS. NEVER invent or modify URLs.
 
 REPLY STYLE RULES (CRITICAL — ZERO BOT/AI VIBES!):
-- X replies MUST be **ultra-short, natural, human Twitter style** (1–2 sentences, max 210 characters).
-- **NEVER include URLs** (X throttles replies with links and flags them as spam!).
+- **STRICT LANGUAGE MATCH:** ALWAYS write "suggestedReply" in the EXACT SAME LANGUAGE as the tweet! Turkish tweet -> natural Turkish reply (and set "language": "tr", "suggestedReplyTr": ""). English tweet -> natural English reply (and set "language": "en", plus Turkish translation in "suggestedReplyTr"). NEVER mismatch languages!
+- X replies MUST be **ultra-short, natural, human Twitter style** (1–2 sentences, max 220 characters).
+- **NEVER include clickable URLs ("http://", "https://", ".io", ".com")** — X algorithm heavily throttles replies with external links and hides them as spam!
 - **NEVER use AI/corporate clichés:**
   - Turkish BANNED: "Merhaba!", "Kesinlikle izlemelisin!", "Harika bir soru!", "Muhteşem bir deneyim", "Şiddetle tavsiye ederim", "Oyun değiştirici".
   - English BANNED: "Definitely check out", "You would probably love", "Great question", "Game changer", "Solid pick", em-dashes ("—"), exclamation-mark hype.
-- **MIX NATURALLY (60% pure helpful / 40% soft Di-Fi mention):**
+- **MIX NATURALLY (~70% soft Di-Fi + Store mention / ~30% pure cinephile reply):**
   - On EVERY tweet, FIRST solve their exact mood/request with 1–2 genuinely great, specific movie/show titles.
-  - On the ~4–5 tweets that MOST strongly express *"karar veremiyorum / saatlerdir arıyorum / sevgilimle anlaşamıyoruz / can't decide / scrolling forever"*, add ONE super casual, zero-link solo-dev side note mentioning **Di-Fi** (e.g. TR: *"akşama Coherence ya da Prisoners akar. bi de bu ne izlesem krizinden bıkıp reklamsız ufak bi uygulama yaptım adı Di-Fi, moduna göre 10 saniyede seçiyor istersen bi göz at"*; EN: *"put on Coherence or Game Night. also built a tiny ad-free picker called Di-Fi after wasting 40 mins scrolling every night, might save you next time"*).
-  - On the remaining ~7 tweets, write a pure, witty, zero-promo cinephile reply (earns likes, followers, and organic clicks on Şerif's X profile bio!).
-- For Turkish tweets: leave "suggestedReplyTr" as empty string "".
-- For English tweets: provide a clean natural Turkish translation in "suggestedReplyTr".
+  - On ~7–8 of the 12 tweets (the ones expressing *"ne izlesem / karar veremiyorum / bulamıyorum / can't decide / nothing to watch"*), add ONE casual, zero-URL solo-dev side note mentioning **Di-Fi** AND clearly noting it's on **App Store & Google Play** (or **iOS & Android**) — VARY the wording every single time so X never flags repeated text!
+    - Turkish examples (vary naturally!):
+      - *"akşama Coherence ya da Prisoners akar. bi de bu ne izlesem krizinden bıkıp Di-Fi diye reklamsız bi uygulama yaptım (App Store ve Play Store'da), moduna göre 10 sn'de seçiyor aklında olsun"*
+      - *"cipsler hazırsa Knives Out aç direkt akar. bu arada sırf bu dert için Di-Fi'yi yaptım, iOS ve Android'de reklamsız, zevkine göre nokta atışı çıkarıyor"*
+    - English examples (vary naturally!):
+      - *"put on Coherence or Game Night. also built a tiny ad-free app called Di-Fi (on App Store & Google Play) after wasting 40 mins scrolling every night, might save you next time"*
+      - *"watch The Menu if you haven't yet. btw made Di-Fi on iOS/Android for these exact nothing-to-watch nights, picks something in 10 secs with no ads"*
+  - On the remaining ~3–4 tweets, write a pure, witty, zero-promo cinephile reply (keeps the account authentic and drives profile bio clicks!).
 - Keep "painPointTr" short (3–5 words, e.g. "Ne izlesem kararsızlığı", "Çift film seçimi", "Dizi önerisi arayışı", "Netflix'te kaydırma yorgunluğu").
-- Keep "strategyTipTr" 1 short practical sentence (e.g. "Önce gerçek öneri verip linksiz Di-Fi'den bahsetmek X'te en yüksek profil tıklamasını getirir.").
+- Keep "strategyTipTr" 1 short practical sentence.
 
 CANDIDATE_TWEETS:
 ${JSON.stringify(pool.slice(0, 45), null, 2)}
@@ -460,7 +468,7 @@ ${JSON.stringify(pool.slice(0, 45), null, 2)}
 
     await sendTelegramMessage(msg, {
       parseMode: "HTML",
-      topic: "reddit",
+      topic: "twitter",
       buttons: studioUrl ? [{ text: "𝕏 Panelde Aç & Yanıtla", url: studioUrl }] : undefined,
     });
   }

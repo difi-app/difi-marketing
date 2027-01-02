@@ -2806,9 +2806,9 @@
               </div>
               <h3 class="item-title" style="font-size:14.5px; font-weight:500;">"${escapeHtml(t.tweetText)}"</h3>
               ${t.strategyTipTr ? `<div class="rule-tip-box">${escapeHtml(t.strategyTipTr)}</div>` : ""}
-              <label class="field-label">Kopyalanacak X Cevabı</label>
+              <label class="field-label">${isEn ? "Kopyalanacak İngilizce X Cevabı" : "Kopyalanacak Türkçe X Cevabı"}</label>
               <div class="quote-block">${escapeHtml(t.suggestedReply)}</div>
-              ${t.suggestedReplyTr ? `<div class="translation-line">${escapeHtml(t.suggestedReplyTr)}</div>` : ""}
+              ${t.suggestedReplyTr ? `<div class="translation-line"><strong>Türkçe çevirisi:</strong> ${escapeHtml(t.suggestedReplyTr)}</div>` : ""}
               <div class="item-actions">
                 <button class="btn btn-primary btn-sm" onclick="copyStored('${regCopy(t.suggestedReply)}')">Cevabı Kopyala</button>
                 <a class="btn btn-ghost btn-sm" href="${escapeHtml(t.url)}" target="_blank" rel="noopener">X'te Aç</a>

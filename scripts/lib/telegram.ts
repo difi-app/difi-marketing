@@ -14,6 +14,7 @@ export type TelegramTopicKey =
   | "video"
   | "brain"
   | "reddit"
+  | "twitter"
   | "microdm"
   | "mail"
   | "comments";
@@ -27,6 +28,7 @@ export interface TelegramTopicsMap {
   video?: number;
   brain?: number;
   reddit?: number;
+  twitter?: number;
   microdm?: number;
   mail?: number;
   comments?: number;
