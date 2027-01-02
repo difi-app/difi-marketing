@@ -712,13 +712,8 @@ ${JSON.stringify(candidateFilmPosts.slice(0, 22), null, 2)}
     `[reddit-radar] ${newVerified.length} yeni + toplam ${mergedOpportunities.length} canlı fırsat kaydedildi (Geliştirici/Uygulama: ${devCount}, Film/Dizi: ${filmCount}).`
   );
 
-  // Send Telegram digest twice a day (10:00 TR = 07 UTC, 18:00 TR = 15 UTC) or on manual dispatch
-  const utcHour = new Date().getUTCHours();
-  const isManualRun =
-    process.env.GITHUB_EVENT_NAME === "workflow_dispatch" || !process.env.GITHUB_ACTIONS;
-  const shouldNotifyTelegram = isManualRun || utcHour === 7 || utcHour === 15;
-
-  if (shouldNotifyTelegram && newVerified.length > 0) {
+  // Notify Telegram on every scan (3x/day: 11:00, 16:00, 21:00 TR + manual runs) whenever fresh threads are found
+  if (newVerified.length > 0) {
     const esc = (s: string) =>
       String(s || "")
         .replace(/&/g, "&amp;")
