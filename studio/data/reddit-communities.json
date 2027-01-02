@@ -1,0 +1,181 @@
+{
+  "updatedAt": "2027-01-02T12:00:00.000Z",
+  "joinedCommunities": [
+    {
+      "key": "SideProject",
+      "name": "r/SideProject",
+      "role": "launch_target",
+      "stageTr": "1. Kapı",
+      "minKarma": 20,
+      "minAgeDays": 7,
+      "minComments": 3,
+      "cultureAndToneEn": "Bootstrapped solo-dev tone. Short, candid, curious about distribution/retention/bugs. Never sound like LinkedIn or a cheerleader.",
+      "antiBanRulesTr": [
+        "Reklam broşürü gibi değil, solo geliştirici hikayesi ('I built X because Y') olarak yaz.",
+        "Yorum atan herkese 2 saat içinde samimi cevap ver.",
+        "Paylaşım öncesi başka 3-5 projeye gerçek teknik/ürün yorumu bırak."
+      ],
+      "safePostTemplateEn": "built a small ad-free movie picker because my partner and i wasted 40 mins every friday arguing over what to watch. added a duo mode that finds overlap between two tastes + a scene finder when you only remember one random frame. would love brutal feedback on the onboarding flow (ios & android)."
+    },
+    {
+      "key": "indieapps",
+      "name": "r/indieapps",
+      "role": "launch_target",
+      "stageTr": "1. Kapı",
+      "minKarma": 15,
+      "minAgeDays": 7,
+      "minComments": 2,
+      "cultureAndToneEn": "Friendly indie mobile makers. Focus on UX details, pricing/no-subscription relief, onboarding, and store screenshots.",
+      "antiBanRulesTr": [
+        "Fiyat/ücretsiz katman bilgisini açıkça yaz (gizli paywall'dan nefret ederler).",
+        "Reklamsız ve tek geliştirici olduğunu vurgula."
+      ],
+      "safePostTemplateEn": "made an ad-free movie & tv picker (ios + android) with a duo mode for couples and a 'cinema pharmacy' mood recommender. core features are free with no ads — curious what you'd tweak in the first-run UX."
+    },
+    {
+      "key": "IMadeThis",
+      "name": "r/IMadeThis",
+      "role": "launch_target",
+      "stageTr": "1. Kapı",
+      "minKarma": 20,
+      "minAgeDays": 10,
+      "minComments": 2,
+      "cultureAndToneEn": "Casual show-and-tell community. Keep comments short, grounded, and genuine — avoid generic 'amazing work!' praise.",
+      "antiBanRulesTr": [
+        "Direkt ne yaptığını ve hangi kişisel derdi çözdüğünü 2-3 kısa cümlede anlat.",
+        "Gereksiz pazarlama sıfatları ('revolutionary', 'AI-powered game changer') kullanma."
+      ],
+      "safePostTemplateEn": "i made a tiny ad-free app to stop the 40-minute 'what should we watch' argument. you plug in both people's favorite movies and it spits out a shared list + compatibility score, plus a frame/scene finder when you forget a movie's name."
+    },
+    {
+      "key": "alphaandbetausers",
+      "name": "r/alphaandbetausers",
+      "role": "launch_target",
+      "stageTr": "1. Kapı",
+      "minKarma": 15,
+      "minAgeDays": 7,
+      "minComments": 2,
+      "cultureAndToneEn": "Beta-tester community. Be direct about what feedback you need, test other people's betas constructively.",
+      "antiBanRulesTr": [
+        "Tam olarak neyi test etmelerini istediğini madde madde yaz (örn. İki Kişilik Mod hızı, öneri isabeti).",
+        "Geri bildirim verenlere ömür boyu ücretsiz Pro verdiğini şeffafça belirt."
+      ],
+      "safePostTemplateEn": "looking for 10-15 movie buffs to test my indie movie/tv picker (di-fi, ios & android). specifically want feedback on the duo mode recommendations and scene finder accuracy — happy to unlock lifetime pro for anyone who shares honest notes."
+    },
+    {
+      "key": "reactnative",
+      "name": "r/reactnative",
+      "role": "launch_target",
+      "stageTr": "2. Kapı",
+      "minKarma": 25,
+      "minAgeDays": 14,
+      "minComments": 3,
+      "cultureAndToneEn": "Technical React Native / Expo developers. Talk shop naturally: Expo Router, FlatList/FlashList perf, RevenueCat, Reanimated, native builds, App Store review quirks. NEVER sound like a marketer.",
+      "antiBanRulesTr": [
+        "Sadece 'Showoff' / teknik hikaye formatında paylaş: hangi kütüphaneleri kullandığını (Expo, Supabase, RevenueCat, TMDB) ve karşılaştığın teknik zorlukları anlat.",
+        "Önce başka RN geliştiricilerinin teknik sorularına veya showoff'larına samimi geliştirici yorumları yaz."
+      ],
+      "safePostTemplateEn": "shipped my first solo expo + supabase movie discovery app to both app store and play store. happy to share notes on handling image caching, revenuecat webhooks, and getting past apple's 4.3 review if anyone's building something similar."
+    },
+    {
+      "key": "iosapps",
+      "name": "r/iosapps",
+      "role": "launch_target",
+      "stageTr": "2. Kapı",
+      "minKarma": 30,
+      "minAgeDays": 14,
+      "minComments": 5,
+      "cultureAndToneEn": "iOS app enthusiasts & indie devs. Care deeply about native feel, dark mode polish, privacy, and fair pricing (hate aggressive paywalls).",
+      "antiBanRulesTr": [
+        "Başlıkta mutlaka [$2.99 -> Free] veya [Free / No Ads] gibi net etiket kullan.",
+        "9:1 kuralı: Kendi uygulamanı paylaşmadan önce en az 5-8 başka iOS uygulamasına reklam yapmadan samimi yorum bırak.",
+        "Yorumda 10-20 kişiye ücretsiz Pro hediye/kod verince gönderi çok hızlı üste taşınır."
+      ],
+      "safePostTemplateEn": "[iOS] Di-Fi: ad-free movie & tv picker (free core + giving away 20 lifetime pro unlocks in comments) — built a duo mode for couples, a screenshot frame finder, and a mood-based 'cinema pharmacy'."
+    },
+    {
+      "key": "androidapps",
+      "name": "r/androidapps",
+      "role": "launch_target",
+      "stageTr": "3. Kapı",
+      "minKarma": 50,
+      "minAgeDays": 30,
+      "minComments": 5,
+      "cultureAndToneEn": "Strict Android power-user community. Skeptical of self-promo, love lightweight ad-free apps, clean Material/dark UI, and transparency on permissions.",
+      "antiBanRulesTr": [
+        "Çok sıkı [DEV] etiketi ve 10:1 topluluk aktifliği kuralı vardır; önce 5+ saf destek yorumu şart.",
+        "Hangi izinleri neden istediğini ve reklamsız olduğunu mutlaka belirt."
+      ],
+      "safePostTemplateEn": "[DEV] Di-Fi — lightweight, ad-free movie & tv picker with duo mode, scene/frame finder, and mood-based picks. free to use with no ads or shady permissions; happy to share promo unlocks for feedback."
+    },
+    {
+      "key": "AppHookup",
+      "name": "r/AppHookup",
+      "role": "launch_target",
+      "stageTr": "3. Kapı",
+      "minKarma": 50,
+      "minAgeDays": 30,
+      "minComments": 3,
+      "cultureAndToneEn": "Deal hunters. Strictly formatted deal posts only — zero hype, exact price drop required.",
+      "antiBanRulesTr": [
+        "SADECE gerçek fiyat düşüşü ($2.99 -> Free) veya ücretsiz Offer Code kampanyası olduğunda paylaşılır!",
+        "Başlık formatı zorunlu: [Platform] [Uygulama Adı] [Eski Fiyat -> Free] [Kısa açıklama]."
+      ],
+      "safePostTemplateEn": "[iOS] [Di-Fi: Movie & TV Picker] [1 Month Pro $2.99 -> Free] [Duo mode movie matcher for couples, screenshot frame finder & cinema pharmacy]"
+    },
+    {
+      "key": "iphone",
+      "name": "r/iphone",
+      "role": "community_karma",
+      "cultureAndToneEn": "Everyday iPhone owners. Casual, practical, zero self-promo."
+    },
+    {
+      "key": "Smartphones",
+      "name": "r/Smartphones",
+      "role": "community_karma",
+      "cultureAndToneEn": "Phone comparison & tech enthusiasts. Practical, brief, zero self-promo."
+    },
+    {
+      "key": "MovieSuggestions",
+      "name": "r/MovieSuggestions",
+      "role": "film_karma",
+      "cultureAndToneEn": "Blunt, passionate film nerds. Drop 1-2 spot-on movie titles with a 1-sentence gut reason. NEVER write 'You would probably love' or 'Definitely check out'."
+    },
+    {
+      "key": "ifyoulikeblank",
+      "name": "r/ifyoulikeblank",
+      "role": "film_karma",
+      "cultureAndToneEn": "Taste-matching nerds. Directly compare vibe/tone/pacing to OP's examples in 1-2 casual sentences."
+    },
+    {
+      "key": "television",
+      "name": "r/television",
+      "role": "film_karma",
+      "cultureAndToneEn": "Opinionated TV fans. Conversational, specific about seasons/writing/pacing, lowercase-friendly."
+    },
+    {
+      "key": "tipofmytongue",
+      "name": "r/tipofmytongue",
+      "role": "film_karma",
+      "cultureAndToneEn": "Direct movie/scene detectives. Short guess + 1 key matching clue ('pretty sure that's coherence (2013), the dinner party scene with the comet?')."
+    },
+    {
+      "key": "GoogleGeminiAI",
+      "name": "r/GoogleGeminiAI",
+      "role": "personal_interest",
+      "cultureAndToneEn": "AI builders & Gemini users. Practical tips, API quirks, short developer chat."
+    },
+    {
+      "key": "LocalLLaMA",
+      "name": "r/LocalLLaMA",
+      "role": "personal_interest",
+      "cultureAndToneEn": "Hardcore open-weights & quantization crowd. Terse, technical, zero hype."
+    },
+    {
+      "key": "GlobalOffensive",
+      "name": "r/GlobalOffensive",
+      "role": "personal_interest",
+      "cultureAndToneEn": "CS2 gaming community. Casual, funny, short."
+    }
+  ]
+}

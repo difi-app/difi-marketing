@@ -1,5 +1,7 @@
+import fs from "node:fs";
+import path from "node:path";
 import { GoogleGenAI, Type } from "@google/genai";
-import { getOptionalEnv, requireGeminiApiKey } from "./lib/env.js";
+import { getOptionalEnv, requireGeminiApiKey, ROOT_DIR } from "./lib/env.js";
 import {
   buildModelChain,
   DEFAULT_TEXT_MODELS,
@@ -26,26 +28,84 @@ interface RawRedditPost {
   source: "pullpush" | "reddit_json" | "tavily" | "reddit_search_fallback";
 }
 
-// Developer & App Launch Subreddits (PRIMARY FOCUS — min 10 opportunities per scan)
-const APP_SUBREDDITS = [
-  "iosapps",
-  "androidapps",
-  "SideProject",
-  "IndieApps",
-  "AppHookup",
-  "IMadeThis",
-  "reactnative",
-  "alphaandbetausers",
-  "iphone",
-];
+interface JoinedCommunityConfig {
+  key: string;
+  name: string;
+  role: "launch_target" | "film_karma" | "community_karma" | "personal_interest";
+  stageTr?: string;
+  minKarma?: number;
+  minAgeDays?: number;
+  minComments?: number;
+  cultureAndToneEn: string;
+  antiBanRulesTr?: string[];
+  safePostTemplateEn?: string;
+}
 
-// Film & TV Subreddits (SECONDARY — fast karma & natural movie-picker mentions)
-const FILM_SUBREDDITS = [
-  "MovieSuggestions",
-  "ifyoulikeblank",
-  "tipofmytongue",
-  "television",
-];
+function loadJoinedCommunities(): JoinedCommunityConfig[] {
+  const filePath = path.join(ROOT_DIR, "studio", "data", "reddit-communities.json");
+  try {
+    if (fs.existsSync(filePath)) {
+      const parsed = JSON.parse(fs.readFileSync(filePath, "utf-8")) as {
+        joinedCommunities?: JoinedCommunityConfig[];
+      };
+      if (Array.isArray(parsed.joinedCommunities) && parsed.joinedCommunities.length > 0) {
+        return parsed.joinedCommunities;
+      }
+    }
+  } catch (err) {
+    console.warn("[reddit-radar] reddit-communities.json okunamadı, varsayılan liste kullanılıyor:", err);
+  }
+  return [];
+}
+
+const JOINED_COMMUNITIES = loadJoinedCommunities();
+const COMMUNITY_BY_KEY = new Map(
+  JOINED_COMMUNITIES.map((c) => [c.key.toLowerCase(), c])
+);
+
+// Developer & App Launch Subreddits (all 8 joined launch targets from studio/data/reddit-communities.json)
+const APP_SUBREDDITS =
+  JOINED_COMMUNITIES.filter((c) => c.role === "launch_target").map((c) => c.key)
+    .length > 0
+    ? JOINED_COMMUNITIES.filter((c) => c.role === "launch_target").map((c) => c.key)
+    : [
+        "SideProject",
+        "indieapps",
+        "IMadeThis",
+        "alphaandbetausers",
+        "reactnative",
+        "iosapps",
+        "androidapps",
+        "AppHookup",
+      ];
+
+// Film & TV Subreddits (all 4 joined film/TV karma targets)
+const FILM_SUBREDDITS =
+  JOINED_COMMUNITIES.filter((c) => c.role === "film_karma").map((c) => c.key)
+    .length > 0
+    ? JOINED_COMMUNITIES.filter((c) => c.role === "film_karma").map((c) => c.key)
+    : ["MovieSuggestions", "ifyoulikeblank", "television", "tipofmytongue"];
+
+function rotateSlice<T>(arr: T[], count: number, slot: number): T[] {
+  if (arr.length <= count) return [...arr];
+  const offset = (slot * count) % arr.length;
+  const out: T[] = [];
+  for (let i = 0; i < count; i++) {
+    out.push(arr[(offset + i) % arr.length]);
+  }
+  return out;
+}
+
+function serperKeywordForSub(sub: string, track: "app_community" | "film_karma"): string {
+  const k = sub.toLowerCase();
+  if (k === "reactnative") return "expo";
+  if (k === "apphookup") return "iOS";
+  if (k === "alphaandbetausers") return "beta";
+  if (k === "imadethis") return "app";
+  if (k === "television") return "show";
+  if (k === "tipofmytongue") return "movie";
+  return track === "app_community" ? "app" : "movie";
+}
 
 function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
@@ -266,12 +326,17 @@ async function fetchTrackViaSerper(
   track: "app_community" | "film_karma",
   serperKey: string
 ): Promise<RawRedditPost[]> {
-  const targetSubs = track === "app_community" ? subs.slice(0, 5) : subs.slice(0, 2);
-  const keyword = track === "app_community" ? "app" : "movie";
+  // Rotate across all joined launch/film communities every scan so all 8 launch subs & 4 film subs stay covered
+  const rotationSlot = Math.floor(Date.now() / (4 * 3600 * 1000));
+  const targetSubs =
+    track === "app_community"
+      ? rotateSlice(subs, 5, rotationSlot)
+      : rotateSlice(subs, 2, rotationSlot);
   const items: RawRedditPost[] = [];
 
   await Promise.all(
     targetSubs.map(async (sub) => {
+      const keyword = serperKeywordForSub(sub, track);
       const q = `${keyword} site:reddit.com/r/${sub}/comments`;
       for (const tbs of ["qdr:w", "qdr:m"]) {
         try {
@@ -514,39 +579,64 @@ async function main() {
     `[reddit-radar] Silinmemiş canlı adaylar: Geliştirici/Uygulama=${candidateAppPosts.length}, Film/Dizi=${candidateFilmPosts.length}`
   );
 
+  const cultureGuide = [...APP_SUBREDDITS, ...FILM_SUBREDDITS]
+    .map((sub) => {
+      const cfg = COMMUNITY_BY_KEY.get(sub.toLowerCase());
+      return cfg ? `- r/${cfg.key}: ${cfg.cultureAndToneEn}` : `- r/${sub}: Casual, authentic Reddit user.`;
+    })
+    .join("\n");
+
   const ai = new GoogleGenAI({ apiKey });
   const prompt = `
-You are helping an indie mobile developer (Serif, solo maker of Di-Fi — a clean, ad-free iOS & Android movie/TV picker with Duo Mode, Frame Finder, Scene Finder, Cinema Pharmacy, and Roast Me) grow his Reddit developer standing so he can launch Di-Fi across major developer & app subreddits WITHOUT getting posts removed by AutoMod or 9:1 self-promo rules.
+You are helping an indie mobile developer (Serif, solo maker of Di-Fi — an ad-free iOS & Android movie/TV picker with Duo Mode, Frame Finder, Scene Finder, Cinema Pharmacy, and Roast Me) grow real standing inside the exact Reddit communities he has ALREADY JOINED.
+
+JOINED SUBREDDIT CULTURE & VOICE GUIDE (match each subreddit's native culture!):
+${cultureGuide}
 
 PRIMARY PRIORITY — DEVELOPER & APP SUBREDDITS (MINIMUM 10 PICKS!):
 Pick EXACTLY 15 high-value, alive, genuinely comment-worthy posts from the lists below:
 - **10 posts with category "app_community" (from APP_POSTS):**
-  Spread across as many DIFFERENT developer/app subreddits as available (r/iosapps, r/androidapps, r/SideProject, r/IndieApps, r/AppHookup, r/IMadeThis, r/reactnative, r/alphaandbetausers, r/iphone).
-  Pick real indie app launches, feedback requests, UI/UX showcases, solo-dev lessons, or mobile engineering questions.
-  Write a genuinely thoughtful, specific, peer-to-peer indie dev comment referencing actual concrete details from OP's title/snippet (e.g. a specific feature, onboarding detail, performance/design question).
-  ZERO mention of Di-Fi, ZERO links! Every comment here directly builds subreddit history & karma needed to safely post Di-Fi later.
+  Spread across as many DIFFERENT joined developer/app subreddits as available (${APP_SUBREDDITS.map((s) => `r/${s}`).join(", ")}).
+  Pick real indie app launches, feedback requests, UI/UX showcases, solo-dev lessons, or React Native/mobile engineering threads.
+  React to ONE concrete detail from OP's title/snippet (a technical trade-off, UX choice, edge case, or relatable builder moment).
+  ZERO mention of Di-Fi, ZERO links!
 - **3 posts with category "karma_boost" (from FILM_POSTS):**
-  Pick real people asking for movie/TV recommendations or identifying a movie/scene. Give a spot-on, specific, genuinely helpful answer (with 2-3 exact movie/show titles that match their request!) that earns fast upvotes & comment karma. ZERO mention of Di-Fi!
+  Pick real people asking for movie/TV picks or identifying a movie/scene. Give 1-2 spot-on movie/show titles with a blunt, genuine 1-sentence gut reason. ZERO mention of Di-Fi!
 - **2 posts with category "natural_mention" (from EITHER list, preferring FILM_POSTS):**
-  Pick posts where mentioning a couples/mood movie picker or Di-Fi fits 100% naturally WITHOUT any URL, while STILL answering the OP's question helpfully first. If fewer than 2 posts fit naturally, turn the remainder into pure helpful zero-promo "karma_boost" or "app_community" comments instead!
+  ONLY if mentioning a couples/mood movie picker or Di-Fi fits 100% naturally WITHOUT any URL while answering OP helpfully first. If fewer than 2 fit naturally, turn the rest into pure zero-promo "karma_boost" or "app_community" comments!
 
-CRITICAL QUALITY & URL RULES:
+CRITICAL ANTI-AI-SLOP HUMAN REDDIT VOICE RULES (READ CAREFULLY — THIS IS THE MOST IMPORTANT RULE!):
+Your English replies MUST read like a real tired-but-friendly human scrolling Reddit on their phone — NEVER like ChatGPT, LinkedIn, or a supportive PR bot!
+1. **KEEP IT SHORT & PUNCHY:** 1 to 2 sentences max (10–35 words). Real Redditors do NOT write 3-sentence polished mini-essays.
+2. **ABSOLUTELY FORBIDDEN AI CLICHÉS & PHRASES (NEVER USE ANY OF THESE):**
+   - "niche and creative", "really nice touch", "solid work", "props for", "tackling that head-on", "kudos", "impressive", "game changer", "seamlessly", "delve", "dive into", "great question", "love the concept", "love how", "as a developer myself", "definitely check out", "you would probably love", "it's worth noting", "that being said", "picturesque", "descend into chaos", "honestly looks great", "super clean UI", "this is awesome!"
+   - NEVER use em-dashes ("—") in comments! Use a comma, period, or dash only when a normal person would.
+   - NEVER use exclamation-mark cheerleading ("Awesome!", "Great job!").
+3. **STOP ENDING EVERY COMMENT WITH AN INTERVIEW QUESTION!**
+   At least HALF of your comments should have NO question mark at all — just a direct gut reaction, shared dev pain, or blunt recommendation. When you do ask something, make it one short casual nerdy question.
+4. **NATURAL REDDIT CADENCE EXAMPLES (follow this vibe, never copy verbatim):**
+   - Dev post (no question): "tbh the non-custodial part is what makes this interesting, most portfolio bots ask for way too many api perms."
+   - Dev post (short technical question): "curious how the 3d preview holds up on older iphones, image-to-grid conversions usually tank framerates fast."
+   - RN post: "ran into the exact same flashlist flicker last month, switching to estimatedItemSize + memoized rows finally killed it."
+   - Movie post: "check out Coherence if you haven't seen it, low budget dinner party sci-fi that messes with your head for days."
+   - Movie post: "Prisoners or Incendies. both sit with you way longer than you expect."
+   Use casual contractions (don't, it's, i've, didn't), occasional natural lowercase starts, and zero flattery.
+
+CRITICAL URL & METADATA RULES:
 - Copy the EXACT "url" string from the chosen item in APP_POSTS / FILM_POSTS. Never modify or invent URLs.
-- Prefer items where "source" is "pullpush", "reddit_json", or "tavily" (direct /comments/ threads) over "reddit_search_fallback".
 - NEVER pick posts with empty/vague titles, spam, crypto scams, or deleted content.
-- Replies MUST sound like a real, chill human Reddit user (2–4 casual sentences, specific to OP's actual post, no AI clichés like "Great question!", "As a developer myself...", "Here are some great options:").
-- NEVER include URLs or spam.
-- Provide a natural, clean Turkish translation ("suggestedReplyTr"), a short Turkish goal label ("goalLabelTr", e.g. "r/iosapps Geliştirici Aktifliği", "r/SideProject Destek + Karma", "Hızlı Film Karması", "Doğal Di-Fi Fırsatı"), a 1-sentence Turkish explanation ("whyRelevantTr"), and a 1-sentence Turkish anti-removal rule tip ("ruleTipTr").
+- NEVER include URLs or spam in replies.
+- Provide a natural, clean Turkish translation ("suggestedReplyTr"), a short Turkish goal label ("goalLabelTr", e.g. "r/reactnative Geliştirici Aktifliği", "r/SideProject Destek + Karma", "Hızlı Film Karması", "Doğal Di-Fi Fırsatı"), a 1-sentence Turkish explanation ("whyRelevantTr"), and a 1-sentence Turkish anti-removal rule tip ("ruleTipTr").
 
-ALSO GENERATE "discussionPosts" (EXACTLY 2 zero-promo organic discussion post ideas that Serif can post directly to rapidly earn 30–150+ post & comment karma WITHOUT getting removed):
-- Post 1: For a developer/app subreddit (e.g. "iosapps", "SideProject", "androidapps", or "IndieApps") — a thoughtful, genuine community discussion question that indie devs & app fans love replying to. ZERO mention of Di-Fi or any link!
-- Post 2: For a movie/TV subreddit (e.g. "MovieSuggestions" or "television") — an engaging, relatable question that sparks lots of comments. ZERO mention of Di-Fi or any app!
-- Include "titleEn", short natural "bodyEn" (2–4 casual sentences), full natural Turkish translation "translationTr", and 1-sentence Turkish note "whyWorksTr".
+ALSO GENERATE "discussionPosts" (EXACTLY 2 zero-promo organic discussion post ideas ONLY for Serif's JOINED subreddits that sound 100% human & casual — no AI polish, no em-dashes):
+- Post 1: For one of Serif's joined dev subreddits (${APP_SUBREDDITS.slice(0, 6).join(", ")}) — a candid, specific discussion question solo devs love replying to. ZERO mention of Di-Fi or any link!
+- Post 2: For one of Serif's joined movie/TV subreddits (${FILM_SUBREDDITS.join(", ")}) — an engaging, relatable movie/TV question that sparks lots of replies. ZERO mention of Di-Fi!
+- Include "titleEn", short casual "bodyEn" (2–3 natural sentences), full Turkish translation "translationTr", and 1-sentence Turkish note "whyWorksTr".
 
-APP_POSTS (DEVELOPER & APP SUBREDDITS — pick 10 from here!):
+APP_POSTS (JOINED DEVELOPER & APP SUBREDDITS — pick 10 from here!):
 ${JSON.stringify(candidateAppPosts.slice(0, 42), null, 2)}
 
-FILM_POSTS (MOVIE & TV SUBREDDITS — pick 5 from here!):
+FILM_POSTS (JOINED MOVIE & TV SUBREDDITS — pick 5 from here!):
 ${JSON.stringify(candidateFilmPosts.slice(0, 22), null, 2)}
 `;
 

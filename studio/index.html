@@ -987,11 +987,13 @@
               <input id="rpKarma" type="number" min="0" placeholder="ör: 12" />
             </div>
             <div>
-              <label class="field-label" for="rpAge">Hesap Yaşı (Gün)</label>
+              <label class="field-label" for="rpAge">Hesap Yaşı (Gün · Otomatik +1/gün)</label>
               <input id="rpAge" type="number" min="0" placeholder="ör: 15" />
             </div>
             <button class="btn btn-gold" onclick="saveRedditProfile()">Kaydet</button>
           </div>
+
+          <div id="joinedCommunitiesBar" style="margin-bottom:14px;"></div>
 
           <div id="subredditReadinessContainer" class="readiness-grid"></div>
 
@@ -1709,7 +1711,102 @@
       `;
     }
 
+    const JOINED_COMMUNITIES = [
+      { key: "SideProject", role: "launch" },
+      { key: "indieapps", role: "launch" },
+      { key: "IMadeThis", role: "launch" },
+      { key: "alphaandbetausers", role: "launch" },
+      { key: "reactnative", role: "launch" },
+      { key: "iosapps", role: "launch" },
+      { key: "androidapps", role: "launch" },
+      { key: "AppHookup", role: "launch" },
+      { key: "MovieSuggestions", role: "film" },
+      { key: "ifyoulikeblank", role: "film" },
+      { key: "television", role: "film" },
+      { key: "tipofmytongue", role: "film" },
+      { key: "iphone", role: "other" },
+      { key: "Smartphones", role: "other" },
+      { key: "GoogleGeminiAI", role: "other" },
+      { key: "LocalLLaMA", role: "other" },
+      { key: "GlobalOffensive", role: "other" }
+    ];
+
     const SUBREDDIT_RULES = [
+      {
+        key: "SideProject",
+        name: "r/SideProject",
+        stageTr: "1. Kapı",
+        minKarma: 20,
+        minAgeDays: 7,
+        minComments: 3,
+        bestTimeTr: "Salı–Perşembe 16:00–20:00 TR",
+        rulesTr: [
+          "Reklam broşürü gibi değil, solo geliştirici hikayesi ('I built X because Y') olarak samimi yaz.",
+          "Paylaşmadan önce 3 farklı geliştiricinin projesine kısa ve gerçek teknik/ürün yorumu bırak.",
+          "Kısa ekran kaydı veya 2–3 temiz ekran görüntüsüyle paylaş; yorumlara 2 saat içinde cevap ver."
+        ],
+        safePostTemplateEn: "built a small ad-free movie picker because my partner and i wasted 40 mins every friday arguing over what to watch\n\nmade Di-Fi solo with expo/react native. instead of endless swiping, duo mode compares two people's tastes and spits out shared matches + compatibility %, plus there's a screenshot frame finder when you only remember one random scene.\n\ncore features are free with no ads. would love brutal feedback on the onboarding flow (ios & android)."
+      },
+      {
+        key: "indieapps",
+        name: "r/indieapps",
+        stageTr: "1. Kapı",
+        minKarma: 15,
+        minAgeDays: 7,
+        minComments: 2,
+        bestTimeTr: "Her gün 17:00–21:00 TR",
+        rulesTr: [
+          "Bağımsız geliştirici dostu — en hızlı onay alacağın ilk lansman kapısı.",
+          "Fiyat/ücretsiz katman bilgisini açıkça yaz (gizli paywall'dan nefret ederler).",
+          "Öncesinde 2 bağımsız uygulamaya kısa destek yorumu bırakman etkileşimi ciddi artırır."
+        ],
+        safePostTemplateEn: "made an ad-free movie & tv picker (ios + android) with a duo mode for couples and a screenshot frame finder\n\nsolo dev here. built Di-Fi to stop the 40-minute netflix scroll loop. core features are free with zero ads, curious what you'd tweak in the first-run UX."
+      },
+      {
+        key: "IMadeThis",
+        name: "r/IMadeThis",
+        stageTr: "1. Kapı",
+        minKarma: 20,
+        minAgeDays: 10,
+        minComments: 2,
+        bestTimeTr: "Hafta içi 16:00–20:00 TR",
+        rulesTr: [
+          "Direkt ne yaptığını ve hangi kişisel derdi çözdüğünü 2–3 kısa cümlede anlat.",
+          "Pazarlama sıfatları ('revolutionary', 'AI-powered game changer') kesinlikle kullanma.",
+          "Kısa demo GIF/video veya temiz 2 ekran görüntüsüyle aç."
+        ],
+        safePostTemplateEn: "i made a tiny ad-free app to stop the 40-minute 'what should we watch' argument\n\nyou plug in both people's favorite movies and it spits out a shared list + compatibility score. also threw in a frame finder for when you only remember one random screenshot from a movie. free on ios and android, no ads."
+      },
+      {
+        key: "alphaandbetausers",
+        name: "r/alphaandbetausers",
+        stageTr: "1. Kapı",
+        minKarma: 15,
+        minAgeDays: 7,
+        minComments: 2,
+        bestTimeTr: "Her gün 16:00–22:00 TR",
+        rulesTr: [
+          "Tam olarak neyi test etmelerini istediğini madde madde net yaz (İki Kişilik Mod, Kareden Bul isabeti vb.).",
+          "Dürüst geri bildirim verenlere ömür boyu ücretsiz Pro hediye ettiğini şeffafça belirt.",
+          "Öncesinde 2 başka kullanıcının beta uygulamasına kısa geri bildirim bırak."
+        ],
+        safePostTemplateEn: "looking for 10-15 movie fans to test my indie movie/tv picker (di-fi, ios & android)\n\nspecifically looking for honest notes on:\n- duo mode recommendation accuracy\n- frame finder speed from random screenshots\n- anything confusing in onboarding\n\nhappy to unlock lifetime pro for anyone who shares real feedback."
+      },
+      {
+        key: "reactnative",
+        name: "r/reactnative",
+        stageTr: "2. Kapı",
+        minKarma: 25,
+        minAgeDays: 14,
+        minComments: 3,
+        bestTimeTr: "Salı–Perşembe 16:00–19:00 TR",
+        rulesTr: [
+          "Pazarlama dili YASAK — sadece teknik geliştirici hikayesi ('Showoff' / öğrendiklerim) olarak yaz.",
+          "Stack'ini (Expo, Supabase, RevenueCat, TMDB) ve karşılaştığın 2 gerçek teknik zorluğu paylaş.",
+          "Önce başka RN geliştiricilerinin teknik sorularına veya showoff'larına 3 samimi geliştirici yorumu yaz."
+        ],
+        safePostTemplateEn: "shipped my first solo expo + supabase movie discovery app to both app store and play store\n\ntech stack: expo, supabase, revenuecat, tmdb api. happy to share notes on image caching, dealing with flatlist scroll jank on low-end androids, and getting past apple review if anyone's building something similar."
+      },
       {
         key: "iosapps",
         name: "r/iosapps",
@@ -1719,11 +1816,11 @@
         minComments: 5,
         bestTimeTr: "Hafta içi 16:00–19:00 TR (ABD sabahı)",
         rulesTr: [
-          "9:1 Kuralı: Kendi uygulamanı paylaşmadan önce başka gönderilere en az 5–9 faydalı yorum bırak.",
-          "Başlıkta fiyat durumunu açık yaz (Free / Freemium / 1 Month Free Code) — gizli ödeme duvarı anında silinir.",
-          "Haftada en fazla 1 tanıtım postu atabilirsin; ekran görüntüsü veya kısa demo video mutlaka ekle."
+          "9:1 Kuralı: Paylaşmadan önce başka gönderilere en az 5–8 reklam içermeyen yorum bırak.",
+          "Başlıkta fiyat durumunu açık yaz ([Free / No Ads] veya [$2.99 -> Free]); gizli paywall anında silinir.",
+          "Yorumda 15–20 kişiye ücretsiz Pro hediye edince gönderi çok hızlı yukarı taşınır."
         ],
-        safePostTemplateEn: "[iOS] [Di-Fi] [Free / 1 Month Pro Free] I got tired of spending 40 minutes arguing with my partner about what to watch, so I built a zero-swipe movie picker with Duo Mode & Frame Finder\n\nHey r/iosapps! Solo dev here. Instead of endless swiping, Duo Mode lets two people enter a quick room code and instantly surfaces shared movie matches with a compatibility score. It also has a Frame Finder (find any movie from a single screenshot) and a playful Roast Me card.\n\nNo ads, free to use, and I'd love honest UI/UX feedback from fellow iOS folks!"
+        safePostTemplateEn: "[iOS] Di-Fi: ad-free movie & tv picker (free core + giving away 20 lifetime pro unlocks in comments)\n\nsolo dev here. built a duo mode so couples stop scrolling streaming apps for 40 minutes, plus a screenshot frame finder and mood-based 'cinema pharmacy'. no ads, core is free, drop a comment if you want a lifetime pro unlock in exchange for honest feedback."
       },
       {
         key: "androidapps",
@@ -1735,40 +1832,10 @@
         bestTimeTr: "Cumartesi (Dev Saturday) veya hafta içi 17:00 TR",
         rulesTr: [
           "Başlığın başına mutlaka [DEV] etiketi koy; koymazsan AutoModerator direkt siler.",
-          "Hesap geçmişin sadece kendi uygulamanın reklamından oluşmamalı (%90 normal kullanıcı yorumu şartı).",
-          "Google Play linkini kısa URL (bit.ly) yapma; doğrudan resmi play.google.com linkini ver ve neyin ücretli olduğunu açıkla."
+          "10:1 topluluk aktifliği kuralı çok sıkı; önce 5+ saf destek yorumu şart.",
+          "Resmi play.google.com linkini kullan, reklamsız olduğunu ve gereksiz izin istemediğini yaz."
         ],
-        safePostTemplateEn: "[DEV] Di-Fi — Ad-free movie & TV picker with Duo Mode for couples and Frame Finder from screenshots\n\nHi r/androidapps! I built Di-Fi as a solo dev to solve the nightly 'what should we watch?' stalemate without Tinder-style endless swiping. Two people can pair with a room code (or use one phone) to get instant shared picks + taste match %, or upload any screenshot to identify a movie.\n\nCore features are free and completely ad-free. Happy to hear any feedback or feature ideas!"
-      },
-      {
-        key: "SideProject",
-        name: "r/SideProject",
-        stageTr: "1. Kapı",
-        minKarma: 20,
-        minAgeDays: 7,
-        minComments: 3,
-        bestTimeTr: "Salı–Perşembe 16:00–20:00 TR",
-        rulesTr: [
-          "Satış/reklam dili yerine 'kendi problemimi çözdüm, ne öğrendim, fikirlerinizi merak ediyorum' tonu kullan.",
-          "Paylaşmadan önce 3 farklı geliştiricinin projesine samimi geri bildirim bırak — topluluk geçmişine bakıyorlar.",
-          "Kısa bir ekran kaydı veya 2–3 temiz ekran görüntüsüyle paylaş (sadece link atılan postlar tutmaz)."
-        ],
-        safePostTemplateEn: "I built an app so my partner and I stop letting dinner get cold while choosing a movie (Duo Mode + Frame Finder)\n\nBuilt Di-Fi solo with React Native/Expo. Every Friday we wasted 40 minutes scrolling streaming apps, so I made a Duo Mode that compares both tastes and finds exact overlaps in 10 seconds, plus a screenshot-to-movie finder and a 'Roast my movie taste' card.\n\nWould love brutal feedback on the onboarding and concept!"
-      },
-      {
-        key: "IndieApps",
-        name: "r/IndieApps",
-        stageTr: "1. Kapı",
-        minKarma: 15,
-        minAgeDays: 7,
-        minComments: 2,
-        bestTimeTr: "Her gün 17:00–21:00 TR",
-        rulesTr: [
-          "Bağımsız geliştirici dostu — en hızlı onay alacağın ilk lansman kapısı.",
-          "Uygulamanın tek cümlelik farkını (İki Kişilik Mod & Kareden Bul) + 15 sn demo videoyu ekle.",
-          "Öncesinde 2 bağımsız uygulamaya destek yorumu bırakman etkileşimi ciddi artırır."
-        ],
-        safePostTemplateEn: "Just shipped Di-Fi — a clean, ad-free movie picker with Duo Mode for couples & screenshot Frame Finder (iOS & Android)\n\nSolo indie dev here! Built this to end the 40-minute 'what do we watch tonight?' loop. You can match movie tastes with a partner in 10 seconds, identify a movie from a single frame, or let AI playfully roast your watch history.\n\nFree to try, no ads. Any feedback is super appreciated!"
+        safePostTemplateEn: "[DEV] Di-Fi - lightweight, ad-free movie & tv picker with duo mode and screenshot frame finder\n\nsolo dev here. built this to end the nightly 'what should we watch' stalemate without endless swiping. free core, zero ads, no weird permissions. happy to share promo unlocks for honest feedback."
       },
       {
         key: "AppHookup",
@@ -1779,26 +1846,57 @@
         minComments: 3,
         bestTimeTr: "Cuma–Cumartesi (1 Ay Ücretsiz Apple Offer Code ile)",
         rulesTr: [
-          "SADECE gerçek ücretsiz/indirim kampanyası kabul edilir (normal uygulama tanıtımı ANINDA silinir!).",
-          "Zorunlu başlık formatı: [iOS] [Di-Fi: Movie & TV Picker] [$2.99 -> Free for 1 Month] [Açıklama].",
-          "Apple App Store Connect üzerinden oluşturduğun 1 Ay Ücretsiz Offer Code linkini paylaş ve kod adedini/bitiş tarihini yaz."
+          "SADECE gerçek fiyat düşüşü ($2.99 -> Free) veya ücretsiz Offer Code kampanyası kabul edilir!",
+          "Zorunlu başlık formatı: [iOS] [Di-Fi: Movie & TV Picker] [1 Month Pro $2.99 -> Free] [Kısa açıklama].",
+          "Apple App Store Connect üzerinden oluşturduğun Offer Code linkini ve bitiş tarihini yaz."
         ],
-        safePostTemplateEn: "[iOS] [Di-Fi: Movie & TV Picker] [1 Month Pro $2.99 -> Free] [Duo Mode movie matcher for couples, Frame Finder & Cinema Pharmacy]"
+        safePostTemplateEn: "[iOS] [Di-Fi: Movie & TV Picker] [1 Month Pro $2.99 -> Free] [Duo mode movie matcher for couples, screenshot frame finder & cinema pharmacy]"
       }
     ];
+
+    function getEffectiveAgeDays(tr) {
+      if (tr && Number.isFinite(tr.accountCreatedMs) && tr.accountCreatedMs > 0) {
+        return Math.max(0, Math.floor((Date.now() - tr.accountCreatedMs) / 86400000));
+      }
+      return Math.max(0, Number(tr?.ageDays || 0));
+    }
 
     function getRedditTracker() {
       try {
         const parsed = JSON.parse(localStorage.getItem("difi_reddit_tracker") || "{}");
-        return {
+        const subComments = parsed.subComments || {};
+        let mutated = false;
+
+        // Migrate legacy IndieApps casing to joined key indieapps
+        if (Number.isFinite(subComments.IndieApps) && !Number.isFinite(subComments.indieapps)) {
+          subComments.indieapps = subComments.IndieApps;
+          delete subComments.IndieApps;
+          mutated = true;
+        }
+
+        const rawAge = Number.isFinite(parsed.ageDays) ? parsed.ageDays : 0;
+        let accountCreatedMs = Number.isFinite(parsed.accountCreatedMs) && parsed.accountCreatedMs > 0
+          ? parsed.accountCreatedMs
+          : null;
+
+        // Auto-migrate existing users so account age ticks +1 every 24h automatically from now on
+        if (!accountCreatedMs && (rawAge > 0 || parsed.karma > 0 || Object.keys(subComments).length > 0)) {
+          accountCreatedMs = Date.now() - rawAge * 86400000;
+          mutated = true;
+        }
+
+        const tr = {
           karma: Number.isFinite(parsed.karma) ? parsed.karma : 0,
-          ageDays: Number.isFinite(parsed.ageDays) ? parsed.ageDays : 0,
-          subComments: parsed.subComments || {},
+          ageDays: rawAge,
+          accountCreatedMs,
+          subComments,
           doneIds: Array.isArray(parsed.doneIds) ? parsed.doneIds : [],
           dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : []
         };
+        if (mutated) saveRedditTracker(tr);
+        return tr;
       } catch {
-        return { karma: 0, ageDays: 0, subComments: {}, doneIds: [], dismissedIds: [] };
+        return { karma: 0, ageDays: 0, accountCreatedMs: null, subComments: {}, doneIds: [], dismissedIds: [] };
       }
     }
 
@@ -1808,22 +1906,25 @@
 
     function saveRedditProfile() {
       const tr = getRedditTracker();
+      const enteredAge = Math.max(0, parseInt(document.getElementById("rpAge").value || "0", 10) || 0);
       tr.karma = Math.max(0, parseInt(document.getElementById("rpKarma").value || "0", 10) || 0);
-      tr.ageDays = Math.max(0, parseInt(document.getElementById("rpAge").value || "0", 10) || 0);
+      tr.ageDays = enteredAge;
+      tr.accountCreatedMs = Date.now() - enteredAge * 86400000;
       saveRedditTracker(tr);
       renderRedditReadiness();
       if (currentState) renderHome(currentState);
-      toast("Reddit hesap durumu güncellendi.");
+      toast("Kaydedildi — hesap yaşın artık her gün otomatik +1 artacak ✓");
     }
 
     function calcSubStatus(rule, tr) {
+      const effectiveAge = getEffectiveAgeDays(tr);
       const comments = Number(tr.subComments[rule.key] || 0);
       const karmaLeft = Math.max(0, rule.minKarma - tr.karma);
-      const ageLeft = Math.max(0, rule.minAgeDays - tr.ageDays);
+      const ageLeft = Math.max(0, rule.minAgeDays - effectiveAge);
       const commentsLeft = Math.max(0, rule.minComments - comments);
 
       const karmaPct = Math.min(1, tr.karma / Math.max(1, rule.minKarma));
-      const agePct = Math.min(1, tr.ageDays / Math.max(1, rule.minAgeDays));
+      const agePct = Math.min(1, effectiveAge / Math.max(1, rule.minAgeDays));
       const comPct = Math.min(1, comments / Math.max(1, rule.minComments));
       const pct = Math.round(((karmaPct + agePct + comPct) / 3) * 100);
       const ready = karmaLeft === 0 && ageLeft === 0 && commentsLeft === 0;
@@ -1833,7 +1934,7 @@
       if (karmaLeft > 0) missingParts.push(`${karmaLeft} karma`);
       if (ageLeft > 0) missingParts.push(`${ageLeft} gün hesap yaşı`);
 
-      return { comments, karmaLeft, ageLeft, commentsLeft, pct, ready, missingParts };
+      return { comments, effectiveAge, karmaLeft, ageLeft, commentsLeft, pct, ready, missingParts };
     }
 
     function adjustSubComment(subKey, delta) {
@@ -1926,22 +2027,63 @@
           toast(`${matchedRule.name} (+1) işlendi! Kalan: ${st.missingParts.join(", ")}.`);
         }
       } else {
-        const iosRule = SUBREDDIT_RULES[0];
+        const iosRule = SUBREDDIT_RULES.find(r => r.key === "iosapps") || SUBREDDIT_RULES[0];
         const iosSt = calcSubStatus(iosRule, tr);
-        const sideRule = SUBREDDIT_RULES[2];
+        const sideRule = SUBREDDIT_RULES.find(r => r.key === "SideProject") || SUBREDDIT_RULES[0];
         const sideSt = calcSubStatus(sideRule, tr);
         toast(
-          `Karma yorumu (+1) işlendi! r/iosapps: ${iosSt.karmaLeft} karma, r/SideProject: ${sideSt.karmaLeft} karma kaldı.`
+          `Karma yorumu (+1) işlendi! r/SideProject: ${sideSt.karmaLeft} karma, r/iosapps: ${iosSt.karmaLeft} karma kaldı.`
         );
       }
     }
 
+    function renderJoinedCommunities() {
+      const bar = document.getElementById("joinedCommunitiesBar");
+      if (!bar) return;
+      const launchSubs = JOINED_COMMUNITIES.filter(c => c.role === "launch");
+      const filmSubs = JOINED_COMMUNITIES.filter(c => c.role === "film");
+      const otherSubs = JOINED_COMMUNITIES.filter(c => c.role === "other");
+
+      const pill = (c, cls) =>
+        `<a class="tag ${cls}" href="https://www.reddit.com/r/${encodeURIComponent(c.key)}/" target="_blank" rel="noopener" style="text-decoration:none;">r/${escapeHtml(c.key)}</a>`;
+
+      bar.innerHTML = `
+        <details class="archive-drawer" style="margin:0;">
+          <summary style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <span>Kayıtlı Reddit Toplulukların (<strong>${JOINED_COMMUNITIES.length}</strong> üye olunan · <strong>${launchSubs.length}</strong> Lansman Kapısı · <strong>${filmSubs.length}</strong> Film/Dizi)</span>
+            <span style="font-size:11.5px; color:var(--text-tertiary);">Bot bu toplulukların diline ve kurallarına göre tarar</span>
+          </summary>
+          <div style="padding:12px 14px 14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:10px;">
+            <div>
+              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Lansman &amp; Geliştirici Kapıları (${launchSubs.length})</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${launchSubs.map(c => pill(c, "tag-gold")).join("")}</div>
+            </div>
+            <div>
+              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Film &amp; Dizi Karma Toplulukları (${filmSubs.length})</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${filmSubs.map(c => pill(c, "tag-ok")).join("")}</div>
+            </div>
+            <div>
+              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Diğer Üye Olduğun Topluluklar (${otherSubs.length})</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${otherSubs.map(c => pill(c, "")).join("")}</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px solid var(--border);">
+              <span style="font-size:12px; color:var(--text-secondary);">Yeni bir topluluğa katıldığında Reddit'teki tam listeni buradan kontrol edebilirsin:</span>
+              <a class="btn btn-ghost btn-sm" href="https://www.reddit.com/subreddits/mine/" target="_blank" rel="noopener">Reddit Topluluklarımı Gör ↗</a>
+            </div>
+          </div>
+        </details>
+      `;
+    }
+
     function renderRedditReadiness() {
       const tr = getRedditTracker();
+      const effectiveAge = getEffectiveAgeDays(tr);
       const karmaInput = document.getElementById("rpKarma");
       const ageInput = document.getElementById("rpAge");
       if (karmaInput) karmaInput.value = tr.karma;
-      if (ageInput) ageInput.value = tr.ageDays;
+      if (ageInput) ageInput.value = effectiveAge;
+
+      renderJoinedCommunities();
 
       let readyCount = 0;
       const cardsHtml = SUBREDDIT_RULES.map(rule => {
@@ -1963,7 +2105,7 @@
             <div class="req-chips">
               <span class="req-chip ${st.commentsLeft === 0 ? "met" : ""}">Yorum ${st.comments}/${rule.minComments}</span>
               <span class="req-chip ${st.karmaLeft === 0 ? "met" : ""}">Karma ${tr.karma}/${rule.minKarma}</span>
-              <span class="req-chip ${st.ageLeft === 0 ? "met" : ""}">Yaş ${tr.ageDays}/${rule.minAgeDays}g</span>
+              <span class="req-chip ${st.ageLeft === 0 ? "met" : ""}">Yaş ${effectiveAge}/${rule.minAgeDays}g</span>
             </div>
             <div class="sub-remaining">
               ${st.ready
@@ -2001,7 +2143,8 @@
       const summary = document.getElementById("redditReadySummary");
       if (summary) {
         const totalComments = Object.values(tr.subComments).reduce((a, b) => a + Number(b || 0), 0);
-        summary.textContent = `Paylaşıma hazır: ${readyCount}/${SUBREDDIT_RULES.length} subreddit · Takip edilen topluluk yorumu: ${totalComments}`;
+        const autoAgeNote = tr.accountCreatedMs ? ` · Hesap yaşı: ${effectiveAge}g (otomatik +1/gün)` : "";
+        summary.textContent = `Paylaşıma hazır: ${readyCount}/${SUBREDDIT_RULES.length} lansman kapısı · Takip edilen yorum: ${totalComments}${autoAgeNote}`;
       }
     }
 
