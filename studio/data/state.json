@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-02T19:58:06.053Z",
+  "lastUpdated": "2027-01-02T20:25:00.014Z",
   "pendingVideo": {
     "id": "vid-1798897290421",
     "createdAt": "2027-01-02T13:41:30.705Z",
@@ -676,7 +676,133 @@
       "foundAt": "2027-01-02T19:58:05.732Z"
     }
   ],
-  "twitterOpportunities": [],
+  "twitterOpportunities": [
+    {
+      "id": "tw-1798921500014-1",
+      "language": "tr",
+      "authorHandle": "@moonlightshj",
+      "authorName": "@moonlightshj",
+      "tweetText": "Yeni yılda hangi filmi izlersek yılımız öyle geçermiş... ben ne izlesem ki? Kariyer odaklı film bulmam lazım.",
+      "url": "https://x.com/moonlightshj/status/2138938512799932904",
+      "painPointTr": "Kariyer odaklı film arayışı",
+      "suggestedReply": "Kariyer hırsı ve psikolojik baskı için Whiplash ya da Nightcrawler çok iyi gider. İnsanın içindeki o başarma isteğini garip bir yerden tetikliyor.",
+      "strategyTipTr": "Spesifik tema üzerinden nokta atışı film önerisi vererek güven inşa et.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-2",
+      "language": "tr",
+      "authorHandle": "@AybasOzgur",
+      "authorName": "Bana Netfli",
+      "tweetText": "Bana Netflix'te film önerisi olan var mıdır dizi olmasın?",
+      "url": "https://x.com/AybasOzgur/status/2137196455139963151",
+      "painPointTr": "Netflix film önerisi",
+      "suggestedReply": "Netflix'te Society of the Snow (Kar Kardeşliği) son zamanlarda izlediğim en sarsıcı ve kaliteli yapımlardan biri, bakmadıysan üzmez.",
+      "strategyTipTr": "Platform kısıtlamasına uygun, popüler ama kaliteli bir filmle yanıt ver.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-3",
+      "language": "tr",
+      "authorHandle": "@baronomer10",
+      "authorName": "Baron Ömer",
+      "tweetText": "film önerisi çok acil cips kola dondurma her şey hazır film bulamiyoz. 8:21 PM · Dec 31, 2026·. 2,322. Views. 3 replies, 5 likes, 1 bookmark. @bulent33jk.",
+      "url": "https://x.com/baronomer10/status/2138732322241626123",
+      "painPointTr": "Acil film bulma krizi",
+      "suggestedReply": "Cipsler hazırsa Coherence (Paralel Evren) açın, beyinler yansın. Bu arada ne izlesem krizinden bıkıp Di-Fi diye reklamsız bi uygulama yaptım, saniyeler içinde moduna göre seçiyor aklınızda olsun.",
+      "strategyTipTr": "Acil durum vurgusuna çözüm sunup Di-Fi'yi 'kendi çözümüm' olarak tanıt.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-4",
+      "language": "tr",
+      "authorHandle": "@BilgeKulKaann",
+      "authorName": "Fredico",
+      "tweetText": "acil film önerisi lazım",
+      "url": "https://x.com/BilgeKulKaann/status/2137282356490932502",
+      "painPointTr": "Hızlı öneri ihtiyacı",
+      "suggestedReply": "Ters köşe seviyorsan Incendies (İçimdeki Yangın) direkt konuya giriyor, bayağı sağlam filmdir.",
+      "strategyTipTr": "Kısa ve net bir öneriyle etkileşim kur.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-5",
+      "language": "tr",
+      "authorHandle": "@mevsmolmynmknlr",
+      "authorName": "Azak",
+      "tweetText": "Harry Potter'ın diğer bölümlerini yayınlar mısınız yemek yerken izleyecek bir şey bulamıyorum da.",
+      "url": "https://x.com/mevsmolmynmknlr/status/2137092623596745076",
+      "painPointTr": "Yemeklik kısa içerik arayışı",
+      "suggestedReply": "Yemek yerken Modern Family ya da The Bear çok iyi akıyor, bölümler de kısa olduğu için yemeğe tam eşlik ediyor.",
+      "strategyTipTr": "Yemek yerken izleme alışkanlığına uygun kısa ve sürükleyici dizi öner.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-6",
+      "language": "en",
+      "authorHandle": "@tierneyfilms",
+      "authorName": "@tierneyfilms",
+      "tweetText": "please give me some movie recommendations i seriously feel like there is nothing to watch right now.",
+      "url": "https://x.com/tierneyfilms/status/2139177286247100848",
+      "painPointTr": "İzleyecek bir şey bulamama",
+      "suggestedReply": "Watch The Menu if you haven't yet, total wild ride. I actually built a tiny app called Di-Fi for these 'nothing to watch' moments since it picks stuff in 10 seconds.",
+      "suggestedReplyTr": "Henüz izlemediysen The Menu'ye bak, tam bir çılgınlık. Bu 'izleyecek bir şey yok' anları için 10 saniyede seçim yapan Di-Fi diye küçük bir uygulama yaptım.",
+      "strategyTipTr": "Boşluk hissini kaliteli bir filmle doldurup Di-Fi'yi bir araç olarak sun.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-7",
+      "language": "en",
+      "authorHandle": "@retrocelestial",
+      "authorName": "@retrocelestial",
+      "tweetText": "i have nothing to watch as background noise ugh.",
+      "url": "https://x.com/retrocelestial/status/2139286645782573321",
+      "painPointTr": "Arka plan gürültüsü arayışı",
+      "suggestedReply": "The Office or Community are the ultimate background noise kings for when you just want something on.",
+      "suggestedReplyTr": "The Office veya Community, sadece arka planda bir şeylerin çalmasını istediğin anlar için en iyisidir.",
+      "strategyTipTr": "İhtiyaca uygun 'konfor' dizileri önererek samimiyet kur.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-8",
+      "language": "en",
+      "authorHandle": "@Zeronelite",
+      "authorName": "@Zeronelite",
+      "tweetText": "please give me some movie recommendations i seriously feel like there is nothing to watch right now. 2:10 AM · Jan 2, 2027·. 282. Views. 6 likes. Log in or sign ...",
+      "url": "https://x.com/Zeronelite/status/2139182466984239528",
+      "painPointTr": "Gece geç saat film arayışı",
+      "suggestedReply": "Go with Parasite or Knives Out, both are impossible to look away from once they start.",
+      "suggestedReplyTr": "Parasite veya Knives Out ile devam et, başladıklarında gözünü ayırmak imkansızdır.",
+      "strategyTipTr": "Dikkat çekici ve sürükleyici iki filmle kararsızlığı gider.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-9",
+      "language": "en",
+      "authorHandle": "@saturn_films",
+      "authorName": "mel 𓂃⋆.˚",
+      "tweetText": "#filmtwt oomfies what should i watch tonight",
+      "url": "https://x.com/saturn_films/status/2139101182211850578",
+      "painPointTr": "Genel film önerisi",
+      "suggestedReply": "Decision made: Aftersun. Get some tissues ready though, it's a beautiful heartbreaker.",
+      "suggestedReplyTr": "Karar verildi: Aftersun. Ama yanına biraz mendil al, çok güzel ve duygusal bir film.",
+      "strategyTipTr": "Net bir kararla gelip filmin duygusunu belirterek merak uyandır.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    },
+    {
+      "id": "tw-1798921500014-10",
+      "language": "en",
+      "authorHandle": "@josh_wiggan",
+      "authorName": "@josh_wiggan",
+      "tweetText": "Still can't decide what to watch ffs . 1 reply, 1 like, 43 views. Log in or sign up for X. See what's happening and join the conversation.",
+      "url": "https://x.com/josh_wiggan/status/2139378151314911493",
+      "painPointTr": "Karar verememe yorgunluğu",
+      "suggestedReply": "Put on Bullet Train for pure fun. Also made an ad-free app called Di-Fi to help with this endless scrolling, it's a lifesaver when the decision fatigue hits.",
+      "suggestedReplyTr": "Saf eğlence için Bullet Train aç. Ayrıca bu bitmek bilmeyen kaydırma sorununa yardımcı olması için Di-Fi adında reklamsız bir uygulama yaptım, karar yorgunluğu vurduğunda hayat kurtarıyor.",
+      "strategyTipTr": "Kaydırma yorgunluğunu anladığını belirtip Di-Fi'yi çözüm olarak öner.",
+      "foundAt": "2027-01-02T20:25:00.014Z"
+    }
+  ],
   "gmailReplies": [
     {
       "messageId": "1a2d0e674f91642d",
