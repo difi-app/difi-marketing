@@ -2760,11 +2760,7 @@
       const pv = data.pendingVideo;
       const vArch = data.videoArchive || [];
       const rList = data.redditOpportunities || [];
-      const donePostSet = new Set(tr.donePostIds || []);
-      const dismissedPostSet = new Set(tr.dismissedPostIds || []);
-      const rPosts = (data.redditDiscussionPosts || []).filter(
-        p => !donePostSet.has(p.id) && !dismissedPostSet.has(p.id)
-      );
+      const rPosts = data.redditDiscussionPosts || [];
       const mList = data.microDmLeads || [];
       const gList = data.gmailReplies || [];
       const cList = data.socialComments || [];
