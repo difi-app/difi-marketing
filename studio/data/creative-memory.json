@@ -1,9 +1,11 @@
 {
   "recentOpeningLines": [
+    "Ailenle film izlerken o utanç anını yaşama.",
     "Yine efsane bir zaman yolculuğu filmi buldum, izleyelim mi?",
     "Yemekler buz gibi oldu hâlâ film seçemiyoruz!"
   ],
   "recentHookArchetypes": [
+    "contrarian_callout",
     "mid_argument_drop"
   ],
   "recentListMovies": [
@@ -35,5 +37,5 @@
   "recentListOpeningLines": [
     "Bunu hemen kaydet; özellikle 5. filmin sonuna kimse inanmıyor!"
   ],
-  "updatedAt": "2027-01-02T08:18:45.617Z"
+  "updatedAt": "2027-01-02T13:40:11.119Z"
 }
