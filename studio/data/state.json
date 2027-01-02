@@ -1,30 +1,31 @@
 {
-  "lastUpdated": "2027-01-02T09:36:16.758Z",
-  "pendingVideo": {
-    "id": "vid-1798877925853",
-    "createdAt": "2027-01-02T08:18:46.234Z",
-    "featureId": "list",
-    "featureNameTr": "Film Afişli 5'li Liste Reels",
-    "characters": "Di-Fi & 5 Film",
-    "backgroundScene": "cinema_lobby",
-    "hookTitle": "FİNALİYLE BEYİN YAKAN 5 TERS KÖŞE FİLM",
-    "socialCaptionTr": "Final sahnelerinde ağzınız açık kalacak! Listeyi kaybetmemek için hemen kaydet. Aralarından izlediğin var mı, favorini yorumda yaz 👇",
-    "firstCommentTr": "🎬 Videodaki 5 Film:\n\n1. Görünmeyen Misafir (2016 · IMDb 8.0) — Başarılı bir iş adamının cinayetle suçlandığı davada, gerçekler adım adım ama şaşırtıcı bir şekilde çözülüyor.\n2. Zindan Adası (2010 · IMDb 8.2) — Kaybolan bir hastayı arayan dedektifin kendi geçmişiyle yüzleştiği, atmosferiyle büyüleyen bir başyapıt.\n3. Kimlik (2003 · IMDb 7.3) — Bir motelde kısılan yabancıların birer birer ölmesiyle başlayan gerilim, akılalmaz bir finale bağlanıyor.\n4. Prestij (2006 · IMDb 8.5) — Viktorya dönemi Londra'sında hırs ve intikam üzerine kurulu, son dakikasıyla her şeyi değiştiren dahi bir kurgu.\n5. Ceset (2012 · IMDb 7.6) — Eşinin ölümü sonrası cesedin aniden kaybolmasıyla başlayan süreç, her saniyesinde sizi defalarca yanıltacak.\n\n✨ Senin zevkine göre nokta atışı öneriler ve İki Kişilik Mod için Di-Fi'yı profilden ücretsiz indirebilirsin. Aralarından izlediğin var mı?",
-    "hashtags": [
-      "#DiFi",
-      "#filmönerileri",
-      "#gerilim",
-      "#tersköşe",
-      "#sinemakeyfi"
-    ],
-    "recommendedScheduleUtc": "2027-01-03T12:30:00.000Z",
-    "recommendedScheduleTr": "03.01.2027 15:30 (TR)",
-    "recommendedReasonTr": "Öğleden sonra keşif & kaydetme zirvesi (TR · çakışmasız boş slot)",
-    "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798877925853.mp4",
-    "mediaRelPath": "./media/vid-1798877925853.mp4",
-    "status": "pending_approval"
-  },
+  "lastUpdated": "2027-01-02T09:36:56.085Z",
+  "pendingVideo": null,
   "videoArchive": [
+    {
+      "id": "vid-1798877925853",
+      "createdAt": "2027-01-02T08:18:46.234Z",
+      "featureId": "list",
+      "featureNameTr": "Film Afişli 5'li Liste Reels",
+      "characters": "Di-Fi & 5 Film",
+      "backgroundScene": "cinema_lobby",
+      "hookTitle": "FİNALİYLE BEYİN YAKAN 5 TERS KÖŞE FİLM",
+      "socialCaptionTr": "Final sahnelerinde ağzınız açık kalacak! Listeyi kaybetmemek için hemen kaydet. Aralarından izlediğin var mı, favorini yorumda yaz 👇",
+      "firstCommentTr": "🎬 Videodaki 5 Film:\n\n1. Görünmeyen Misafir (2016 · IMDb 8.0) — Başarılı bir iş adamının cinayetle suçlandığı davada, gerçekler adım adım ama şaşırtıcı bir şekilde çözülüyor.\n2. Zindan Adası (2010 · IMDb 8.2) — Kaybolan bir hastayı arayan dedektifin kendi geçmişiyle yüzleştiği, atmosferiyle büyüleyen bir başyapıt.\n3. Kimlik (2003 · IMDb 7.3) — Bir motelde kısılan yabancıların birer birer ölmesiyle başlayan gerilim, akılalmaz bir finale bağlanıyor.\n4. Prestij (2006 · IMDb 8.5) — Viktorya dönemi Londra'sında hırs ve intikam üzerine kurulu, son dakikasıyla her şeyi değiştiren dahi bir kurgu.\n5. Ceset (2012 · IMDb 7.6) — Eşinin ölümü sonrası cesedin aniden kaybolmasıyla başlayan süreç, her saniyesinde sizi defalarca yanıltacak.\n\n✨ Senin zevkine göre nokta atışı öneriler ve İki Kişilik Mod için Di-Fi'yı profilden ücretsiz indirebilirsin. Aralarından izlediğin var mı?",
+      "hashtags": [
+        "#DiFi",
+        "#filmönerileri",
+        "#gerilim",
+        "#tersköşe",
+        "#sinemakeyfi"
+      ],
+      "recommendedScheduleUtc": "2027-01-03T12:30:00.000Z",
+      "recommendedScheduleTr": "03.01.2027 15:30 (TR)",
+      "recommendedReasonTr": "Öğleden sonra keşif & kaydetme zirvesi (TR · çakışmasız boş slot)",
+      "videoUrl": "https://difi-app.github.io/difi-marketing/media/vid-1798877925853.mp4",
+      "mediaRelPath": "./media/vid-1798877925853.mp4",
+      "status": "published"
+    },
     {
       "id": "vid-1798833106492",
       "createdAt": "2027-01-01T19:51:46.966Z",
@@ -167,6 +168,27 @@
     }
   ],
   "publishedHistory": [
+    {
+      "id": "vid-1798877925853",
+      "publishedAt": "2027-01-02T09:36:56.085Z",
+      "featureNameTr": "Film Afişli 5'li Liste Reels",
+      "hookTitle": "FİNALİYLE BEYİN YAKAN 5 TERS KÖŞE FİLM",
+      "scheduledForTr": "03.01.2027 15:30 (TR)",
+      "channels": [
+        {
+          "service": "tiktok",
+          "status": "scheduled"
+        },
+        {
+          "service": "instagram",
+          "status": "scheduled"
+        },
+        {
+          "service": "youtube",
+          "status": "notify_scheduled"
+        }
+      ]
+    },
     {
       "id": "vid-1798833106492",
       "publishedAt": "2027-01-01T19:53:53.926Z",
