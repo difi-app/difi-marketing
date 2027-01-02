@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-02T09:12:50.744Z",
+  "lastUpdated": "2027-01-02T09:25:50.637Z",
   "pendingVideo": {
     "id": "vid-1798877925853",
     "createdAt": "2027-01-02T08:18:46.234Z",
@@ -567,7 +567,8 @@
     "1a2d1fea654ccd45",
     "1a2d383281204092",
     "1a2d350bf6070b35",
-    "1a2d34aa744c32fa"
+    "1a2d34aa744c32fa",
+    "1a2d522a315fe71c"
   ],
   "aiBrain": {
     "analyzedAt": "2027-01-01T13:32:44.114Z",
@@ -873,7 +874,7 @@
       "subject": "Sinema Sohbetleri ve bağımsız sinema üzerine",
       "previewTr": "Sinema Sohbetleri kanalınız için Di-Fi uygulamasını incelemeniz ve ömür boyu ücretsiz Pro hediyemi almanız dileğiyle.",
       "draftCreated": true,
-      "status": "sent"
+      "status": "draft"
     },
     {
       "id": "outreach-1798755663588-3",
