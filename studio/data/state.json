@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2027-01-02T09:25:50.637Z",
+  "lastUpdated": "2027-01-02T09:36:16.758Z",
   "pendingVideo": {
     "id": "vid-1798877925853",
     "createdAt": "2027-01-02T08:18:46.234Z",
@@ -716,7 +716,7 @@
       "previewTr": "FilmYorumlari ekibi için hazırladığım, Di-Fi'ın İki Kişilik Mod özelliğini öne çıkaran samimi bir tanışma e-postası.",
       "draftCreated": true,
       "draftId": "r3076883610202735744",
-      "status": "draft"
+      "status": "sent"
     },
     {
       "id": "outreach-1798877503103-2",
@@ -731,7 +731,7 @@
       "previewTr": "Bağımsız film keşif uygulaması Di-Fi ve İki Kişilik Mod özelliği üzerine kısa bir iş birliği önerisi.",
       "draftCreated": true,
       "draftId": "r-367158808960987432",
-      "status": "draft"
+      "status": "sent"
     },
     {
       "id": "outreach-1798877510798-3",
@@ -746,7 +746,7 @@
       "previewTr": "Podcastteki son analizler üzerine kısa bir sohbet ve bağımsız bir geliştiriciden hediye Di-Fi Pro teklifi.",
       "draftCreated": true,
       "draftId": "r1348242571868447149",
-      "status": "draft"
+      "status": "sent"
     },
     {
       "id": "outreach-1798877515886-4",
@@ -761,7 +761,7 @@
       "previewTr": "Di-Fi’ın kişiselleştirilmiş film önerileri sunan Cinema Pharmacy özelliğini tanıtan ve ömür boyu üyelik teklif eden bir e-posta.",
       "draftCreated": true,
       "draftId": "r-4625200973500524247",
-      "status": "draft"
+      "status": "sent"
     },
     {
       "id": "outreach-1798877566352-5",
@@ -776,7 +776,7 @@
       "previewTr": "Sinema Bloğu ekibine Di-Fi uygulamasındaki Duo Mode özelliğini ve ortak izleme listesi oluşturma kolaylığını tanıtan bir e-posta.",
       "draftCreated": true,
       "draftId": "r502702259031227568",
-      "status": "draft"
+      "status": "sent"
     },
     {
       "id": "outreach-1798791883403-1",
@@ -874,7 +874,7 @@
       "subject": "Sinema Sohbetleri ve bağımsız sinema üzerine",
       "previewTr": "Sinema Sohbetleri kanalınız için Di-Fi uygulamasını incelemeniz ve ömür boyu ücretsiz Pro hediyemi almanız dileğiyle.",
       "draftCreated": true,
-      "status": "draft"
+      "status": "sent"
     },
     {
       "id": "outreach-1798755663588-3",
