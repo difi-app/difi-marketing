@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Di-Fi — İndir (iOS &amp; Android)</title>
-  <meta name="description" content="Ne izleyeceğine saniyeler içinde karar ver. İki Kişilik Mod, Kareden Bul ve Sinema Eczanesi — reklamsız film & dizi keşif uygulaması." />
+  <title>Di-Fi — Download (iOS &amp; Android)</title>
+  <meta name="description" content="Pick what to watch in 10 seconds. Duo Mode for couples, Frame Finder &amp; Cinema Pharmacy — completely ad-free movie &amp; TV picker." />
+  <meta property="og:title" content="Di-Fi — Ad-Free Movie &amp; TV Picker (iOS &amp; Android)" />
+  <meta property="og:description" content="End the 40-minute 'what should we watch?' debate. Duo Mode for couples, screenshot Frame Finder &amp; mood-based Cinema Pharmacy." />
   <link rel="icon" type="image/png" href="../assets/favicon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,6 +34,7 @@
       -webkit-font-smoothing: antialiased;
     }
     .card {
+      position: relative;
       width: 100%;
       max-width: 420px;
       background: var(--surface);
@@ -40,6 +43,32 @@
       padding: 32px 26px;
       text-align: center;
       box-shadow: 0 28px 80px rgba(0, 0, 0, 0.6);
+    }
+    .lang-switch {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: inline-flex;
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .lang-btn.active {
+      background: rgba(201, 166, 107, 0.16);
+      color: var(--gold);
     }
     .logo {
       width: 72px;
@@ -111,28 +140,32 @@
 </head>
 <body>
   <main class="card">
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button id="btnLangEn" class="lang-btn active" type="button">EN</button>
+      <button id="btnLangTr" class="lang-btn" type="button">TR</button>
+    </div>
     <img class="logo" src="../assets/difi-logo.png" alt="Di-Fi" />
     <h1>Di-Fi</h1>
-    <p class="tagline">
-      Akşam "ne izlesek?" tartışmasına 10 saniyede son. İki Kişilik Mod, Kareden Bul ve Sinema Eczanesi — tamamen reklamsız.
+    <p id="taglineText" class="tagline">
+      End the 40-minute "what should we watch?" debate in 10 seconds. Duo Mode for couples, Frame Finder &amp; Cinema Pharmacy — completely ad-free.
     </p>
     <div id="redirectStatus" class="status"></div>
     <div class="btn-stack">
       <a id="iosBtn" class="store-btn btn-ios" href="https://apps.apple.com/app/di-fi-movie-tv-picker/id6787391716">
-        App Store'dan İndir (iPhone &amp; iPad)
+        Download on the App Store (iPhone &amp; iPad)
       </a>
       <a id="androidBtn" class="store-btn btn-android" href="https://play.google.com/store/apps/details?id=com.serifdemir.difiapp">
-        Google Play'den İndir (Android)
+        Get it on Google Play (Android)
       </a>
     </div>
-    <div class="features">
-      <span>İki Kişilik Mod</span>
+    <div id="featuresRow" class="features">
+      <span>Duo Mode</span>
       <span>·</span>
-      <span>Kareden Bul</span>
+      <span>Frame Finder</span>
       <span>·</span>
-      <span>Sinema Eczanesi</span>
+      <span>Cinema Pharmacy</span>
       <span>·</span>
-      <span>Reklamsız</span>
+      <span>Ad-Free</span>
     </div>
   </main>
 
@@ -143,19 +176,65 @@
       const ua = navigator.userAgent || "";
       const params = new URLSearchParams(window.location.search);
       const skipRedirect = params.get("stay") === "1";
-      const statusEl = document.getElementById("redirectStatus");
+
+      const COPY = {
+        en: {
+          title: "Di-Fi — Download (iOS & Android)",
+          tagline: 'End the 40-minute "what should we watch?" debate in 10 seconds. Duo Mode for couples, Frame Finder & Cinema Pharmacy — completely ad-free.',
+          iosBtn: "Download on the App Store (iPhone & iPad)",
+          androidBtn: "Get it on Google Play (Android)",
+          features: ["Duo Mode", "Frame Finder", "Cinema Pharmacy", "Ad-Free"],
+          redirectIos: "Redirecting to the App Store...",
+          redirectAndroid: "Redirecting to Google Play...",
+          chooseStore: "Choose your store below:"
+        },
+        tr: {
+          title: "Di-Fi — İndir (iOS & Android)",
+          tagline: 'Akşam "ne izlesek?" tartışmasına 10 saniyede son. İki Kişilik Mod, Kareden Bul ve Sinema Eczanesi — tamamen reklamsız.',
+          iosBtn: "App Store'dan İndir (iPhone & iPad)",
+          androidBtn: "Google Play'den İndir (Android)",
+          features: ["İki Kişilik Mod", "Kareden Bul", "Sinema Eczanesi", "Reklamsız"],
+          redirectIos: "App Store'a yönlendiriliyorsun...",
+          redirectAndroid: "Google Play'e yönlendiriliyorsun...",
+          chooseStore: "Cihazına uygun mağazayı seç:"
+        }
+      };
 
       const isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
       const isAndroid = /Android/i.test(ua);
+      let currentLang = params.get("lang") === "tr" ? "tr" : "en";
+
+      function applyLang(lang) {
+        currentLang = lang === "tr" ? "tr" : "en";
+        const c = COPY[currentLang];
+        document.documentElement.lang = currentLang;
+        document.title = c.title;
+        document.getElementById("taglineText").textContent = c.tagline;
+        document.getElementById("iosBtn").textContent = c.iosBtn;
+        document.getElementById("androidBtn").textContent = c.androidBtn;
+        document.getElementById("featuresRow").innerHTML = c.features.map(f => `<span>${f}</span>`).join("<span>·</span>");
+        document.getElementById("btnLangEn").classList.toggle("active", currentLang === "en");
+        document.getElementById("btnLangTr").classList.toggle("active", currentLang === "tr");
+
+        const statusEl = document.getElementById("redirectStatus");
+        if (!skipRedirect && isIOS) {
+          statusEl.textContent = c.redirectIos;
+        } else if (!skipRedirect && isAndroid) {
+          statusEl.textContent = c.redirectAndroid;
+        } else {
+          statusEl.textContent = c.chooseStore;
+        }
+      }
+
+      document.getElementById("btnLangEn").addEventListener("click", () => applyLang("en"));
+      document.getElementById("btnLangTr").addEventListener("click", () => applyLang("tr"));
+
+      applyLang(currentLang);
 
       if (!skipRedirect && isIOS) {
-        statusEl.textContent = "App Store'a yönlendiriliyorsun...";
         setTimeout(() => { window.location.replace(IOS_URL); }, 450);
       } else if (!skipRedirect && isAndroid) {
-        statusEl.textContent = "Google Play'e yönlendiriliyorsun...";
         setTimeout(() => { window.location.replace(ANDROID_URL); }, 450);
-      } else {
-        statusEl.textContent = "Cihazına uygun mağazayı seç:";
       }
     })();
   </script>
