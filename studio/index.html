@@ -2107,43 +2107,43 @@
         `<a class="tag ${cls}" href="https://www.reddit.com/r/${encodeURIComponent(c.key)}/" target="_blank" rel="noopener" style="text-decoration:none;">r/${escapeHtml(c.key)}</a>`;
 
       bar.innerHTML = `
-        <details class="archive-drawer" style="margin:0;">
-          <summary style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <span>Reddit Toplulukların &amp; Profil Vitrini (<strong>${JOINED_COMMUNITIES.length}</strong> kayıtlı · <strong>+${RECOMMENDED_FILM_SUBS.length}</strong> yüksek trafikli film/dizi önerisi)</span>
-            <span style="font-size:11.5px; color:var(--text-tertiary);">Bot artık Film/Dizi öncelikli tarar (10 Film + 5 Uygulama)</span>
-          </summary>
-          <div style="padding:12px 14px 14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:12px;">
-            <div style="padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:rgba(212,175,55,0.05);">
-              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
-                <span style="font-size:11.5px; font-weight:600; color:var(--gold);">Sıfır Ban Trafik Vitrini · Reddit Profil Bio'na Yapıştır</span>
-                <button class="btn btn-gold btn-sm" onclick="copyStored('${regCopy(REDDIT_BIO_SUGGESTION)}')">Bio Metnini Kopyala</button>
-              </div>
-              <div style="font-size:12px; color:var(--text-secondary);">Film yorumların beğenildikçe insanlar profiline tıklar — Settings → Profile → About kısmına bunu eklemen %100 kurallara uygundur.</div>
-            </div>
+        <div class="panel" style="margin-bottom:0; padding:16px 18px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
             <div>
-              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Katılmanı Önerdiğimiz Yüksek Trafikli Film/Dizi Toplulukları (Tıkla → Join)</div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">
-                ${RECOMMENDED_FILM_SUBS.map(c => `<a class="tag tag-gold" href="https://www.reddit.com/r/${encodeURIComponent(c.key)}/" target="_blank" rel="noopener" style="text-decoration:none;" title="${escapeHtml(c.note)}">+ r/${escapeHtml(c.key)} · ${escapeHtml(c.note)}</a>`).join("")}
-              </div>
+              <div style="font-size:13.5px; font-weight:600; color:var(--text);">Yüksek Trafikli Film/Dizi Toplulukları &amp; Profil Bio Vitrini</div>
+              <div style="font-size:12px; color:var(--text-secondary);">Bot artık <strong>10 Film/Dizi + 5 Uygulama Kapısı</strong> tarar · Aşağıdaki 5 topluluğa tıklayıp Join olabilirsin:</div>
             </div>
-            <div>
-              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Üye Olduğun Film &amp; Dizi Toplulukları (${filmSubs.length})</div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">${filmSubs.map(c => pill(c, "tag-ok")).join("")}</div>
-            </div>
-            <div>
-              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Lansman &amp; Uygulama Kapıları (${launchSubs.length})</div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">${launchSubs.map(c => pill(c, "")).join("")}</div>
-            </div>
-            <div>
-              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Diğer Üye Olduğun Topluluklar (${otherSubs.length})</div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">${otherSubs.map(c => pill(c, "")).join("")}</div>
-            </div>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px solid var(--border);">
-              <span style="font-size:12px; color:var(--text-secondary);">Film subredditlerinde doğrudan 'uygulama yaptım' postu yasaktır; sadece dert tartışması aç veya doğal yorum bırak.</span>
-              <a class="btn btn-ghost btn-sm" href="https://www.reddit.com/subreddits/mine/" target="_blank" rel="noopener">Reddit Topluluklarımı Gör ↗</a>
-            </div>
+            <button class="btn btn-gold btn-sm" onclick="copyStored('${regCopy(REDDIT_BIO_SUGGESTION)}')">Reddit Bio Metnini Kopyala</button>
           </div>
-        </details>
+
+          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">
+            ${RECOMMENDED_FILM_SUBS.map(c => `<a class="tag tag-gold" href="https://www.reddit.com/r/${encodeURIComponent(c.key)}/" target="_blank" rel="noopener" style="text-decoration:none; padding:5px 10px;" title="${escapeHtml(c.note)}">+ r/${escapeHtml(c.key)} <span style="opacity:0.75;">(${escapeHtml(c.note)})</span></a>`).join("")}
+          </div>
+
+          <details style="border-top:1px solid var(--border); padding-top:10px;">
+            <summary style="cursor:pointer; font-size:12.5px; color:var(--text-secondary); font-weight:500;">
+              Kayıtlı 17 Reddit Topluluğunu Göster (${filmSubs.length} Film/Dizi · ${launchSubs.length} Uygulama Kapısı · ${otherSubs.length} Diğer)
+            </summary>
+            <div style="padding-top:12px; display:flex; flex-direction:column; gap:10px;">
+              <div>
+                <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Üye Olduğun Film &amp; Dizi Toplulukları (${filmSubs.length})</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">${filmSubs.map(c => pill(c, "tag-ok")).join("")}</div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Lansman &amp; Uygulama Kapıları (${launchSubs.length})</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">${launchSubs.map(c => pill(c, "")).join("")}</div>
+              </div>
+              <div>
+                <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Diğer Üye Olduğun Topluluklar (${otherSubs.length})</div>
+                <div style="display:flex; flex-wrap:wrap; gap:6px;">${otherSubs.map(c => pill(c, "")).join("")}</div>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:6px; border-top:1px solid var(--border);">
+                <span style="font-size:12px; color:var(--text-secondary);">Film subredditlerinde doğrudan "uygulama yaptım" postu yasaktır; sadece dert tartışması aç veya doğal yorum bırak.</span>
+                <a class="btn btn-ghost btn-sm" href="https://www.reddit.com/subreddits/mine/" target="_blank" rel="noopener">Reddit Topluluklarımı Gör ↗</a>
+              </div>
+            </div>
+          </details>
+        </div>
       `;
     }
 
@@ -3631,21 +3631,37 @@
         const repo = cfg.repo || "difi-marketing";
         const bust = Date.now();
 
-        // Sync user progress (Reddit/DM/Reminders) across Chrome, Opera, phone & work PC in parallel with state.json
+        // Fetch BOTH strongly-consistent GitHub Contents API (0ms cache!) and GitHub Pages state.json in parallel,
+        // and ALWAYS pick whichever has the newest lastUpdated timestamp (ditching stale raw.githubusercontent.com CDN!)
         const [data] = await Promise.all([
           (async () => {
-            try {
-              const rawRes = await fetch(
-                `https://raw.githubusercontent.com/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/main/studio/data/state.json?t=${bust}`,
-                { cache: "no-store" }
-              );
-              if (rawRes.ok) return await rawRes.json();
-            } catch {
-              // fallback to Pages copy
+            const apiHeaders = { "Accept": "application/vnd.github+json" };
+            if (cfg.token) apiHeaders["Authorization"] = `Bearer ${cfg.token}`;
+
+            const [apiRes, pagesRes] = await Promise.all([
+              fetch(
+                `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/studio/data/state.json?ref=main&t=${bust}`,
+                { cache: "no-store", headers: apiHeaders }
+              )
+                .then(async (r) => {
+                  if (!r.ok) return null;
+                  const meta = await r.json();
+                  return meta && meta.content ? JSON.parse(fromBase64Utf8(meta.content)) : null;
+                })
+                .catch(() => null),
+              fetch("./data/state.json?t=" + bust, { cache: "no-store" })
+                .then((r) => (r.ok ? r.json() : null))
+                .catch(() => null)
+            ]);
+
+            if (apiRes && pagesRes) {
+              const tApi = Date.parse(apiRes.lastUpdated || "") || 0;
+              const tPages = Date.parse(pagesRes.lastUpdated || "") || 0;
+              return tApi >= tPages ? apiRes : pagesRes;
             }
-            const res = await fetch("./data/state.json?t=" + bust, { cache: "no-store" });
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return await res.json();
+            if (apiRes) return apiRes;
+            if (pagesRes) return pagesRes;
+            throw new Error("State yüklenemedi");
           })(),
           pullCloudProgress().catch(() => false)
         ]);
