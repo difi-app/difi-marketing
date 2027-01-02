@@ -1011,9 +1011,9 @@
             <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
               <div class="filter-pills" id="redditFilters" style="margin-bottom:0;">
                 <button class="filter-pill active" onclick="setRedditFilter('all', this)">Tümü (<span id="rfCountAll">0</span>)</button>
-                <button class="filter-pill" onclick="setRedditFilter('app_community', this)">Geliştirici &amp; Uygulama (<span id="rfCountDev">0</span>)</button>
                 <button class="filter-pill" onclick="setRedditFilter('karma_boost', this)">Film/Dizi Karma (<span id="rfCountFilm">0</span>)</button>
                 <button class="filter-pill" onclick="setRedditFilter('natural_mention', this)">Doğal Di-Fi (<span id="rfCountNat">0</span>)</button>
+                <button class="filter-pill" onclick="setRedditFilter('app_community', this)">Uygulama Kapıları (<span id="rfCountDev">0</span>)</button>
               </div>
               <button id="redditRestoreDismissedBtn" class="btn btn-ghost btn-sm" style="display:none;" onclick="clearDismissedReddit()">Gizlenenleri Geri Al (0)</button>
             </div>
@@ -2046,6 +2046,16 @@
       }
     }
 
+    const RECOMMENDED_FILM_SUBS = [
+      { key: "TelevisionSuggestions", note: "Saf dizi öneri merkezi" },
+      { key: "NetflixBestOf", note: "Yüksek 'ne izlesem' trafiği" },
+      { key: "StreamingBestOf", note: "Tüm platformlarda ne izlesem" },
+      { key: "Letterboxd", note: "Tutkulu sinemaseverler" },
+      { key: "MovieCritic", note: "Aktif film sohbeti + hızlı karma" }
+    ];
+
+    const REDDIT_BIO_SUGGESTION = "Solo dev building Di-Fi — ad-free movie & TV picker with Duo Mode for couples & screenshot Frame Finder · https://difi-app.github.io/difi-marketing/go/";
+
     function renderJoinedCommunities() {
       const bar = document.getElementById("joinedCommunitiesBar");
       if (!bar) return;
@@ -2059,24 +2069,37 @@
       bar.innerHTML = `
         <details class="archive-drawer" style="margin:0;">
           <summary style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <span>Kayıtlı Reddit Toplulukların (<strong>${JOINED_COMMUNITIES.length}</strong> üye olunan · <strong>${launchSubs.length}</strong> Lansman Kapısı · <strong>${filmSubs.length}</strong> Film/Dizi)</span>
-            <span style="font-size:11.5px; color:var(--text-tertiary);">Bot bu toplulukların diline ve kurallarına göre tarar</span>
+            <span>Reddit Toplulukların &amp; Profil Vitrini (<strong>${JOINED_COMMUNITIES.length}</strong> kayıtlı · <strong>+${RECOMMENDED_FILM_SUBS.length}</strong> yüksek trafikli film/dizi önerisi)</span>
+            <span style="font-size:11.5px; color:var(--text-tertiary);">Bot artık Film/Dizi öncelikli tarar (10 Film + 5 Uygulama)</span>
           </summary>
-          <div style="padding:12px 14px 14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:10px;">
-            <div>
-              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Lansman &amp; Geliştirici Kapıları (${launchSubs.length})</div>
-              <div style="display:flex; flex-wrap:wrap; gap:6px;">${launchSubs.map(c => pill(c, "tag-gold")).join("")}</div>
+          <div style="padding:12px 14px 14px; border-top:1px solid var(--border); display:flex; flex-direction:column; gap:12px;">
+            <div style="padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:rgba(212,175,55,0.05);">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                <span style="font-size:11.5px; font-weight:600; color:var(--gold);">Sıfır Ban Trafik Vitrini · Reddit Profil Bio'na Yapıştır</span>
+                <button class="btn btn-gold btn-sm" onclick="copyStored('${regCopy(REDDIT_BIO_SUGGESTION)}')">Bio Metnini Kopyala</button>
+              </div>
+              <div style="font-size:12px; color:var(--text-secondary);">Film yorumların beğenildikçe insanlar profiline tıklar — Settings → Profile → About kısmına bunu eklemen %100 kurallara uygundur.</div>
             </div>
             <div>
-              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Film &amp; Dizi Karma Toplulukları (${filmSubs.length})</div>
+              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Katılmanı Önerdiğimiz Yüksek Trafikli Film/Dizi Toplulukları (Tıkla → Join)</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                ${RECOMMENDED_FILM_SUBS.map(c => `<a class="tag tag-gold" href="https://www.reddit.com/r/${encodeURIComponent(c.key)}/" target="_blank" rel="noopener" style="text-decoration:none;" title="${escapeHtml(c.note)}">+ r/${escapeHtml(c.key)} · ${escapeHtml(c.note)}</a>`).join("")}
+              </div>
+            </div>
+            <div>
+              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Üye Olduğun Film &amp; Dizi Toplulukları (${filmSubs.length})</div>
               <div style="display:flex; flex-wrap:wrap; gap:6px;">${filmSubs.map(c => pill(c, "tag-ok")).join("")}</div>
+            </div>
+            <div>
+              <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Lansman &amp; Uygulama Kapıları (${launchSubs.length})</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px;">${launchSubs.map(c => pill(c, "")).join("")}</div>
             </div>
             <div>
               <div style="font-size:11px; color:var(--text-tertiary); margin-bottom:6px; text-transform:uppercase; letter-spacing:0.04em;">Diğer Üye Olduğun Topluluklar (${otherSubs.length})</div>
               <div style="display:flex; flex-wrap:wrap; gap:6px;">${otherSubs.map(c => pill(c, "")).join("")}</div>
             </div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:4px; border-top:1px solid var(--border);">
-              <span style="font-size:12px; color:var(--text-secondary);">Yeni bir topluluğa katıldığında Reddit'teki tam listeni buradan kontrol edebilirsin:</span>
+              <span style="font-size:12px; color:var(--text-secondary);">Film subredditlerinde doğrudan 'uygulama yaptım' postu yasaktır; sadece dert tartışması aç veya doğal yorum bırak.</span>
               <a class="btn btn-ghost btn-sm" href="https://www.reddit.com/subreddits/mine/" target="_blank" rel="noopener">Reddit Topluluklarımı Gör ↗</a>
             </div>
           </div>

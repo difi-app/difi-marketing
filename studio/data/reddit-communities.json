@@ -160,6 +160,41 @@
       "cultureAndToneEn": "Direct movie/scene detectives. Short guess + 1 key matching clue ('pretty sure that's coherence (2013), the dinner party scene with the comet?')."
     },
     {
+      "key": "TelevisionSuggestions",
+      "name": "r/TelevisionSuggestions",
+      "role": "film_karma",
+      "recommendedToJoin": true,
+      "cultureAndToneEn": "Pure TV binge recommenders (sister sub to MovieSuggestions). Drop 1-2 spot-on show titles with why the tone/pacing matches OP's request. Zero fluff."
+    },
+    {
+      "key": "NetflixBestOf",
+      "name": "r/NetflixBestOf",
+      "role": "film_karma",
+      "recommendedToJoin": true,
+      "cultureAndToneEn": "Everyday streaming viewers asking what's actually worth watching tonight. Casual, blunt, relatable ('skip the top 10 trash and watch...'). Strictly no direct promo posts."
+    },
+    {
+      "key": "StreamingBestOf",
+      "name": "r/StreamingBestOf",
+      "role": "film_karma",
+      "recommendedToJoin": true,
+      "cultureAndToneEn": "Cross-platform streaming fans (Netflix/Prime/Apple TV+/Hulu). Short, direct recommendations mentioning which vibe it hits."
+    },
+    {
+      "key": "Letterboxd",
+      "name": "r/Letterboxd",
+      "role": "film_karma",
+      "recommendedToJoin": true,
+      "cultureAndToneEn": "Passionate cinephiles & list nerds. Respect film taste deeply, write casually like a movie nerd, never sound promotional or mention apps unprompted."
+    },
+    {
+      "key": "MovieCritic",
+      "name": "r/MovieCritic",
+      "role": "film_karma",
+      "recommendedToJoin": true,
+      "cultureAndToneEn": "Casual, opinionated film discussion crowd. Short hot takes or honest reactions to performances, endings, and underrated movies."
+    },
+    {
       "key": "GoogleGeminiAI",
       "name": "r/GoogleGeminiAI",
       "role": "personal_interest",
