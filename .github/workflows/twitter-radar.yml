@@ -1,0 +1,59 @@
+name: Di-Fi 10 — X (Twitter) "Ne İzlesem?" Radarı (TR & EN)
+
+on:
+  schedule:
+    # Her gün 14:30 ve 20:30 TR (11:30 ve 17:30 UTC) — akşam "ne izlesem" yoğunluğunda tarar
+    - cron: "30 11,17 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  twitter-radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install npm packages
+        run: npm ci
+
+      - name: Scan Live "What to Watch" Tweets (TR + EN)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          STUDIO_PUBLIC_URL: ${{ secrets.STUDIO_PUBLIC_URL }}
+          SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+        run: npm run twitter:radar
+
+      - name: Commit Updated Studio State
+        run: |
+          git config user.name "Di-Fi Growth Bot"
+          git config user.email "bot@difi.app"
+          git add studio/data/state.json
+          git diff --cached --quiet || git commit -m "chore(studio): X (Twitter) ne izlesem radarı güncellendi"
+          for i in 1 2 3; do
+            git pull --rebase -X theirs origin main && git push origin main && break
+            sleep 3
+          done
+
+  deploy-studio:
+    needs: twitter-radar
+    uses: ./.github/workflows/deploy-studio.yml
+    permissions:
+      contents: read
+      pages: write
+      id-token: write

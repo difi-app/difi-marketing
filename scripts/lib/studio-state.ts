@@ -168,6 +168,20 @@ export interface SocialCommentItem {
   status: "pending" | "replied";
 }
 
+export interface TwitterOpportunity {
+  id: string;
+  language: "tr" | "en";
+  authorHandle: string;
+  authorName?: string;
+  tweetText: string;
+  url: string;
+  painPointTr: string;
+  suggestedReply: string;
+  suggestedReplyTr?: string;
+  strategyTipTr: string;
+  foundAt: string;
+}
+
 export interface StudioState {
   lastUpdated: string;
   pendingVideo: PendingVideoState | null;
@@ -175,6 +189,7 @@ export interface StudioState {
   publishedHistory: PublishedHistoryEntry[];
   redditOpportunities: RedditOpportunity[];
   redditDiscussionPosts: RedditDiscussionPost[];
+  twitterOpportunities: TwitterOpportunity[];
   gmailReplies: GmailReplyItem[];
   processedGmailIds: string[];
   aiBrain: AiBrainState | null;
@@ -200,6 +215,7 @@ export function readStudioState(): StudioState {
       publishedHistory: [],
       redditOpportunities: [],
       redditDiscussionPosts: [],
+      twitterOpportunities: [],
       gmailReplies: [],
       processedGmailIds: [],
       aiBrain: null,
@@ -221,6 +237,7 @@ export function readStudioState(): StudioState {
       publishedHistory: parsed.publishedHistory ?? [],
       redditOpportunities: parsed.redditOpportunities ?? [],
       redditDiscussionPosts: parsed.redditDiscussionPosts ?? [],
+      twitterOpportunities: parsed.twitterOpportunities ?? [],
       gmailReplies: parsed.gmailReplies ?? [],
       processedGmailIds: parsed.processedGmailIds ?? [],
       aiBrain: parsed.aiBrain ?? null,
@@ -239,6 +256,7 @@ export function readStudioState(): StudioState {
       publishedHistory: [],
       redditOpportunities: [],
       redditDiscussionPosts: [],
+      twitterOpportunities: [],
       gmailReplies: [],
       processedGmailIds: [],
       aiBrain: null,

@@ -857,6 +857,14 @@
           <span class="nav-count" id="countReddit">0</span>
         </button>
 
+        <button class="nav-item" data-tab="twitter" onclick="switchTab('twitter')">
+          <span class="nav-item-left">
+            <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+            X (Twitter) Radarı
+          </span>
+          <span class="nav-count" id="countTwitter">0</span>
+        </button>
+
         <button class="nav-item" data-tab="microdm" onclick="switchTab('microdm')">
           <span class="nav-item-left">
             <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
@@ -1026,6 +1034,32 @@
           </div>
         </section>
 
+        <!-- TAB 3a: X (TWITTER) "WHAT TO WATCH" RADAR -->
+        <section id="tab-twitter" class="tab-panel">
+          <div class="section-head">
+            <p>X'te (Twitter) "ne izlesem / izleyecek bir şey bulamıyorum / can't decide what to watch" yazan gerçek kullanıcıları (TR &amp; EN) yakalar ve kısa, doğal yanıtlar hazırlar.</p>
+            <button class="btn btn-gold btn-sm" onclick="triggerWorkflow('twitter-radar.yml', {}, this, 'X Taraması Başlatıldı ✓')">
+              <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Şimdi Tara
+            </button>
+          </div>
+
+          <div class="rule-tip-box" style="margin-bottom:12px;">
+            <strong>X (Twitter) Büyüme Kuralı:</strong> Bot her gün <strong>14:30 ve 20:30 TR</strong> saatlerinde son 24 saatin gerçek "ne izlesem" tweetlerini tarar. Cevaplarda <strong>direkt URL yapıştırma</strong> (X linkli yanıtları aşağı iter) — önce 1–2 gerçek film öner, uygun olanlarda sadece <em>Di-Fi</em> adını geçir; profil bio'nda <code>/go/</code> linkin dursun.
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+            <div class="filter-pills" id="twitterFilters" style="margin-bottom:0;">
+              <button class="filter-pill active" onclick="setTwitterFilter('all', this)">Tümü (<span id="twCountAll">0</span>)</button>
+              <button class="filter-pill" onclick="setTwitterFilter('tr', this)">Türkçe (<span id="twCountTr">0</span>)</button>
+              <button class="filter-pill" onclick="setTwitterFilter('en', this)">İngilizce (<span id="twCountEn">0</span>)</button>
+            </div>
+            <button id="twitterRestoreDismissedBtn" class="btn btn-ghost btn-sm" style="display:none;" onclick="clearDismissedTwitter()">Gizlenenleri Geri Al (0)</button>
+          </div>
+
+          <div id="twitterContainer"></div>
+        </section>
+
         <!-- TAB 3b: MICRO DM (500-30K ACTIVE CREATORS) -->
         <section id="tab-microdm" class="tab-panel">
           <div class="panel">
@@ -1127,6 +1161,10 @@
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14.1 14.1 7.8 16.2 9.9 9.9 16.2 7.8"/></svg>
       <span>Reddit</span>
     </button>
+    <button data-tab="twitter" onclick="switchTab('twitter')">
+      <svg viewBox="0 0 24 24"><path d="M4 4l16 16M20 4L4 20"/></svg>
+      <span>X</span>
+    </button>
     <button data-tab="microdm" onclick="switchTab('microdm')">
       <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
       <span>DM</span>
@@ -1165,6 +1203,7 @@
     let currentState = null;
     let toastTimer = null;
     let redditFilter = "all";
+    let twitterFilter = "all";
     let microDmFilter = "pending";
     let mailView = "replies";
 
@@ -1172,7 +1211,8 @@
       home: "Genel Bakış",
       video: "Video Yayını",
       brain: "AI Performans Beyni",
-      reddit: "Reddit Karma & Aktiflik Radarı",
+      reddit: "Reddit Film/Dizi & Lansman Radarı",
+      twitter: "X (Twitter) \"Ne İzlesem?\" Radarı",
       microdm: "Mikro Üretici Keşfi & Özel DM (500–30K)",
       gmail: "Mailler & Influencer Outreach",
       history: "Yayın Geçmişi"
@@ -2379,6 +2419,12 @@
       const dismissedDms = new Set(getDismissedDmIds());
       const pendingDms = mList.filter(x => !sentDms.has(x.id) && !dismissedDms.has(x.id)).length;
       const pendingReddit = rList.filter(x => !tr.doneIds.includes(x.id)).length;
+      const twTr = getTwitterTracker();
+      const twDismissed = new Set(twTr.dismissedIds || []);
+      const twDone = new Set(twTr.doneIds || []);
+      const pendingTwitter = (data.twitterOpportunities || []).filter(
+        t => !twDismissed.has(t.id) && !twDismissed.has(t.url) && !twDone.has(t.id)
+      ).length;
       const unapprovedArchive = vArch.filter(v => v.status === "pending_approval");
       const checkedToday = new Set(getDailyCheckedReminders());
 
@@ -2441,6 +2487,18 @@
           title: `Reddit günlük hedefi: ${devCount} geliştirici + ${pendingReddit - devCount} film fırsatı hazır`,
           sub: `Bugün 8–10 temiz yorum atarak r/iosapps ve r/SideProject lansman kapısını aç.`,
           actionHtml: `<button class="btn btn-ghost btn-sm" onclick="switchTab('reddit')">Reddit'e Git</button>`,
+          dismissible: true,
+        });
+      }
+
+      if (pendingTwitter > 0 && !checkedToday.has("twitter-daily")) {
+        reminders.push({
+          key: "twitter-daily",
+          urgent: false,
+          dot: "gold",
+          title: `X (Twitter)'da "ne izlesem" diyen ${pendingTwitter} taze paylaşım hazır`,
+          sub: `14:30 ve 20:30 TR'de yenilenir — kısa doğal yanıtlarla profil bio'ndan organik indirme çek.`,
+          actionHtml: `<button class="btn btn-ghost btn-sm" onclick="switchTab('twitter')">X Radarı Aç</button>`,
           dismissible: true,
         });
       }
@@ -2562,10 +2620,17 @@
             <div class="panel-title">Hızlı Geçiş</div>
             <div class="queue-row">
               <div>
-                <div class="queue-title">Reddit Geliştirici &amp; Karma Radarı</div>
-                <div class="queue-meta">${pendingReddit} canlı yorum + ${rPosts.length} hızlı karma tartışma postu</div>
+                <div class="queue-title">Reddit Film/Dizi &amp; Lansman Radarı</div>
+                <div class="queue-meta">${pendingReddit} canlı yorum + ${rPosts.length} tartışma postu</div>
               </div>
               <button class="btn btn-primary btn-sm" onclick="switchTab('reddit')">Aç</button>
+            </div>
+            <div class="queue-row">
+              <div>
+                <div class="queue-title">X (Twitter) "Ne İzlesem?" Radarı</div>
+                <div class="queue-meta">${pendingTwitter} bekleyen TR/EN tweet · 14:30 &amp; 20:30 TR</div>
+              </div>
+              <button class="btn btn-ghost btn-sm" onclick="switchTab('twitter')">Aç</button>
             </div>
             <div class="queue-row">
               <div>
@@ -2604,7 +2669,11 @@
               <span class="dot dot-ok"></span>
             </div>
             <div class="bot-tile">
-              <div><div class="bot-name">Reddit Geliştirici &amp; Film</div><div class="bot-sched">Günde 3 kez · 11:00, 16:00, 21:00 TR</div></div>
+              <div><div class="bot-name">Reddit Film &amp; Uygulama</div><div class="bot-sched">Günde 3 kez · 11:00, 16:00, 21:00 TR</div></div>
+              <span class="dot dot-ok"></span>
+            </div>
+            <div class="bot-tile">
+              <div><div class="bot-name">X (Twitter) Ne İzlesem</div><div class="bot-sched">Günde 2 kez · 14:30 &amp; 20:30 TR</div></div>
               <span class="dot dot-ok"></span>
             </div>
             <div class="bot-tile">
@@ -2622,6 +2691,152 @@
           </div>
         </div>
       `;
+    }
+
+    function getTwitterTracker() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem("difi_twitter_tracker") || "{}");
+        return {
+          doneIds: Array.isArray(parsed.doneIds) ? parsed.doneIds : [],
+          dismissedIds: Array.isArray(parsed.dismissedIds) ? parsed.dismissedIds : []
+        };
+      } catch {
+        return { doneIds: [], dismissedIds: [] };
+      }
+    }
+
+    function saveTwitterTracker(tw, skipCloudSync = false) {
+      localStorage.setItem("difi_twitter_tracker", JSON.stringify(tw));
+      if (!skipCloudSync) scheduleCloudProgressSync();
+    }
+
+    function setTwitterFilter(filter, btnEl) {
+      twitterFilter = filter;
+      document.querySelectorAll("#twitterFilters .filter-pill").forEach(b => b.classList.remove("active"));
+      if (btnEl) btnEl.classList.add("active");
+      if (currentState) renderTwitterList(currentState.twitterOpportunities || []);
+    }
+
+    function markTwitterDone(twId) {
+      const tw = getTwitterTracker();
+      if (!tw.doneIds.includes(twId)) {
+        tw.doneIds.push(twId);
+        tw.doneIds = tw.doneIds.slice(-300);
+        saveTwitterTracker(tw);
+      }
+      if (currentState) {
+        renderTwitterList(currentState.twitterOpportunities || []);
+        renderHome(currentState);
+      }
+      toast("Tweet yanıtlandı olarak kaydedildi ✓");
+    }
+
+    function dismissTwitterOpportunity(twId, twUrl) {
+      const tw = getTwitterTracker();
+      if (twId && !tw.dismissedIds.includes(twId)) tw.dismissedIds.push(twId);
+      if (twUrl && !tw.dismissedIds.includes(twUrl)) tw.dismissedIds.push(twUrl);
+      tw.dismissedIds = tw.dismissedIds.slice(-300);
+      saveTwitterTracker(tw);
+      if (currentState) {
+        renderTwitterList(currentState.twitterOpportunities || []);
+        renderHome(currentState);
+      }
+      toast("Tweet listeden kaldırıldı.");
+    }
+
+    function clearDismissedTwitter() {
+      const tw = getTwitterTracker();
+      tw.dismissedIds = [];
+      saveTwitterTracker(tw);
+      if (currentState) {
+        renderTwitterList(currentState.twitterOpportunities || []);
+        renderHome(currentState);
+      }
+      toast("Gizlenen tweetler geri getirildi.");
+    }
+
+    function renderTwitterList(tList) {
+      const el = document.getElementById("twitterContainer");
+      const tw = getTwitterTracker();
+      const dismissedSet = new Set(tw.dismissedIds || []);
+      const doneSet = new Set(tw.doneIds || []);
+
+      const visibleAll = (tList || []).filter(t => !dismissedSet.has(t.id) && !dismissedSet.has(t.url));
+      const openAll = visibleAll.filter(t => !doneSet.has(t.id));
+      const doneAll = visibleAll.filter(t => doneSet.has(t.id));
+      const hiddenCount = (tList || []).length - visibleAll.length;
+
+      const sideTw = document.getElementById("countTwitter");
+      if (sideTw) sideTw.textContent = String(openAll.length);
+      const cAll = document.getElementById("twCountAll");
+      const cTr = document.getElementById("twCountTr");
+      const cEn = document.getElementById("twCountEn");
+      if (cAll) cAll.textContent = String(openAll.length);
+      if (cTr) cTr.textContent = String(openAll.filter(t => t.language === "tr").length);
+      if (cEn) cEn.textContent = String(openAll.filter(t => t.language === "en").length);
+
+      const restoreBtn = document.getElementById("twitterRestoreDismissedBtn");
+      if (restoreBtn) {
+        if (hiddenCount > 0) {
+          restoreBtn.style.display = "inline-flex";
+          restoreBtn.textContent = `Gizlenenleri Geri Al (${hiddenCount})`;
+        } else {
+          restoreBtn.style.display = "none";
+        }
+      }
+
+      if (!el) return;
+
+      const filtered = twitterFilter === "all"
+        ? openAll
+        : openAll.filter(t => t.language === twitterFilter);
+
+      const openHtml = filtered.length === 0
+        ? `<div class="empty-state"><h3>Bu filtrede bekleyen X (Twitter) fırsatı yok</h3><p>Sağ üstten <strong>Şimdi Tara</strong> butonuna basabilir veya 14:30 / 20:30 TR otomatik taramasını bekleyebilirsin.</p></div>`
+        : filtered.map(t => {
+          const isEn = t.language === "en";
+          return `
+            <article class="item-card">
+              <div class="item-top">
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <span class="tag tag-gold">${escapeHtml(t.authorHandle)}</span>
+                  <span class="tag ${isEn ? "" : "tag-ok"}">${isEn ? "İngilizce" : "Türkçe"}</span>
+                  <span class="tag">${escapeHtml(t.painPointTr || "Ne izlesem")}</span>
+                </div>
+              </div>
+              <h3 class="item-title" style="font-size:14.5px; font-weight:500;">"${escapeHtml(t.tweetText)}"</h3>
+              ${t.strategyTipTr ? `<div class="rule-tip-box">${escapeHtml(t.strategyTipTr)}</div>` : ""}
+              <label class="field-label">Kopyalanacak X Cevabı</label>
+              <div class="quote-block">${escapeHtml(t.suggestedReply)}</div>
+              ${t.suggestedReplyTr ? `<div class="translation-line">${escapeHtml(t.suggestedReplyTr)}</div>` : ""}
+              <div class="item-actions">
+                <button class="btn btn-primary btn-sm" onclick="copyStored('${regCopy(t.suggestedReply)}')">Cevabı Kopyala</button>
+                <a class="btn btn-ghost btn-sm" href="${escapeHtml(t.url)}" target="_blank" rel="noopener">X'te Aç</a>
+                <button class="btn btn-gold btn-sm" onclick="markTwitterDone('${escapeHtml(t.id)}')">Yanıtladım ✓</button>
+                <button class="btn btn-ghost btn-sm" style="margin-left:auto; color:var(--text-tertiary);" onclick="dismissTwitterOpportunity('${escapeHtml(t.id)}', '${escapeHtml(t.url)}')" title="Listeden gizle">✕ Kaldır</button>
+              </div>
+            </article>
+          `;
+        }).join("");
+
+      const doneDrawer = doneAll.length > 0
+        ? `<details style="margin-top:16px; border:1px solid var(--border); border-radius:12px; background:var(--surface); padding:12px 16px;">
+            <summary style="cursor:pointer; font-size:13px; color:var(--text-secondary); font-weight:500;">Yanıtlanan X (Twitter) Geçmişi (${doneAll.length})</summary>
+            <div style="margin-top:12px;">
+              ${doneAll.map(t => `
+                <div class="history-row" style="padding:10px 0;">
+                  <div>
+                    <div class="history-title" style="font-size:13px;">${escapeHtml(t.authorHandle)} · "${escapeHtml(t.tweetText.slice(0, 85))}"</div>
+                    <div class="page-meta" style="margin:2px 0 0;"><a href="${escapeHtml(t.url)}" target="_blank" rel="noopener" style="color:var(--text-tertiary);">X bağlantısı</a></div>
+                  </div>
+                  <span class="status-chip"><span class="dot dot-ok"></span>Yanıtlandı ✓</span>
+                </div>
+              `).join("")}
+            </div>
+          </details>`
+        : "";
+
+      el.innerHTML = openHtml + doneDrawer;
     }
 
     function renderRedditList(rList) {
@@ -2911,6 +3126,9 @@
       renderRedditList(rList);
       renderRedditDiscussionPosts(rPosts);
 
+      // 3a. X (Twitter) Radar
+      renderTwitterList(data.twitterOpportunities || []);
+
       // 3b. Micro DM Leads (500-30K)
       renderMicroDmList(mList);
 
@@ -3128,6 +3346,10 @@
           sentIds: getSentDmIds().slice(-300),
           dismissedIds: getDismissedDmIds().slice(-300)
         },
+        twitter: {
+          doneIds: (getTwitterTracker().doneIds || []).slice(-300),
+          dismissedIds: (getTwitterTracker().dismissedIds || []).slice(-300)
+        },
         dailyReminders: reminders
       };
     }
@@ -3136,6 +3358,7 @@
       if (!p) return false;
       const r = p.reddit || {};
       const m = p.microDm || {};
+      const tw = p.twitter || {};
       const subTotal = Object.values(r.subComments || {}).reduce((a, b) => a + Number(b || 0), 0);
       return Boolean(
         (r.karma || 0) > 0 ||
@@ -3147,6 +3370,8 @@
         (r.dismissedPostIds || []).length > 0 ||
         (m.sentIds || []).length > 0 ||
         (m.dismissedIds || []).length > 0 ||
+        (tw.doneIds || []).length > 0 ||
+        (tw.dismissedIds || []).length > 0 ||
         ((p.dailyReminders?.done || []).length > 0 && p.dailyReminders?.date === getTodayKey())
       );
     }
@@ -3170,6 +3395,10 @@
         dismissedPostIds: Array.isArray(r.dismissedPostIds) ? r.dismissedPostIds : []
       };
       saveRedditTracker(tr, true);
+      saveTwitterTracker({
+        doneIds: Array.isArray(p.twitter?.doneIds) ? p.twitter.doneIds : [],
+        dismissedIds: Array.isArray(p.twitter?.dismissedIds) ? p.twitter.dismissedIds : []
+      }, true);
       localStorage.setItem("difi_sent_dm_ids", JSON.stringify(Array.isArray(p.microDm?.sentIds) ? p.microDm.sentIds : []));
       localStorage.setItem("difi_dismissed_dm_ids", JSON.stringify(Array.isArray(p.microDm?.dismissedIds) ? p.microDm.dismissedIds : []));
       if (p.dailyReminders && p.dailyReminders.date === getTodayKey()) {
@@ -3219,6 +3448,10 @@
         microDm: {
           sentIds: unionUnique(cloud?.microDm?.sentIds, local?.microDm?.sentIds, 300),
           dismissedIds: unionUnique(cloud?.microDm?.dismissedIds, local?.microDm?.dismissedIds, 300)
+        },
+        twitter: {
+          doneIds: unionUnique(cloud?.twitter?.doneIds, local?.twitter?.doneIds, 300),
+          dismissedIds: unionUnique(cloud?.twitter?.dismissedIds, local?.twitter?.dismissedIds, 300)
         },
         dailyReminders: {
           date: today,

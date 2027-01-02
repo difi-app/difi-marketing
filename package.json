@@ -14,6 +14,7 @@
     "buffer:publish": "tsx scripts/publish-buffer.ts",
     "analytics:brain": "tsx scripts/analytics-brain.ts",
     "reddit:radar": "tsx scripts/reddit-radar.ts",
+    "twitter:radar": "tsx scripts/twitter-radar.ts",
     "gmail:watch": "tsx scripts/gmail-watcher.ts",
     "outreach:discover": "tsx scripts/outreach-discover.ts",
     "microdm:discover": "tsx scripts/micro-dm-discover.ts",
